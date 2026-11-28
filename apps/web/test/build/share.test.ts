@@ -31,6 +31,7 @@ describe('vercel share card', () => {
       'og:image:height': '630',
       'og:image:alt': SHARE.image.alt,
       'twitter:card': 'summary_large_image',
+      'twitter:site': '@atropyle',
       'twitter:title': SHARE.title,
       'twitter:description': SHARE.description,
       'twitter:image': SHARE_IMAGE_URL,

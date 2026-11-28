@@ -22,6 +22,8 @@ export function StandingLine({ loaded, view }: { loaded: RegisteredVault; view: 
     drill: view.drill,
     // Nothing left in the owner's wallet for the vault to move: the delivery happened (or had nothing to send).
     delivered: view.assets.every((a) => a.held === 0n),
+    // A vault that covers no asset had nothing to deliver: it never says its assets were delivered.
+    empty: view.assets.length === 0,
   });
   if (!sentence) return null;
   return (

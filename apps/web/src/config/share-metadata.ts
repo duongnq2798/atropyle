@@ -29,6 +29,6 @@ export function shareMetadata(target: Target, path?: string): ShareMetadata {
       ...(path === undefined ? {} : { url: new URL(path.replace(/^\/+/, ''), SHARE.origin).href }),
       images: [{ url: SHARE_IMAGE_URL, type, width, height, alt }],
     },
-    twitter: { card: 'summary_large_image', ...text, images: [{ url: SHARE_IMAGE_URL, alt }] },
+    twitter: { card: 'summary_large_image', site: SHARE.xHandle, ...text, images: [{ url: SHARE_IMAGE_URL, alt }] },
   };
 }

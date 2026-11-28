@@ -6,7 +6,7 @@ import { MAINNET_FACTORY } from '../../src/config/facts';
 import { HomeHero } from '../../src/home/hero';
 import { DEPTHS } from '../../src/home/netlist-geometry';
 import { WeaveArt } from '../../src/home/weave-svg';
-import { REPO_URL } from '../../src/lib/links';
+import { REPO_URL, X_URL } from '../../src/lib/links';
 import { KEYS } from '../../src/lib/store';
 import { messages as home } from '../../src/messages/home.messages';
 import { Footer } from '../../src/shell/footer';
@@ -169,6 +169,9 @@ describe('Footer', () => {
     const source = screen.getByRole('link', { name: /Source code/ });
     expect(source.getAttribute('href')).toBe(REPO_URL);
     expect(source.getAttribute('target')).toBe('_blank');
+    const x = screen.getByRole('link', { name: /Atropyle on.X/ });
+    expect(x.getAttribute('href')).toBe(X_URL);
+    expect(x.getAttribute('target')).toBe('_blank');
     expect(screen.getByText('Version 0.0.0-test')).toBeTruthy();
     expect(screen.getByText('100% on-chain')).toBeTruthy();
     expect(screen.queryByText(/Beta —/)).toBeNull();

@@ -47,6 +47,7 @@ describe('standingSentence', () => {
             lang,
             drill: true,
             delivered: false,
+            empty: false,
           });
           if (!s) throw new Error('no sentence');
           expect(s.key).toBe(`${role}${suffix}`);
@@ -71,7 +72,15 @@ describe('standingSentence', () => {
     expect(standingRole(['heir'])).toBeNull();
     expect(standingRole(['guardian', 'heir'])).toBeNull();
     expect(
-      standingSentence({ role: null, status: base, chainNow: 1_000n, lang: 'en', drill: true, delivered: false }),
+      standingSentence({
+        role: null,
+        status: base,
+        chainNow: 1_000n,
+        lang: 'en',
+        drill: true,
+        delivered: false,
+        empty: false,
+      }),
     ).toBeNull();
   });
 
@@ -84,6 +93,7 @@ describe('standingSentence', () => {
       lang: 'en',
       drill: false,
       delivered: false,
+      empty: false,
     });
     expect(s?.params.date).not.toContain('UTC');
     const near = standingSentence({
@@ -93,6 +103,7 @@ describe('standingSentence', () => {
       lang: 'en',
       drill: false,
       delivered: false,
+      empty: false,
     });
     expect(near?.params.date).toContain('UTC');
   });
@@ -124,7 +135,7 @@ describe('standingSentence', () => {
       for (const role of ['owner', 'guest'] as const) {
         const status = { ...base, state, pending: state, releasedAt: 1_300n };
         const at = (lang: 'en' | 'vi', delivered: boolean) => {
-          const s = standingSentence({ role, status, chainNow: 1_000n, lang, drill: true, delivered });
+          const s = standingSentence({ role, status, chainNow: 1_000n, lang, drill: true, delivered, empty: false });
           if (!s) throw new Error('no sentence');
           return { key: s.key, text: translate(messages, lang, s.key, s.params) };
         };
@@ -139,6 +150,56 @@ describe('standingSentence', () => {
     }
   });
 
+  it('once released with no asset covered, says there was nothing to deliver, never that assets were delivered', () => {
+    for (const state of ['releasedInherit', 'releasedRecover'] as const) {
+      const suffix = state === 'releasedInherit' ? 'ReleasedInherit' : 'ReleasedRecover';
+      for (const role of ['owner', 'guest'] as const) {
+        const status = { ...base, state, pending: state, releasedAt: 1_300n };
+        for (const lang of ['en', 'vi'] as const) {
+          // Every asset of an empty list has left the owner: `delivered` is true too, and `empty` wins.
+          const s = standingSentence({
+            role,
+            status,
+            chainNow: 1_000n,
+            lang,
+            drill: true,
+            delivered: true,
+            empty: true,
+          });
+          if (!s) throw new Error('no sentence');
+          expect(s.key).toBe(`${role}${suffix}Empty`);
+          const text = translate(messages, lang, s.key, s.params);
+          expect(text, 'every placeholder filled').not.toMatch(/\{\w+\}/);
+          if (lang === 'en') {
+            expect(text).toContain('It covered no assets, so there was nothing to deliver.');
+            expect(text).not.toContain('have been delivered');
+            expect(text).not.toContain('Anyone can now deliver');
+          } else {
+            expect(text).toContain('không có gì để chuyển');
+            expect(text).not.toContain('đã được chuyển tới');
+            expect(text).not.toContain('ai cũng có thể chuyển');
+          }
+        }
+      }
+    }
+  });
+
+  it('an empty asset list changes nothing before the release, nor in an expired Drill', () => {
+    for (const [, over, suffix] of CASES) {
+      if (suffix.startsWith('Released')) continue;
+      const s = standingSentence({
+        role: 'owner',
+        status: { ...base, ...over },
+        chainNow: 1_000n,
+        lang: 'en',
+        drill: true,
+        delivered: true,
+        empty: true,
+      });
+      expect(s?.key).toBe(`owner${suffix}`);
+    }
+  });
+
   it('a delivered flag changes nothing before the release, nor in an expired Drill', () => {
     for (const [, over, suffix] of CASES) {
       if (suffix.startsWith('Released')) continue;
@@ -149,6 +210,7 @@ describe('standingSentence', () => {
         lang: 'en',
         drill: true,
         delivered: true,
+        empty: false,
       });
       expect(s?.key).toBe(`guest${suffix}`);
     }

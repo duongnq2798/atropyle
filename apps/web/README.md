@@ -71,7 +71,7 @@ curl -s https://atropyle.xyz/ | grep -oE '<meta (property|name)="(og|twitter):[^
 ```
 
 ```bash
-curl -sI https://atropyle.xyz/og-v3.png
+curl -sI https://atropyle.xyz/og-v4.png
 ```
 
 The first lists `og:url`, `og:image` and `twitter:card` set to `summary_large_image`; the second answers `200` with `content-type: image/png`. Then paste the link into a reply on X: the composer shows the card once X has fetched it. X keeps a fetched card for about a week.

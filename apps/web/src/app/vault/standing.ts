@@ -16,6 +16,8 @@ type Kind =
   | 'ReleasedRecover'
   | 'ReleasedInheritDone'
   | 'ReleasedRecoverDone'
+  | 'ReleasedInheritEmpty'
+  | 'ReleasedRecoverEmpty'
   | 'Expired';
 
 export interface StandingInput {
@@ -34,6 +36,11 @@ export interface StandingInput {
    * assets were delivered instead of offering a delivery that would send nothing (7B-P1).
    */
   delivered: boolean;
+  /**
+   * The vault covers no asset at all: once released, the sentence says there was nothing to deliver, never that
+   * assets were delivered.
+   */
+  empty: boolean;
 }
 
 export interface Standing {
@@ -76,6 +83,7 @@ export function standingSentence({
   lang,
   drill,
   delivered,
+  empty,
 }: StandingInput): Standing | null {
   if (role === null) return null;
   const date = (ts: bigint | null): string => {
@@ -87,12 +95,13 @@ export function standingSentence({
     const key: `${StandingRole}${Kind}` = `${role}${kind}`;
     return { key, params };
   };
+  const released = empty ? 'Empty' : delivered ? 'Done' : '';
   if (s.expired) return say('Expired', { date: date(s.expiresAt) });
   switch (s.state) {
     case 'releasedInherit':
-      return say(delivered ? 'ReleasedInheritDone' : 'ReleasedInherit', { date: date(s.releasedAt) });
+      return say(`ReleasedInherit${released}`, { date: date(s.releasedAt) });
     case 'releasedRecover':
-      return say(delivered ? 'ReleasedRecoverDone' : 'ReleasedRecover', { date: date(s.releasedAt) });
+      return say(`ReleasedRecover${released}`, { date: date(s.releasedAt) });
     case 'recovery':
       return s.pending === 'releasedRecover'
         ? say('RecoveryDue', { date: date(s.windowEndsAt) })

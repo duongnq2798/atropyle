@@ -115,6 +115,20 @@ describe('the guest view', () => {
     expect(title()).toBe('You are watching this vault');
   });
 
+  it('titles a released vault that covers no asset by where it went, never "delivered"', () => {
+    const bare = (state: 'releasedInherit' | 'releasedRecover'): RegisteredVault => {
+      const loaded = loadedAt(state, state);
+      return { ...loaded, snap: { ...loaded.snap, status: { ...loaded.snap.status, assets: [] } } };
+    };
+    const title = () => screen.getByRole('heading', { level: 2 }).textContent;
+    const inherit = guest(PEOPLE.stranger, bare('releasedInherit'));
+    expect(title()).toBe('Released to heirs');
+    expect(screen.queryByTestId('vault-distribute')).toBeNull();
+    inherit.unmount();
+    guest(PEOPLE.stranger, bare('releasedRecover'));
+    expect(title()).toBe('Released to the recovery wallet');
+  });
+
   it('binds the Vietnamese delivered title so "người thừa kế" never splits', async () => {
     const { messages } = await import('../../src/messages/vault.messages');
     expect(messages.vi.deliveredTitle).toBe('Đã chuyển tới người\u00a0thừa\u00a0kế');
