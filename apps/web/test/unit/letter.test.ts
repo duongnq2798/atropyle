@@ -76,6 +76,26 @@ describe('letterOpening', () => {
     );
   });
 
+  it('released with no asset covered, says there was nothing to deliver, unless something reached the reader', () => {
+    const inherit = letterOpening(status('releasedInherit', 'releasedInherit', T), false, 'en', false, true);
+    expect(inherit.key).toBe('openReleasedEmpty');
+    expect(inherit.params.date).toBe(keepDate(chainDate(T.releasedAt, 'en', true)));
+    const rec = letterOpening(status('releasedRecover', 'releasedRecover', T), true, 'en', false, true);
+    expect(rec.key).toBe('openRecoverReleasedEmpty');
+    expect(rec.params.date).toBe(keepDate(chainDate(T.releasedAt, 'en', true)));
+    expect(letterOpening(status('releasedInherit', 'releasedInherit', T), false, 'en', true, true).key).toBe(
+      'openDelivered',
+    );
+    // An empty list changes nothing before the release, for an heir who is not the reader, nor in an expired Drill.
+    expect(letterOpening(status('grace', 'releasedInherit', T), false, 'en', false, true).key).toBe('openDue');
+    expect(letterOpening(status('releasedRecover', 'releasedRecover', T), false, 'en', false, true).key).toBe(
+      'openReleasedRecover',
+    );
+    expect(
+      letterOpening(status('releasedInherit', 'releasedInherit', { expired: true }), false, 'en', false, true).key,
+    ).toBe('openExpired');
+  });
+
   it('dates are chain time with the time of day, kept whole with no-break spaces', () => {
     const o = letterOpening(status('active', 'active'), false, 'vi');
     // lastAlive 990 is 1 January 1970, 00:16:30 UTC.

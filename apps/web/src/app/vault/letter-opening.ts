@@ -20,6 +20,8 @@ const at = (ts: bigint, lang: Lang) => keepDate(chainDate(ts, lang, true));
  * alarm, due).
  * `recover`: the reader is the recovery wallet the guardians chose. `received`: a transfer of the vault reached the
  * reader (the receipt of their own send, or the vault events after a reload); once released, the letter says so.
+ * `empty`: the vault covers no asset at all; once released, the letter says there was nothing to deliver, never that
+ * the assets wait in the owner's wallet for someone to deliver them.
  */
 export function letterOpening(
   s: Pick<
@@ -29,12 +31,13 @@ export function letterOpening(
   recover: boolean,
   lang: Lang,
   received = false,
+  empty = false,
 ): LetterOpening {
   if (s.expired) return { key: 'openExpired', params: {} };
   if (recover) {
     if (s.state === 'releasedRecover')
       return {
-        key: received ? 'openRecoverDelivered' : 'openRecoverReleased',
+        key: received ? 'openRecoverDelivered' : empty ? 'openRecoverReleasedEmpty' : 'openRecoverReleased',
         params: { date: at(s.releasedAt ?? s.blockTimestamp, lang) },
       };
     if (s.pending === 'releasedRecover') return { key: 'openRecoverDue', params: {} };
@@ -43,7 +46,7 @@ export function letterOpening(
   switch (s.state) {
     case 'releasedInherit':
       return {
-        key: received ? 'openDelivered' : 'openReleased',
+        key: received ? 'openDelivered' : empty ? 'openReleasedEmpty' : 'openReleased',
         params: { date: at(s.releasedAt ?? s.blockTimestamp, lang) },
       };
     case 'releasedRecover':

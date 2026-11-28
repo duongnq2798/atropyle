@@ -125,7 +125,8 @@ export function HeirLetter(p: PanelProps) {
   const owed = shares.some((r) => lower(r.to) === lower(account));
   const got = useReceived(p, sent, releasedToMe && !owed);
   const received = releasedToMe && got.length > 0;
-  const opening = letterOpening(s, recover, lang, received);
+  // A vault that covers no asset had nothing to deliver: its released letter never says the assets wait for a send.
+  const opening = letterOpening(s, recover, lang, received, view.assets.length === 0);
   const groups = byRecipient(shares);
   // The label says the stored state first; a dashed thread also says where it leads.
   const stateLabel = l(THREAD_STATE_KEY[s.expired ? 'expired' : s.state]);

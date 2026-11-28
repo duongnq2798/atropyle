@@ -23,6 +23,8 @@ export const messages = defineMessages(
     openReleased:
       "Since {date} the vault has passed to the heirs. The assets stay in the owner's wallet until someone delivers them; anyone can, you included.",
     openDelivered: 'On {date} the vault passed to the heirs, and your share has reached your wallet.',
+    openReleasedEmpty:
+      'On {date} the vault passed to the heirs. It covered no assets, so there was nothing to deliver.',
     openReleasedRecover: 'The vault passed to the recovery wallet the guardians chose. Nothing goes to the heirs.',
     openExpired: 'This Drill has expired: it was a rehearsal, and nothing more will happen to it.',
     openRecoverPending:
@@ -32,6 +34,8 @@ export const messages = defineMessages(
     openRecoverReleased:
       "Since {date} the vault has passed to this wallet. The assets stay in the owner's old wallet until someone delivers them; anyone can, you included.",
     openRecoverDelivered: 'On {date} the vault passed to this wallet, and the covered assets have reached it.',
+    openRecoverReleasedEmpty:
+      'On {date} the vault passed to this wallet. It covered no assets, so there was nothing to deliver.',
     body: "Atropyle never holds the assets. A circuit on X Layer decides when the vault passes on, and the vault's contract decides who receives how much. Anyone can check each step below.",
     drillNote: 'This vault is a Drill (a rehearsal) with test tokens. Nothing in it has value.',
     threadLabel: "The vault's thread: {state}",
@@ -93,6 +97,8 @@ export const messages = defineMessages(
     openReleased:
       'Từ {date}, đã tới lúc vault trao tài sản cho những người thừa kế. Tài sản vẫn nằm trong ví chủ vault cho tới khi có người chuyển đi; bất kỳ ai cũng làm được, kể cả bạn.',
     openDelivered: 'Ngày {date}, vault đã trao cho những người thừa kế, và phần của bạn đã về ví của bạn.',
+    openReleasedEmpty:
+      'Ngày {date}, vault đã được trao cho những người thừa kế. Vault không phủ tài sản nào, nên không có gì để chuyển.',
     openReleasedRecover:
       'Đã tới lúc vault trao tài sản cho ví khôi phục mà những người giám hộ chọn. Những người thừa kế sẽ không nhận gì.',
     openExpired: 'Drill (bản diễn tập) này đã hết hạn: đó chỉ là buổi diễn tập, và sẽ không có gì xảy ra với nó nữa.',
@@ -103,6 +109,8 @@ export const messages = defineMessages(
     openRecoverReleased:
       'Từ {date}, đã tới lúc vault trao tài sản cho ví này. Tài sản vẫn nằm trong ví cũ của chủ vault cho tới khi có người chuyển đi; bất kỳ ai cũng làm được, kể cả bạn.',
     openRecoverDelivered: 'Ngày {date}, vault đã trao cho ví này, và tài sản vault phủ đã về ví này.',
+    openRecoverReleasedEmpty:
+      'Ngày {date}, vault đã được trao cho ví này. Vault không phủ tài sản nào, nên không có gì để chuyển.',
     body: 'Atropyle không bao giờ giữ tài sản. Một mạch trên X Layer quyết định khi nào vault được trao, còn hợp đồng của vault quyết định ai nhận bao nhiêu. Ai cũng có thể kiểm tra từng bước dưới đây.',
     drillNote: 'Vault này là Drill (bản diễn tập), dùng token thử. Không thứ gì trong đó có giá trị.',
     threadLabel: 'Sợi\u00a0chỉ của vault: {state}',

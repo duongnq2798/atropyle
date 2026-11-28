@@ -8,6 +8,7 @@ import {
   explorerTx,
   LICENSE_URL,
   REPO_URL,
+  X_URL,
   XLAYER_URL,
 } from '../../src/lib/links';
 
@@ -31,6 +32,6 @@ describe('links', () => {
   });
 
   it('points the footer at https pages only', () => {
-    for (const url of [REPO_URL, LICENSE_URL, XLAYER_URL]) expect(new URL(url).protocol).toBe('https:');
+    for (const url of [REPO_URL, LICENSE_URL, XLAYER_URL, X_URL]) expect(new URL(url).protocol).toBe('https:');
   });
 });

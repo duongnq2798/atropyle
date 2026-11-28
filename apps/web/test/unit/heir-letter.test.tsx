@@ -257,6 +257,21 @@ describe('the heir letter', () => {
     );
   });
 
+  it('released with no asset covered: says there was nothing to deliver, never that the assets wait for a send', async () => {
+    const base = loadedWith({ state: 'releasedInherit', pending: 'releasedInherit', ...T });
+    const bare = { ...base, snap: { ...base.snap, status: { ...base.snap.status, assets: [] } } };
+    const deliveriesTo = vi.fn(async () => []);
+    letter(PEOPLE.heirA, bare, 'en', { ...flows, deliveriesTo });
+    await vi.waitFor(() => expect(deliveriesTo).toHaveBeenCalled());
+    const opening = screen.getByTestId('heir-letter');
+    expect(opening.getAttribute('data-opening')).toBe('openReleasedEmpty');
+    expect(opening.textContent).toContain(
+      `On ${date(T.releasedAt)} the vault passed to the heirs. It covered no assets, so there was nothing to deliver.`,
+    );
+    expect(opening.textContent).not.toContain('until someone delivers them');
+    expect(screen.getByTestId('heir-receive-idle')).toBeTruthy();
+  });
+
   it('never reads the vault events while something is still to deliver to the reader', () => {
     const deliveriesTo = vi.fn(async () => []);
     const loaded = loadedWith({ state: 'releasedInherit', pending: 'releasedInherit', ...T });
