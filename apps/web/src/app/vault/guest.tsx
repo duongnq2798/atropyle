@@ -187,7 +187,12 @@ export function GuestView(p: Omit<PanelProps, 'account'> & { account: Addr | nul
   // Released, and nothing left in the owner's wallet for the vault to move: the card says where the assets went, as
   // the header's sentence does (7B-P1), not that this wallet is merely watching.
   const delivered = delivery[0] !== null || (view.released && view.assets.every((a) => a.held === 0n));
-  const deliveredTitle = offers.recover ? t('deliveredTitleRecover') : t('deliveredTitle');
+  // A vault that covers no asset was released with nothing to deliver: the card names whom the vault now belongs to,
+  // as the state label does, never "delivered".
+  const deliveredTitle =
+    view.assets.length === 0
+      ? l(offers.recover ? 'stateReleasedRecover' : 'stateReleasedInherit')
+      : t(offers.recover ? 'deliveredTitleRecover' : 'deliveredTitle');
   const heading = !account
     ? t('guestTitle')
     : view.roles.includes('owner')

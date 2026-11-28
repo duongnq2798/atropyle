@@ -16,6 +16,10 @@ export const messages = defineMessages(
       'On {date} the vault was released to your heirs, and its assets have been delivered to them.',
     ownerReleasedRecoverDone:
       'On {date} the vault was released to the recovery wallet your guardians chose, and its assets have been delivered there.',
+    ownerReleasedInheritEmpty:
+      'On {date} the vault was released to your heirs. It covered no assets, so there was nothing to deliver.',
+    ownerReleasedRecoverEmpty:
+      'On {date} the vault was released to the recovery wallet your guardians chose. It covered no assets, so there was nothing to deliver.',
     ownerExpired: 'This Drill expired on {date}. Nothing more can happen in it.',
     guestActive:
       'The owner last checked in on {date}. If they do not check in again, an alarm can be raised from {until}.',
@@ -31,6 +35,10 @@ export const messages = defineMessages(
       'On {date} the vault was released to the heirs, and its assets have been delivered to them.',
     guestReleasedRecoverDone:
       'On {date} the vault was released to the recovery wallet the guardians chose, and its assets have been delivered there.',
+    guestReleasedInheritEmpty:
+      'On {date} the vault was released to the heirs. It covered no assets, so there was nothing to deliver.',
+    guestReleasedRecoverEmpty:
+      'On {date} the vault was released to the recovery wallet the guardians chose. It covered no assets, so there was nothing to deliver.',
     guestExpired: 'This Drill expired on {date}. Nothing more can happen in it.',
   },
   {
@@ -51,6 +59,10 @@ export const messages = defineMessages(
       'Ngày {date} vault đã được trao cho người\u00a0thừa\u00a0kế của bạn, và tài\u00a0sản đã được chuyển tới họ.',
     ownerReleasedRecoverDone:
       'Ngày {date} vault đã được trao cho ví\u00a0khôi\u00a0phục do người\u00a0giám\u00a0hộ của bạn chọn, và tài\u00a0sản đã được chuyển tới ví đó.',
+    ownerReleasedInheritEmpty:
+      'Ngày {date} vault đã được trao cho người\u00a0thừa\u00a0kế của bạn. Vault không phủ tài\u00a0sản nào, nên không có gì để chuyển.',
+    ownerReleasedRecoverEmpty:
+      'Ngày {date} vault đã được trao cho ví\u00a0khôi\u00a0phục do người\u00a0giám\u00a0hộ của bạn chọn. Vault không phủ tài\u00a0sản nào, nên không có gì để chuyển.',
     ownerExpired: 'Drill này đã hết\u00a0hạn vào {date}. Không còn gì xảy\u00a0ra được nữa.',
     guestActive:
       'Chủ\u00a0vault điểm\u00a0danh lần gần\u00a0nhất vào {date}. Nếu họ không điểm\u00a0danh lại, từ {until} có thể báo\u00a0động.',
@@ -69,6 +81,10 @@ export const messages = defineMessages(
       'Ngày {date} vault đã được trao cho người\u00a0thừa\u00a0kế, và tài\u00a0sản đã được chuyển tới họ.',
     guestReleasedRecoverDone:
       'Ngày {date} vault đã được trao cho ví\u00a0khôi\u00a0phục do các người\u00a0giám\u00a0hộ chọn, và tài\u00a0sản đã được chuyển tới ví đó.',
+    guestReleasedInheritEmpty:
+      'Ngày {date} vault đã được trao cho người\u00a0thừa\u00a0kế. Vault không phủ tài\u00a0sản nào, nên không có gì để chuyển.',
+    guestReleasedRecoverEmpty:
+      'Ngày {date} vault đã được trao cho ví\u00a0khôi\u00a0phục do các người\u00a0giám\u00a0hộ chọn. Vault không phủ tài\u00a0sản nào, nên không có gì để chuyển.',
     guestExpired: 'Drill này đã hết\u00a0hạn vào {date}. Không còn gì xảy\u00a0ra được nữa.',
   },
 );

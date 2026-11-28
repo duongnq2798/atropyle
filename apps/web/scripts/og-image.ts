@@ -27,11 +27,8 @@ const { chainId } = JSON.parse(readFileSync(new URL('../../../deployments/xlayer
   chainId: number;
 };
 const HOST = new URL(SHARE.origin).host;
-/**
- * The browser proof as a link that works on both apps: the legacy app (production until the v2 cutover) serves the
- * hash route, and web v2 sends it on to /proof/ (legacyTarget in src/theme/boot.ts).
- */
-const PROOF_HASH = '/#/proof';
+/** The browser proof: the /proof/ page of the site. */
+const PROOF_PATH = '/proof/';
 
 const VELLUM = themeTokens('light');
 const NIGHT = themeTokens('dark');
@@ -153,7 +150,7 @@ h1 em { font-style: normal; color: ${VELLUM.thread}; }
   <h1>A circuit decides,<br><em>not an admin.</em><span class="title-weave" aria-hidden="true">${titleWeave}</span></h1>
   <p class="lead">Check in now and then. If you stop, your heirs can claim.</p>
 </div>
-<div class="foot"><span class="run">Run the proof in your browser${ARROW}</span><span class="where">${HOST}<b>${PROOF_HASH}</b></span></div>
+<div class="foot"><span class="run">Run the proof in your browser${ARROW}</span><span class="where">${HOST}<b>${PROOF_PATH}</b></span></div>
 </body></html>`;
 
 const iconPage = (size: number, opaque: boolean) =>

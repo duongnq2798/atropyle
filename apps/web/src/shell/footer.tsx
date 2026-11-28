@@ -2,7 +2,7 @@
 
 import { ENV, IS_VERCEL } from '@/config/env';
 import { useT } from '@/i18n/provider';
-import { LICENSE_URL, REPO_URL, XLAYER_URL } from '@/lib/links';
+import { LICENSE_URL, REPO_URL, X_URL, XLAYER_URL } from '@/lib/links';
 import { messages as shell } from '@/messages/shell.messages';
 import { messages as ui } from '@/messages/ui.messages';
 import { LIMITS_HREF, ROUTES } from '@/routes';
@@ -72,6 +72,11 @@ export function Footer() {
                 <NavLink href={ROUTES.privacy} prefetch={false} className={LINK}>
                   {u('footerPrivacy')}
                 </NavLink>
+              </li>
+              <li>
+                <ExternalLink href={X_URL} className={LINK}>
+                  {u('footerX')}
+                </ExternalLink>
               </li>
             </ul>
           </nav>

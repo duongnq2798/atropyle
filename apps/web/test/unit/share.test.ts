@@ -29,7 +29,7 @@ describe('the share card', () => {
   it('lives on the production host, the webUrl of the X Layer deployment, under a versioned name', () => {
     expect(SHARE.origin).toBe(deployment.webUrl);
     expect(SHARE_IMAGE_URL).toBe(`https://atropyle.xyz/${SHARE.image.path}`);
-    // X keeps a card by its image URL: a changed image needs the next name (og-v3 is the vellum card).
+    // X keeps a card by its image URL: a changed image needs the next name (og-v4 is the vellum card with /proof/).
     expect(SHARE.image.path).toMatch(/^og-v\d+\.png$/);
   });
 
@@ -59,7 +59,8 @@ describe('the share card', () => {
     expect(text).not.toMatch(/npx|dark card|every step/i);
     expect(SHARE.image.alt).toContain('light card');
     expect(SHARE.image.alt).toContain('Run the proof in your browser');
-    expect(SHARE.image.alt).toContain('atropyle.xyz/#/proof');
+    expect(SHARE.image.alt).toContain('atropyle.xyz/proof/');
+    expect(SHARE.image.alt).not.toContain('#/');
     const script = readFileSync(fileURLToPath(new URL('../../scripts/og-image.ts', import.meta.url)), 'utf8');
     expect(script).not.toMatch(/npx|every step/);
     // The arrow is a lucide icon drawn as SVG: U+2192 is in none of the self-hosted subsets (test/unit/glyphs.test.ts).
@@ -81,6 +82,7 @@ describe('shareMetadata', () => {
     });
     expect(home.twitter).toEqual({
       card: 'summary_large_image',
+      site: '@atropyle',
       title: SHARE.title,
       description: SHARE.description,
       images: [{ url: SHARE_IMAGE_URL, alt: SHARE.image.alt }],
