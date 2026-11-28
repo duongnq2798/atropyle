@@ -1,0 +1,98 @@
+# Atropyle
+
+[atropyle.xyz](https://atropyle.xyz/) · [运行证明](https://atropyle.xyz/proof/) · [X 上的 @atropyle](https://x.com/atropyle) · [English](README.md)
+
+本文是英文 [README](README.md) 的简体中文摘要。两者如有出入，以英文版为准。
+
+**链上永远不会知道你已经离开。**
+
+你的女儿在书桌里找到了那个地址。在区块浏览器上，所有资产都在，一分不差。她可以看一辈子，却永远动不了，因为唯一的私钥随你一起走了。
+
+自托管把私钥交到了我们手里，却没有写下最后一章。Atropyle 来写这一章：一个部署在 X Layer 主网上的遗产继承与钱包恢复金库，自 2026 年 11 月 22 日起上线。错过足够多次签到后，任何人都可以拉响警报，而你只需签到一次就能取消。如果沉默一直持续，你的继承人就会收到你留给他们的资产。如果你丢了私钥，并且事先允许过，你的守护人可以把一切转到你的新钱包。
+
+这类安排通常依赖某个人的承诺：一位保管助记词的律师，或一家必须比你活得更久的公司。Atropyle 依赖的是 X Layer TapeOut 处理器上的 199 个门电路：一个谁都改不了的电路，我们自己也改不了。它决定资产何时可以离开，而不决定每人分多少（见下文"限制"）。任何人都可以推动金库进入下一步，所以你的继承人永远不需要我们还在。
+
+这个电路一共只会遇到 67,108,864 种情况。每一种，都不必相信我们的话。
+
+## 无需钱包即可验证
+
+- 打开证明页面 [https://atropyle.xyz/proof/](https://atropyle.xyz/proof/)，点击 "Run the proof"。浏览器会从 X Layer 读取策略电路，并检查全部 67,108,864 种状态与输入的组合。金库页面会对单个金库做同样的检查，例如团队的第一个演练金库 [`/verify/#0x481F…f4b9`](https://atropyle.xyz/verify/#0x481F28748959036B48bc6779797228D74f15f4b9)：它随部署于 2026 年 11 月 22 日创建，不附带任何资产，用来走完整个生命周期，并于 11 月 25 日由 keeper 释放。它的记录任何人都可以读取。
+- 或者运行一条只读命令（需要 Node.js 20 或更高版本，不需要 Foundry）：
+
+  ```bash
+  npx -y atropyle@0.1.0 verify
+  ```
+
+## 它做什么
+
+Atropyle 金库不是保险箱，而是一份为"你再也无法签名的那一天"准备的长期指令：谁收到你的代币和 NFT、各占多少、在什么条件下。你的资产从不转入金库，它们一直留在你自己的钱包里，你可以随时使用、转移或卖出。金库只持有每项资产的授权（approve），你可以用任何钱包撤销。电路决定金库何时（如果会的话）可以使用这些授权。
+
+- **签到。** 所有者选择一个周期（至少 1 天）和 1 到 15 个错过周期的阈值。所有者签名发给金库的任何交易都算一次签到。
+- **警报与窗口期。** 所有者错过阈值后，任何人都可以拉响警报。警报会打开一个至少 3 天的窗口期。窗口期内所有者签到一次即可取消，什么都不会转移。
+- **继承人。** 最多 5 位继承人，份额以基点表示，合计 100%；最多 20 项资产（ERC-20、ERC-721、ERC-1155）。窗口期结束、金库释放后，每种 ERC-20 按份额分配，每个 NFT 交给指定的继承人。
+- **守护人。** 最多 5 位守护人，其中需要 `k` 位同意。`k` 至少为 1 时，只有 `k` 位守护人确认身故，或所有者已沉默 15 个周期，继承人才能在窗口期后收到资产。`k` = 0 时，仅窗口期即可。
+- **恢复（可选）。** 如果所有者开启此功能，`k` 位守护人投票给同一个新钱包，就会开启恢复窗口期。如果所有者在窗口期结束前没有签到，一切都会转到那个钱包，用于丢失私钥后转到所有者的新钱包。
+- **演练（Drill）。** 免费的练习金库，时间以秒计（至少 60 秒），运行同一个电路，7 天后过期。
+
+## 为什么用电路，而不是 Solidity
+
+五个状态和几条规则，用 Solidity 几十行就能写完。但那样，你的继承人就只能相信我们写对了、测到了关键情况，而那一天你已经无法再解释。我们把规则放进电路，有三个原因：
+
+1. **规则是一个公开的对象，而不是私有函数。** `AtropylePolicy v1` 是处理器 `ATRO` 上的 3 号电路，冻结在一个没有所有者的 beacon 之后。任何合约、钱包或脚本都可以向它提出金库提出的同一个问题：`step(3, state, inputs)` 是一个 `view` 调用。
+2. **它小到可以被完整检查。** 测试只覆盖有人想到要写的情况。这个电路有 3 个状态位和 23 个输入位，总共只有 2^26 = 67,108,864 种情况，`verify` 会在浏览器里几秒内跑完全部。证明覆盖了决定金库何时释放、释放给继承人还是恢复钱包的每一条规则：在整个输入空间上、针对 X Layer 上已部署的字节，并且处理器自己的回答与模型一致。
+3. **它把"何时"和"谁得到什么"分开。** 冻结并经过证明的部分只回答一个问题：资产现在能否离开、流向谁？Solidity 负责算术：每种 ERC-20 如何按基点拆分、哪个 NFT 给哪位继承人，由 Foundry 测试覆盖。
+
+## 验证覆盖什么
+
+`atropyle verify` 和证明页面运行同一套 SDK 代码。每次读取都固定在同一个区块，并发送给两个独立的 RPC 运营方；如果它们的回答不同，验证会以 `RPC_DISAGREEMENT` 停止。它检查：
+
+- 工厂合约的 `cpu()` 和 `policyId()` 与 [`deployments/xlayer.json`](deployments/xlayer.json) 一致；
+- 处理器是名为 `Atropyle` / `ATRO` 的 TapeOut 处理器，其电路 beacon 已冻结（`owner()` 为零地址）；
+- 三个网表的 keccak256 与 [`circuits/`](circuits) 中源码构建出的字节一致；
+- 编译后的网表在全部 2^26 = 67,108,864 种组合上满足性质 P1 到 P8；
+- 处理器本身的回答与本地模拟器一致（P9）：由种子生成的 64 组向量通过 `eth_call` 发给处理器的 `step()`，每个回答都必须一致；
+- 处理器代理及其实现的运行时代码哈希与 SDK 中固定的哈希一致。
+
+## 已部署合约
+
+X Layer 主网，chain 196，2026 年 11 月 22 日部署（区块 76566929 至 76567053）。
+
+| 合约                     | 地址                                                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `AtropyleFactory`        | [`0x7eCbBECA8F90A868A12aF48B766264bf9c87a651`](https://www.oklink.com/xlayer/address/0x7eCbBECA8F90A868A12aF48B766264bf9c87a651) |
+| `AtropyleVault` 实现合约 | [`0x96Ea6249e14F5F62ab87A5D76800B1C564c4d881`](https://www.oklink.com/xlayer/address/0x96Ea6249e14F5F62ab87A5D76800B1C564c4d881) |
+| TapeOut 处理器 `ATRO`    | [`0x523db7bacD35a6EFc384367D66AEC1CBA07a4A05`](https://www.oklink.com/xlayer/address/0x523db7bacD35a6EFc384367D66AEC1CBA07a4A05) |
+| 电路 beacon（已冻结）    | [`0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C`](https://www.oklink.com/xlayer/address/0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C) |
+| 费用收款地址（treasury） | [`0x990221559B7EB3516204dc73535d6581391cFAa4`](https://www.oklink.com/xlayer/address/0x990221559B7EB3516204dc73535d6581391cFAa4) |
+
+`ATRO` 上的电路：`KofN5` 为 1 号，`Ge4` 为 2 号，`AtropylePolicy v1` 为 3 号。完整列表见 [`docs/deployments.md`](docs/deployments.md)。
+
+## 费用
+
+- **演练：免费。** 只需支付 X Layer 的 gas（OKB）。
+- **付费金库：** 工厂创建的付费金库少于 100 个时为 1.99，之后为 9.90，可用 USDT0、USDC 或 USDG 支付。费用在 `createVault` 交易中直接转入费用收款地址（treasury）。两档价格在部署时固定，任何人都无法更改。
+
+## 开发者工具
+
+四个 npm 包，版本 0.1.0：[`@atropyle/circuits`](https://www.npmjs.com/package/@atropyle/circuits)、[`@atropyle/sdk`](https://www.npmjs.com/package/@atropyle/sdk)、[`@atropyle/mcp`](https://www.npmjs.com/package/@atropyle/mcp)（MCP 服务器）和 CLI [`atropyle`](https://www.npmjs.com/package/atropyle)。另有两个 Agent Skill 和一个 Claude Code 插件。它们都不会索要私钥：它们只准备交易，由你在自己的钱包中签名。
+
+```bash
+npm install @atropyle/sdk viem                         # SDK
+claude mcp add atropyle -- npx -y @atropyle/mcp@0.1.0  # Claude Code 中的 MCP 服务器
+npx -y atropyle@0.1.0 verify                           # CLI，只读
+```
+
+## 限制
+
+- **未经审计。** 网站每个页面的页脚都写明了这一点。在让金库获得真实资产的权限之前，请先运行一次演练。
+- **合约不可变。** 没有管理员、没有暂停、没有升级。已部署合约中的缺陷无法修补，见 [`SECURITY.md`](SECURITY.md)。
+- **不覆盖原生 OKB。** 金库通过授权覆盖 ERC-20、ERC-721 和 ERC-1155。把 OKB 包装成 WOKB（一种 ERC-20）即可被覆盖。
+- **电路决定何时，Solidity 决定谁得到什么。** `verify` 证明的是电路；继承人之间的分配由 Solidity 完成，由 Foundry 测试覆盖。
+- **覆盖范围是所有者钱包中持有并已授权的资产。** 释放时，金库对每项资产拉取 `min(余额, 授权额度)`。
+- **keeper 只是便利。** `poke()` 和 `distribute()` 是无需许可的：任何人都可以从任何钱包调用。
+
+更多细节（属性表、构建日志、链上数据、完整限制列表）见英文 [README](README.md)。
+
+## 许可证
+
+[MIT](LICENSE)。

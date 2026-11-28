@@ -1,5 +1,7 @@
 # Atropyle
 
+[atropyle.xyz](https://atropyle.xyz/) · [Run the proof](https://atropyle.xyz/proof/) · [@atropyle on X](https://x.com/atropyle) · [简体中文](README.zh-CN.md)
+
 **The chain never finds out that you died.**
 
 Your daughter finds the address in your desk. On a block explorer, there it all is, to the last decimal. She can watch it for the rest of her life. She can never move it, because the only key went with you.
@@ -14,7 +16,7 @@ The circuit can only ever meet 67,108,864 cases. Don't take our word for a singl
 
 **Check it without a wallet:**
 
-- Open the proof page, [https://atropyle.xyz/proof/](https://atropyle.xyz/proof/), and press "Run the proof". Your browser reads the policy circuit from X Layer and checks all 67,108,864 combinations of state and input. A vault page shows the same checks for one vault, for example the test Drill vault at [`/verify/#0x481F…f4b9`](https://atropyle.xyz/verify/#0x481F28748959036B48bc6779797228D74f15f4b9), which expires on 29 November 2026 at 08:28:06 UTC and can still be read after that.
+- Open the proof page, [https://atropyle.xyz/proof/](https://atropyle.xyz/proof/), and press "Run the proof". Your browser reads the policy circuit from X Layer and checks all 67,108,864 combinations of state and input. A vault page shows the same checks for one vault, for example the team's first Drill at [`/verify/#0x481F…f4b9`](https://atropyle.xyz/verify/#0x481F28748959036B48bc6779797228D74f15f4b9). It was created with the deployment on 22 November 2026 to walk the whole lifecycle with no assets attached, and the keeper released it on 25 November. Its record stays readable for anyone.
 - Or run one command, read-only:
 
   ```bash
@@ -41,6 +43,16 @@ The policy circuit `AtropylePolicy v1` (circuit 3 on the TapeOut processor `ATRO
 The Solidity code decides the rest. It checks who may call what and validates the configuration ([`VaultConfig.sol`](contracts/src/vault/VaultConfig.sol)), and once the circuit has released, [`VaultDistribution.sol`](contracts/src/vault/VaultDistribution.sol) decides who gets how much: each ERC-20 split by the heirs' basis points (the last heir gets the rounding remainder), each NFT to its heir, or everything to the recovery wallet. That part is covered by the Foundry tests in [`contracts/test/`](contracts/test), not by `verify`.
 
 The vault implementation has no admin, no pause, no upgrade, no `delegatecall` and no `selfdestruct`; each vault is a minimal proxy (EIP-1167) of that one fixed implementation. The processor's circuits code sits behind a beacon that has no owner, so nobody can upgrade it either.
+
+## Why a circuit, not Solidity
+
+Five states and a few rules would fit in a few dozen lines of Solidity. Your heirs would then have to trust that we wrote them right and tested the cases that matter, on a day when you are no longer there to explain them. We put the rules in a circuit for three reasons.
+
+1. **The rules are a public object, not a private function.** `AtropylePolicy v1` is circuit 3 on the processor `ATRO`, frozen behind a beacon with no owner. Anyone can ask it the exact question a vault asks: `step(3, state, inputs)` on [`0x523d…4A05`](https://www.oklink.com/xlayer/address/0x523db7bacD35a6EFc384367D66AEC1CBA07a4A05) is a `view` call ([`ICPU.sol`](contracts/src/interfaces/ICPU.sol)), open to any contract, wallet or script. The rule your family depends on has an address and a hash of its own.
+2. **It is small enough to check completely.** Tests cover the cases someone thought to write. The circuit has 3 state bits and 23 input bits, so it can only ever meet 2^26 = 67,108,864 cases, and `verify` runs every one of them, in seconds, in a browser tab. The proof covers every rule that decides when a vault releases and whether it goes to the heirs or to the recovery wallet, checked over its whole input space, at the bytes deployed on X Layer, and the processor's own answers match the model ([Verify it yourself](#verify-it-yourself)).
+3. **It keeps "when" apart from "who gets what".** The frozen, proven part answers one question: may the assets leave now, and toward whom? Solidity answers the arithmetic: how each ERC-20 splits by basis points and which NFT goes to which heir, covered by the Foundry tests. Each part is checked by the tool that fits it, and [Limits](#limits) shows where one stops and the other starts.
+
+**What "state" means in the code.** [`AtropyleVault.sol`](contracts/src/AtropyleVault.sol#L11) says "Every state change is decided by the frozen AtropylePolicy circuit through step()". The state it means is the vault's lifecycle state, the `state` variable: Active, Grace, Recovery and the two released states. The owner's configuration (heirs, guardians, timing and assets) is ordinary storage that only the owner writes and [`VaultConfig.sol`](contracts/src/vault/VaultConfig.sol) validates. Every one of those writes also counts as a check-in, so it still passes through `step()` before it returns ([`setHeirs` to `setAssets`](contracts/src/AtropyleVault.sol#L125-L164)).
 
 ## Verify it yourself
 
@@ -132,6 +144,8 @@ Key milestones, with the dates of their commits in `git log` (UTC+7):
 - **23 Nov.** The backend: email alerts and the keeper (PR #9).
 - **25 Nov.** The web app v2 on Next.js (PR #10). The Vercel production target for https://atropyle.xyz/ (`72b09a4`) and the packages made ready for npm 0.1.0 (`c9e67cd`).
 - **26 Nov.** The first npm release: `@atropyle/circuits`, `@atropyle/sdk`, `@atropyle/mcp` and the CLI `atropyle`, all at 0.1.0, built from `f6de83f` (PR #25).
+- **27 Nov.** The flows of the web app v2: the create wizard, signing in your own wallet, the vault page for the owner, heirs and guardians, and the proof of one vault at `/verify/` (PR #29).
+- **28 Nov.** The web app v2 goes live at https://atropyle.xyz/, with the in-browser proof at [`/proof/`](https://atropyle.xyz/proof/) (PRs #31 and #32). The project's own account on X, [@atropyle](https://x.com/atropyle), links to the site.
 
 ## Traction
 
@@ -144,13 +158,13 @@ Read from the factory on X Layer mainnet at block 76825123 (25 November 2026, 08
 | Paid vaults    | 0     | `paidCount()` by `eth_call` on `rpc.xlayer.tech` and `xlayerrpc.okx.com`, which agree                       |
 | Current fee    | 1.99  | `currentFee(token)` = 1,990,000 for each of the three fee tokens, at the same block                         |
 
-The one vault is the test Drill vault [`0x481F28748959036B48bc6779797228D74f15f4b9`](https://www.oklink.com/xlayer/address/0x481F28748959036B48bc6779797228D74f15f4b9), which the deployer created during the deployment (block 76567050). Nobody else has created a vault yet.
+The one vault is the team's first Drill, [`0x481F28748959036B48bc6779797228D74f15f4b9`](https://www.oklink.com/xlayer/address/0x481F28748959036B48bc6779797228D74f15f4b9), which the deployer created during the deployment (block 76567050) to walk the whole lifecycle with no assets attached. The keeper released it on 25 November 2026 (block 76851568, 15:30:04 UTC). Anyone can replay its checks at [`/verify/`](https://atropyle.xyz/verify/#0x481F28748959036B48bc6779797228D74f15f4b9). Nobody else has created a vault yet.
 
-The deployer and the treasury are team wallets, listed with a public source for each in [`deployments/team.json`](deployments/team.json). The SDK's `counters()` and `npm run daily:check` count a vault as a team vault when its owner is in that file, so the team's own Drills never count as user vaults.
+The deployer, the treasury and the keeper are team wallets, listed with a public source for each in [`deployments/team.json`](deployments/team.json). The keeper [`0x2b1b…2628`](https://www.oklink.com/xlayer/address/0x2b1b3E6b62E9798fF5aC6470A341edFb3d882628) is the wallet of the backend in [`apps/backend`](apps/backend), which runs every minute and pays the gas of `poke()` and `distribute()` for any vault whose time has come; its first two calls, on 25 November, raised the Drill's alarm and then released it. The SDK's `counters()` and `npm run daily:check` count a vault as a team vault when its owner is in that file, so the team's own Drills never count as user vaults.
 
 ## Limits
 
-- **Not audited.** The site shows "Beta — unaudited". Run a Drill before you give a vault rights over real assets. Slither and `forge lint` run in CI, and every finding they report is triaged in [`docs/security/static-analysis.md`](docs/security/static-analysis.md): none can lose or lock funds.
+- **Not audited.** Every page of the site says so in its footer: "Atropyle is beta software and has not been audited. Practise with a Drill or small amounts first." Run a Drill before you give a vault rights over real assets. Slither and `forge lint` run in CI, and every finding they report is triaged in [`docs/security/static-analysis.md`](docs/security/static-analysis.md): none can lose or lock funds.
 - **Immutable contracts.** No admin, no pause, no upgrade. A bug in the deployed contracts cannot be patched; see [`SECURITY.md`](SECURITY.md).
 - **Native OKB is not covered.** A vault covers ERC-20, ERC-721 and ERC-1155 tokens through approvals ([`VaultConfig.sol`](contracts/src/vault/VaultConfig.sol)). Wrap OKB to WOKB, an ERC-20, to have it covered.
 - **The circuit decides when, Solidity decides who gets what.** `verify` proves the circuit. The split between heirs, the gas caps on each transfer and the handling of tokens that fail are Solidity, covered by the Foundry tests and listed under [known limits in `contracts/README.md`](contracts/README.md#known-limits).
