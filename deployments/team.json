@@ -3,7 +3,8 @@
   "roles": {
     "deployer": "Signed the mainnet deployment transactions.",
     "treasury": "Receives every vault creation fee: AtropyleFactory.treasury(), fixed at construction.",
-    "keeper": "Signs the permissionless poke and distribute calls of the backend keeper."
+    "keeper": "Signs the permissionless poke and distribute calls of the backend keeper.",
+    "drill-owner": "Owns a Drill vault the team ran on mainnet to rehearse a release."
   },
   "chains": {
     "xlayer": {
@@ -23,6 +24,11 @@
           "address": "0x2b1b3E6b62E9798fF5aC6470A341edFb3d882628",
           "role": "keeper",
           "source": "Sender of the backend keeper's first two poke() calls, both on the Drill vault 0x481F28748959036B48bc6779797228D74f15f4b9, which they released to its heir: tx 0xe1623813159e6102039cabb62c65cffd4ba1cd4727b92743a9f7384b0cda1e2b (block 76851449, nonce 0) and tx 0xa9d5e273a77ef8ebe8cb05e7d03121fe7aae511c990d4602f0009c294ee690a9 (block 76851568, nonce 1). Both read with eth_getTransactionByHash on rpc.xlayer.tech, 25 Nov 2026."
+        },
+        {
+          "address": "0x8397ACB429B1461E8f1A2e9F03a127a90c3CCee0",
+          "role": "drill-owner",
+          "source": "Sender of the createVault transaction of the Drill vault 0xb8BFC1Ba01891AcCfd6b4A4BeC4Eccd542C2F7bD: tx 0xdccf6420f167500a48f5925720b9eea8206b0b29a30a41375ecb3b1501bbad62 (block 77144636, nonce 0), the owner in its VaultCreated event. Read with eth_getTransactionByHash and eth_getTransactionReceipt on rpc.xlayer.tech, 29 Nov 2026."
         }
       ]
     }

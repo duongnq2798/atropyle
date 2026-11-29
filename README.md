@@ -1,6 +1,6 @@
 # Atropyle
 
-[atropyle.xyz](https://atropyle.xyz/) · [Run the proof](https://atropyle.xyz/proof/) · [@atropyle on X](https://x.com/atropyle) · [简体中文](README.zh-CN.md)
+[atropyle.xyz](https://atropyle.xyz/) Â· [Run the proof](https://atropyle.xyz/proof/) Â· [@atropyle on X](https://x.com/atropyle) Â· [ç®€ä½“ä¸­æ–‡](README.zh-CN.md)
 
 **The chain never finds out that you died.**
 
@@ -16,7 +16,7 @@ The circuit can only ever meet 67,108,864 cases. Don't take our word for a singl
 
 **Check it without a wallet:**
 
-- Open the proof page, [https://atropyle.xyz/proof/](https://atropyle.xyz/proof/), and press "Run the proof". Your browser reads the policy circuit from X Layer and checks all 67,108,864 combinations of state and input. A vault page shows the same checks for one vault, for example the team's first Drill at [`/verify/#0x481F…f4b9`](https://atropyle.xyz/verify/#0x481F28748959036B48bc6779797228D74f15f4b9). It was created with the deployment on 22 November 2026 to take a vault from its first check-in to its release, with no assets attached, and the keeper released it on 25 November. Its record stays readable for anyone.
+- Open the proof page, [https://atropyle.xyz/proof/](https://atropyle.xyz/proof/), and press "Run the proof". Your browser reads the policy circuit from X Layer and checks all 67,108,864 combinations of state and input. A vault page shows the same checks for one vault, for example the team's first Drill at [`/verify/#0x481Fâ€¦f4b9`](https://atropyle.xyz/verify/#0x481F28748959036B48bc6779797228D74f15f4b9). It was created with the deployment on 22 November 2026 to take a vault from its first check-in to its release, with no assets attached, and the keeper released it on 25 November. Its record stays readable for anyone.
 - Or run one command, read-only:
 
   ```bash
@@ -48,7 +48,7 @@ The vault implementation has no admin, no pause, no upgrade, no `delegatecall` a
 
 Five states and a few rules would fit in a few dozen lines of Solidity. Your heirs would then have to trust that we wrote them right and tested the cases that matter, on a day when you are no longer there to explain them. We put the rules in a circuit for three reasons.
 
-1. **The rules are a public object, not a private function.** `AtropylePolicy v1` is circuit 3 on the processor `ATRO`, frozen behind a beacon with no owner. Anyone can ask it the exact question a vault asks: `step(3, state, inputs)` on [`0x523d…4A05`](https://www.oklink.com/xlayer/address/0x523db7bacD35a6EFc384367D66AEC1CBA07a4A05) is a `view` call ([`ICPU.sol`](contracts/src/interfaces/ICPU.sol)), open to any contract, wallet or script. The rule your family depends on has an address and a hash of its own.
+1. **The rules are a public object, not a private function.** `AtropylePolicy v1` is circuit 3 on the processor `ATRO`, frozen behind a beacon with no owner. Anyone can ask it the exact question a vault asks: `step(3, state, inputs)` on [`0x523dâ€¦4A05`](https://www.oklink.com/xlayer/address/0x523db7bacD35a6EFc384367D66AEC1CBA07a4A05) is a `view` call ([`ICPU.sol`](contracts/src/interfaces/ICPU.sol)), open to any contract, wallet or script. The rule your family depends on has an address and a hash of its own.
 2. **It is small enough to check completely.** Tests cover the cases someone thought to write. The circuit has 3 state bits and 23 input bits, so it can only ever meet 2^26 = 67,108,864 cases, and `verify` runs every one of them, from a terminal or in a browser tab. The proof covers every rule that decides when a vault releases and whether it goes to the heirs or to the recovery wallet, checked over its whole input space, at the bytes deployed on X Layer. Then the processor itself answers 64 sampled cases by `eth_call`, and each answer must match ([Verify it yourself](#verify-it-yourself)).
 3. **It keeps "when" apart from "who gets what".** The frozen, proven part answers one question: may the assets leave now, and toward whom? Solidity answers the arithmetic: how each ERC-20 splits by basis points and which NFT goes to which heir, covered by the Foundry tests. Each part is checked by the tool that fits it, and [Limits](#limits) shows where one stops and the other starts.
 
@@ -62,7 +62,7 @@ Five states and a few rules would fit in a few dozen lines of Solidity. Your hei
 - the processor is a TapeOut processor named `Atropyle` / `ATRO`, its circuits beacon is the recorded one and is frozen (its `owner()` is the zero address), and its transistors contract is paired with it;
 - the policy circuit has 23 inputs, 3 outputs and 3 state bits, and its references point to `KofN5` and `Ge4` on the same processor, with the recorded circuit ids;
 - the keccak256 of each of the three netlists equals the bytes built from the source in [`circuits/`](circuits), and the hash recorded in the deployment file;
-- the compiled netlists hold properties P1 to P8 on all 2^26 = 67,108,864 combinations of state and input (8 state codes × 2^23 inputs), and the compiled gate count equals the processor's `circuitInfo`;
+- the compiled netlists hold properties P1 to P8 on all 2^26 = 67,108,864 combinations of state and input (8 state codes Ã— 2^23 inputs), and the compiled gate count equals the processor's `circuitInfo`;
 - the processor itself answers like the local simulator (P9): 64 (state, input) vectors derived from a seed go through the processor's `step()` by `eth_call`, at the same block on every operator, and every answer must match. The seed is printed, and `--p9-seed` reruns it;
 - on X Layer, the keccak256 of the runtime code of the processor proxy and of its implementation equal the hashes pinned in the SDK ([`packages/sdk/src/verify/pins.ts`](packages/sdk/src/verify/pins.ts)).
 
@@ -146,21 +146,35 @@ Key milestones, with the dates of their commits in `git log` (UTC+7):
 - **26 Nov.** The first npm release: `@atropyle/circuits`, `@atropyle/sdk`, `@atropyle/mcp` and the CLI `atropyle`, all at 0.1.0, built from `f6de83f` (PR #25).
 - **27 Nov.** The flows of the web app v2: the create wizard, signing in your own wallet, the vault page for the owner, heirs and guardians, and the proof of one vault at `/verify/` (PR #29).
 - **28 Nov.** The web app v2 goes live at https://atropyle.xyz/, with the in-browser proof at [`/proof/`](https://atropyle.xyz/proof/) (PRs #31 and #32). The project's own account on X, [@atropyle](https://x.com/atropyle), links to the site.
+- **29 Nov.** The first heir paid on mainnet: a team Drill holding 1.1 USDT0, released and paid by the keeper 5 minutes 31 seconds after it was created, with no one pressing a button ([Traction](#traction)).
 
 ## Traction
 
-Read from the factory on X Layer mainnet at block 76825123 (25 November 2026, 08:09:19 UTC):
+On 29 November 2026, an heir was paid on X Layer mainnet, and nobody pressed a button.
 
-| Metric         | Value | How it was read                                                                                             |
-| -------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
-| Vaults created | 1     | `VaultCreated` events of the factory from block 76567034 to 76825123, by `eth_getLogs` on `rpc.xlayer.tech` |
-| Drill vaults   | 1     | The same events, `drill = true`                                                                             |
-| Paid vaults    | 0     | `paidCount()` by `eth_call` on `rpc.xlayer.tech` and `xlayerrpc.okx.com`, which agree                       |
-| Current fee    | 1.99  | `currentFee(token)` = 1,990,000 for each of the three fee tokens, at the same block                         |
+A team wallet, [`0x8397â€¦Cee0`](https://www.oklink.com/xlayer/address/0x8397ACB429B1461E8f1A2e9F03a127a90c3CCee0), created the Drill vault [`0xb8BFâ€¦F7bD`](https://www.oklink.com/xlayer/address/0xb8BFC1Ba01891AcCfd6b4A4BeC4Eccd542C2F7bD): check-ins every 60 seconds, an alarm after 2 missed, a window of 120 seconds, one heir at 100%, no guardians, and USDT0 as its one asset. The owner approved exactly 1.1 USDT0 and then went silent. The keeper did the rest:
 
-The one vault is the team's first Drill, [`0x481F28748959036B48bc6779797228D74f15f4b9`](https://www.oklink.com/xlayer/address/0x481F28748959036B48bc6779797228D74f15f4b9), which the deployer created during the deployment (block 76567050) to take a vault from its first check-in to its release, with no assets attached. The keeper released it on 25 November 2026 (block 76851568, 15:30:04 UTC). Anyone can replay its checks at [`/verify/`](https://atropyle.xyz/verify/#0x481F28748959036B48bc6779797228D74f15f4b9). Nobody else has created a vault yet.
+| Time (UTC) | What happened                                                                                                    | Transaction                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 00:54:32   | The owner creates the Drill (block 77144636)                                                                     | [`createVault`](https://www.oklink.com/xlayer/tx/0xdccf6420f167500a48f5925720b9eea8206b0b29a30a41375ecb3b1501bbad62) |
+| 00:54:47   | The owner approves the vault for 1,100,000 base units of USDT0 (1.1 USDT0): its last signature                   | [`approve`](https://www.oklink.com/xlayer/tx/0x6c4def47b83de3eba5f4bdc471f10d28af4889852b4bee446ce31386a8cc8099)     |
+| 00:57:03   | Two check-ins missed: the keeper raises the alarm (block 77144787)                                               | [`poke`](https://www.oklink.com/xlayer/tx/0xc9685d60a00986b62cd2916187e70233a0f7c1175ce5cbb2a4e85ded00454bcc)        |
+| 01:00:03   | The window ends in silence: the keeper releases the vault and pays the heir, in one transaction (block 77144967) | [`distribute`](https://www.oklink.com/xlayer/tx/0x1670204020064e6141dd6fb69bc29ba649c77b4d8f05b1d59b45095160995357)  |
 
-The deployer, the treasury and the keeper are team wallets, listed with a public source for each in [`deployments/team.json`](deployments/team.json). The keeper [`0x2b1b…2628`](https://www.oklink.com/xlayer/address/0x2b1b3E6b62E9798fF5aC6470A341edFb3d882628) is the wallet of the backend in [`apps/backend`](apps/backend), which runs every minute and pays the gas of `poke()` and `distribute()` for any vault whose time has come; its first two calls, on 25 November, raised the Drill's alarm and then released it. The SDK's `counters()` and `npm run daily:check` count a vault as a team vault when its owner is in that file, so the team's own Drills never count as user vaults.
+From the owner's first signature to the heir's payment: 5 minutes 31 seconds. The heir, [`0xe6eEâ€¦C5ba`](https://www.oklink.com/xlayer/address/0xe6eE8d62d1f682B3D556726991Be26A699EbC5ba), holds the 1.1 USDT0 and has never signed a transaction (nonce 0). The vault's `state()` is 5, released to its heirs. Anyone can replay its checks at [`/verify/`](https://atropyle.xyz/verify/#0xb8BFC1Ba01891AcCfd6b4A4BeC4Eccd542C2F7bD).
+
+Read with the SDK's `counters()` at block 77145246 (29 November 2026, 01:04:42 UTC):
+
+| Metric                  | Value | How it was read                                                            |
+| ----------------------- | ----- | -------------------------------------------------------------------------- |
+| Vaults created          | 2     | The factory's nonce (3) minus one, which matches the factory's vault index |
+| Released                | 2     | Both vaults read, both in a released state                                 |
+| Paid vaults             | 0     | `paidCount()` of the factory                                               |
+| Vaults outside the team | 0     | Both are team Drills, counted as team vaults                               |
+
+Both vaults so far are the team's own Drills. The first, [`0x481Fâ€¦f4b9`](https://www.oklink.com/xlayer/address/0x481F28748959036B48bc6779797228D74f15f4b9), was created by the deployer during the deployment (block 76567050), with no assets attached, and the keeper released it on 25 November 2026 (block 76851568, 15:30:04 UTC). The second is the Drill above, the first to pay an heir. No vault outside the team yet.
+
+The deployer, the treasury, the keeper and the Drill owner are team wallets, listed with a public source for each in [`deployments/team.json`](deployments/team.json). The keeper [`0x2b1bâ€¦2628`](https://www.oklink.com/xlayer/address/0x2b1b3E6b62E9798fF5aC6470A341edFb3d882628) is the wallet of the backend in [`apps/backend`](apps/backend), which runs every minute and pays the gas of `poke()` and `distribute()` for any vault whose time has come. The SDK's `counters()` and `npm run daily:check` count a vault as a team vault when its owner is in that file, so the team's own Drills never count as user vaults.
 
 ## Limits
 

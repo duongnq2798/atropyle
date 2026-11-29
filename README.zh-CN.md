@@ -82,6 +82,10 @@ claude mcp add atropyle -- npx -y @atropyle/mcp@0.1.0  # Claude Code 中的 MCP 
 npx -y atropyle@0.1.0 verify                           # CLI，只读
 ```
 
+## 进展
+
+2026 年 11 月 29 日，X Layer 主网上第一次有继承人收到了资产，整个过程没有任何人按下按钮。团队钱包创建了演练金库 [`0xb8BF…F7bD`](https://www.oklink.com/xlayer/address/0xb8BFC1Ba01891AcCfd6b4A4BeC4Eccd542C2F7bD)（签到周期 60 秒，错过 2 次即可报警，窗口期 120 秒，一位继承人占 100%，没有守护人），授权了恰好 1.1 USDT0，然后保持沉默。keeper 在 00:57:03 UTC 拉响 [警报](https://www.oklink.com/xlayer/tx/0xc9685d60a00986b62cd2916187e70233a0f7c1175ce5cbb2a4e85ded00454bcc)，又在 01:00:03 UTC 用 [一笔交易](https://www.oklink.com/xlayer/tx/0x1670204020064e6141dd6fb69bc29ba649c77b4d8f05b1d59b45095160995357) 释放金库并把 1.1 USDT0 付给继承人：距离 [创建金库](https://www.oklink.com/xlayer/tx/0xdccf6420f167500a48f5925720b9eea8206b0b29a30a41375ecb3b1501bbad62) 5 分 31 秒。继承人的钱包从未签过任何交易（nonce 为 0）。到目前为止的两个金库都是团队自己的演练金库，计为团队金库，团队以外还没有人创建金库。详见英文 [README](README.md#traction)。
+
 ## 限制
 
 - **未经审计。** 网站每个页面的页脚都写明了这一点。在让金库获得真实资产的权限之前，请先运行一次演练。

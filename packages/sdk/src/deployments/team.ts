@@ -17,6 +17,10 @@ export const team: TeamFile = {
         {
           "address": "0x2b1b3E6b62E9798fF5aC6470A341edFb3d882628",
           "role": "keeper"
+        },
+        {
+          "address": "0x8397ACB429B1461E8f1A2e9F03a127a90c3CCee0",
+          "role": "drill-owner"
         }
       ]
     }
