@@ -149,11 +149,11 @@ describe('proofKey', () => {
     const d = fixtureDeployment();
     const one = proofKey({
       deployment: d,
-      rpc: { read: [], verify: [['https://a']], crossCheck: false, offchain: [] },
+      rpc: { read: [], verify: [['https://a']], crossCheck: false, trace: [], offchain: [] },
     });
     const two = proofKey({
       deployment: d,
-      rpc: { read: [], verify: [['https://a'], ['https://b']], crossCheck: true, offchain: [] },
+      rpc: { read: [], verify: [['https://a'], ['https://b']], crossCheck: true, trace: [], offchain: [] },
     });
     expect(one).not.toBe(two);
     expect(one).toContain(d.factory.toLowerCase());

@@ -24,7 +24,8 @@ import type { Decision, DecisionCheck, DecisionTrace } from '@/verify/types';
 import type { VerifySite } from './verify-report';
 
 type Key = keyof typeof messages.en;
-type Verdict = Decision['verdict'];
+/** The SDK's verdict, and notVault: checks that agree, for a contract that is not a vault of this deployment. */
+type Verdict = Decision['verdict'] | 'notVault';
 type Field = Decision['inputs']['fields'][number];
 
 const VERDICT: Record<Verdict, { box: string; disc: string; Icon: LucideIcon; title: Key; caption: Key }> = {
@@ -49,7 +50,17 @@ const VERDICT: Record<Verdict, { box: string; disc: string; Icon: LucideIcon; ti
     title: 'mismatchTitle',
     caption: 'captionMismatch',
   },
+  notVault: {
+    box: 'border-danger/45 bg-danger/8',
+    disc: 'bg-danger text-on-danger',
+    Icon: X,
+    title: 'notVaultTitle',
+    caption: 'captionNotVault',
+  },
 };
+
+/** A vault of this deployment's factory that asks its policy: only then is it called a vault, or linked as one. */
+const isDeploymentVault = (d: Decision) => d.registered !== false && d.matchesDeployment;
 
 const FIELD_KEY = {
   idle: 'fIdle',
@@ -130,8 +141,11 @@ function Tile({
   );
 }
 
-/** The three sources, each with what it was asked and whether it agrees. */
-function Sources({ trace, d }: { trace: DecisionTrace; d: Decision }) {
+/**
+ * The sources, each with what it was asked and whether it agrees, and this device's own run of the on-chain netlist.
+ * The sentence that names who confirmed shows only for a confirmed decision.
+ */
+function Sources({ trace, d, confirmed }: { trace: DecisionTrace; d: Decision; confirmed: boolean }) {
   const t = useT(messages);
   const { lang } = useLang();
   const label = (s: { label: string }[]) => s.map((x) => x.label).join(', ') || '?';
@@ -142,7 +156,7 @@ function Sources({ trace, d }: { trace: DecisionTrace; d: Decision }) {
   const before = formatCount(trace.blockNumber - 1n, lang);
   const block = formatCount(trace.blockNumber, lang);
   const n = trace.sources.ethCall.length;
-  const { state, ethCall, receipt } = d.checks;
+  const { state, ethCall, receipt, recompute } = d.checks;
   const fields = (c: DecisionCheck) => c.differs.join(', ');
   const earlierInTx = trace.decisions.some((x) => x.index < d.index && x.vault === d.vault);
   const stateText =
@@ -163,18 +177,33 @@ function Sources({ trace, d }: { trace: DecisionTrace; d: Decision }) {
           ? t('callOperators')
           : t('callMismatch', { before, fields: fields(ethCall) })
         : t('unavailable', { code: ethCall.error ?? 'UNKNOWN' });
-  const traceText = t(
-    receipt.status === 'ok' ? 'traceOk' : receipt.status === 'mismatch' ? 'traceMismatch' : 'traceSkipped',
-  );
+  // The receipt is read from the read RPC, not from the trace's node: the text names where it came from.
+  const traceText =
+    receipt.status === 'ok'
+      ? t('traceOk', { source: label(receipt.sources) })
+      : receipt.status === 'mismatch'
+        ? t('traceMismatch', { source: label(receipt.sources) })
+        : receipt.error
+          ? t('unavailable', { code: receipt.error })
+          : t('traceSkipped');
+  const recomputeText =
+    recompute.status === 'ok'
+      ? t('recomputeOk')
+      : recompute.status === 'mismatch'
+        ? t('recomputeMismatch', { fields: fields(recompute) })
+        : t('unavailable', { code: recompute.error ?? 'UNKNOWN' });
+  const lead = confirmed
+    ? t('sourcesLead', { trace: label(trace.sources.trace), state: label(trace.sources.state) })
+    : t('sourcesLeadOther', { trace: label(trace.sources.trace) });
   return (
     <section aria-labelledby="xray-sources-title" className="flex flex-col gap-4">
       <h2 id="xray-sources-title" className="font-display text-ink text-title">
         {t('sourcesTitle')}
       </h2>
       <p data-testid="xray-sources-lead" className="text-body text-ink">
-        {t('sourcesLead', { trace: label(trace.sources.trace), state: label(trace.sources.state) })}
+        {lead}
       </p>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-2">
         <Tile id="trace" label={t('tileTrace', { label: label(trace.sources.trace) })} check={receipt}>
           {traceText}
         </Tile>
@@ -183,6 +212,9 @@ function Sources({ trace, d }: { trace: DecisionTrace; d: Decision }) {
         </Tile>
         <Tile id="call" label={n === 1 ? t('tileCallOne') : t('tileCallMany', { n })} check={ethCall}>
           {callText}
+        </Tile>
+        <Tile id="recompute" label={t('tileRecompute')} check={recompute}>
+          {recomputeText}
         </Tile>
       </ul>
     </section>
@@ -335,12 +367,13 @@ function Verdict({ trace, d, verdict }: { trace: DecisionTrace; d: Decision; ver
   const notes: { key: string; text: string; danger?: boolean }[] = [];
   if (!d.applied) notes.push({ key: 'applied', text: t(d.call.function === 'status' ? 'fromStatus' : 'reverted') });
   if (d.registered === false) notes.push({ key: 'vault', text: t('notVault'), danger: true });
+  if (d.registered === null) notes.push({ key: 'vault', text: t('vaultUnknown') });
   if (!d.matchesDeployment) notes.push({ key: 'policy', text: t('otherPolicy', { id: String(d.policyId) }) });
   return (
     <div
       data-testid="xray-verdict"
       data-verdict={verdict}
-      role={verdict === 'mismatch' ? 'alert' : undefined}
+      role={verdict === 'mismatch' || verdict === 'notVault' ? 'alert' : undefined}
       className={cn('flex flex-col items-start gap-4 rounded-2xl border p-5 sm:flex-row sm:gap-5 sm:p-6', v.box)}
     >
       <span
@@ -442,7 +475,9 @@ export function XrayReport({ trace, site }: { trace: DecisionTrace; site: Verify
   }
   const drawn = d.matchesDeployment;
   const agrees = values.next === d.next.code && values.out === d.out.code;
-  const verdict: Verdict = drawn && !agrees ? 'mismatch' : d.verdict;
+  const vault = isDeploymentVault(d);
+  // A differing drawing is a mismatch; agreeing checks never make a contract that is not a vault of this deployment one.
+  const verdict: Verdict = (drawn && !agrees) || d.verdict === 'mismatch' ? 'mismatch' : vault ? d.verdict : 'notVault';
   const explorer = site.explorer;
   return (
     <>
@@ -470,17 +505,23 @@ export function XrayReport({ trace, site }: { trace: DecisionTrace; site: Verify
       <Verdict trace={trace} d={d} verdict={verdict} />
       {drawn ? <Figure key={d.index} values={values} agrees={agrees} highlight={highlight} /> : null}
       <BitTable d={d} onPoint={setHighlight} />
-      <Sources trace={trace} d={d} />
-      <p data-testid="xray-limits" className="max-w-[62ch] text-ink-muted text-small">
-        {t('limits')} {/* A plain link: the same page with another fragment, which hashchange tells useLocationHash. */}
-        <a href={verifyHref(d.vault)} data-testid="xray-verify-vault" className={cn('text-ink', LINK)}>
-          {t('verifyVault')}
-        </a>
-      </p>
+      <Sources trace={trace} d={d} confirmed={verdict === 'confirmed'} />
+      {vault ? (
+        <p data-testid="xray-limits" className="max-w-[62ch] text-ink-muted text-small">
+          {t('limits')}{' '}
+          {/* A plain link: the same page with another fragment, which hashchange tells useLocationHash. */}
+          <a href={verifyHref(d.vault)} data-testid="xray-verify-vault" className={cn('text-ink', LINK)}>
+            {t('verifyVault')}
+          </a>
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        <NavLink href={vaultHref(d.vault)} prefetch={false} className={buttonClass({ variant: 'secondary' })}>
-          {t('openVault')}
-        </NavLink>
+        {/* Never "Open the vault" for a contract that is not one: the link would lend it the site's trust. */}
+        {vault ? (
+          <NavLink href={vaultHref(d.vault)} prefetch={false} className={buttonClass({ variant: 'secondary' })}>
+            {t('openVault')}
+          </NavLink>
+        ) : null}
         {explorer ? (
           <ExternalLink href={explorerTx(explorer, trace.tx)}>
             {t('viewTx', { name: explorerName(explorer) })}

@@ -191,6 +191,11 @@ export function useVaultVerify(vault: Address | null, policy: boolean): VaultVer
 export interface DecisionTraceState {
   status: RunStatus;
   result: DecisionTrace | undefined;
+  /**
+   * No node of the site's own chain serves traces, and the reader has not opted into other operators (DeWEB without
+   * the cross-check): nothing was asked, and the X-ray says how to turn the cross-check on.
+   */
+  needsCrossCheck: boolean;
   error: unknown;
   retry(): void;
 }
@@ -208,6 +213,7 @@ export function useDecisionTrace(tx: string | null): DecisionTraceState {
     queryFn: tx
       ? async () => {
           const sdk = await sdkFor(client, crossCheck);
+          if (sdk.rpc.trace.length === 0) return null;
           return sdk.atro.traceDecision(tx);
         }
       : skipToken,
@@ -227,5 +233,5 @@ export function useDecisionTrace(tx: string | null): DecisionTraceState {
           : tx
             ? 'running'
             : 'idle';
-  return { status, result: q.data, error: q.error, retry };
+  return { status, result: q.data ?? undefined, needsCrossCheck: q.data === null, error: q.error, retry };
 }

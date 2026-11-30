@@ -42,7 +42,7 @@ const FILES: readonly (readonly [string, Dict])[] = [
 const SENTENCE_HEADINGS: Readonly<Record<string, readonly string[]>> = {
   'verify-page': ['overallOk', 'overallNo', 'overallFail'],
   verify: ['overallOk'],
-  xray: ['confirmedTitle', 'partialTitle', 'mismatchTitle'],
+  xray: ['confirmedTitle', 'partialTitle', 'mismatchTitle', 'notVaultTitle'],
 };
 
 /**

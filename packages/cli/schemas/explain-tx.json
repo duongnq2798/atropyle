@@ -1245,7 +1245,8 @@
                   "confirmed",
                   "partial",
                   "mismatch"
-                ]
+                ],
+                "description": "confirmed: every check is ok and the caller is a vault of this deployment's factory that asks its policy. mismatch: a check differs. partial: the rest, a contract that is not such a vault included"
               }
             },
             "required": [

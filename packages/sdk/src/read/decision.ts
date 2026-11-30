@@ -15,7 +15,7 @@ import {
 import { cpuAbi, vaultAbi } from '../abi/index';
 import type { VaultAction } from '../actions';
 import { sameAddress } from '../address';
-import { AtropyleError, decodeError, type ErrorCode, isAtropyleError } from '../errors';
+import { AtropyleError, decodeError, ERROR_INFO, type ErrorCode, isAtropyleError } from '../errors';
 import type { PolicyEngine } from '../policy/engine';
 import { type Applied, applyAction, deriveInputs, type EvalState, evalStateOf } from '../policy/inputs';
 import { OUT_FLAGS, STATE_CODES, type StateName } from '../types';
@@ -120,7 +120,11 @@ export interface Decision {
    */
   touchedBefore: boolean;
   checks: DecisionChecks;
-  /** confirmed: every check is ok. mismatch: at least one check differs. partial: the rest. */
+  /**
+   * confirmed: every check is ok, and the caller is a vault of this deployment's factory that asks its policy.
+   * mismatch: at least one check differs. partial: the rest, a contract that is not such a vault included: anyone can
+   * deploy a contract that calls step() and emits the same events, so agreeing checks alone never confirm a vault.
+   */
   verdict: 'confirmed' | 'partial' | 'mismatch';
 }
 
@@ -338,7 +342,8 @@ function failed(e: unknown, sources: DecisionSource[], blockNumber: bigint | nul
     blockNumber,
     seen: NONE,
     differs: [],
-    note: `${what} could not be read: ${err.message}`,
+    // The code and its fixed sentence only: an unknown error's message is RPC text, which is untrusted.
+    note: `${what} could not be read (${err.code}): ${ERROR_INFO[err.code].message}`,
     error: err.code,
   };
 }
@@ -394,10 +399,10 @@ function policyEventsOf(logs: readonly Log[]): Map<string, string[]> {
   return byVault;
 }
 
-function verdictOf(c: DecisionChecks): Decision['verdict'] {
+function verdictOf(c: DecisionChecks, vaultOfDeployment: boolean): Decision['verdict'] {
   const all = [c.state, c.ethCall, c.receipt, c.recompute];
   if (all.some((x) => x.status === 'mismatch')) return 'mismatch';
-  return all.every((x) => x.status === 'ok') ? 'confirmed' : 'partial';
+  return vaultOfDeployment && all.every((x) => x.status === 'ok') ? 'confirmed' : 'partial';
 }
 
 async function traceOf(tracer: PublicClient, tx: Hash): Promise<CallFrame> {
@@ -711,6 +716,7 @@ export async function traceDecision(env: DecisionEnv, txHash: string): Promise<D
       isRegistered(ctx, vault, blockNumber).catch(() => null),
     ]);
     const checks: DecisionChecks = { state: st.check, ethCall, receipt: receiptResult, recompute };
+    const matchesDeployment = decoded.policyId === deployment.policyId;
     decisions.push({
       index,
       vault,
@@ -719,7 +725,7 @@ export async function traceDecision(env: DecisionEnv, txHash: string): Promise<D
       applied: isApplied,
       cpu,
       policyId: decoded.policyId,
-      matchesDeployment: decoded.policyId === deployment.policyId,
+      matchesDeployment,
       registered,
       state: stateOf(want.state),
       next: stateOf(want.next),
@@ -729,7 +735,7 @@ export async function traceDecision(env: DecisionEnv, txHash: string): Promise<D
       gas: BigInt(s.frame.gasUsed ?? '0x0'),
       touchedBefore: st.touchedBefore,
       checks,
-      verdict: verdictOf(checks),
+      verdict: verdictOf(checks, matchesDeployment && registered === true),
     });
   }
   // Renumber: frames that were not a decodable step() were skipped.

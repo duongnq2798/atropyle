@@ -325,10 +325,16 @@ export function formatExplainTx(o: ExplainDecisionOutput, s: Style): string {
       s.bold(
         `Decision ${d.index + 1}: ${d.state.name ?? d.state.code} -> ${d.next.name ?? d.next.code}  (${out.join(', ') || 'no output'})`,
       ),
-      `Vault      ${d.vault}${d.registered === false ? s.red(' (not registered)') : ''}`,
+      `Vault      ${d.vault}${
+        d.registered === false
+          ? s.red(" (not a vault of this deployment's factory)")
+          : d.registered === null
+            ? s.yellow(' (registration could not be read)')
+            : ''
+      }`,
       `Call       ${d.call.function ?? d.call.selector} by ${d.caller}${d.applied ? '' : ' (not applied)'}`,
       `Processor  ${d.cpu}, policy ${d.policyId}, ${BigInt(d.gas).toLocaleString('en-US')} gas`,
-      `Inputs     ${d.inputs.hex} (23 bits)`,
+      `Inputs     ${d.inputs.hex} (bytes, little-endian; word 0x${d.inputs.word.toString(16).padStart(6, '0')}, 23 bits)`,
     );
     for (const f of d.inputs.fields) {
       const value = typeof f.value === 'boolean' ? (f.value ? 'yes' : 'no') : String(f.value);
@@ -349,7 +355,11 @@ export function formatExplainTx(o: ExplainDecisionOutput, s: Style): string {
   lines.push(
     ...warningLines(o.warnings, s),
     '',
-    o.decisions.some((d) => d.verdict === 'mismatch') ? s.red(o.summary) : s.green(o.summary),
+    o.decisions.some((d) => d.verdict === 'mismatch')
+      ? s.red(o.summary)
+      : o.confirmed
+        ? s.green(o.summary)
+        : s.yellow(o.summary),
     ...untrustedLines(o.untrusted),
     '',
   );

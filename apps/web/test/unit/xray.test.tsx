@@ -85,12 +85,16 @@ const SITE: VerifySite = {
   quorumGroups: 2,
 };
 
-const sdk = vi.hoisted(() => ({ atro: null as unknown }));
+const sdk = vi.hoisted(() => ({ atro: null as unknown, trace: ['https://xlayer.drpc.org'] }));
 vi.mock('../../src/chain/load', async () => {
   const { getDeployment } = await import('@atropyle/sdk');
   const chain = {
     loadDeployment: () => getDeployment('xlayer'),
-    createSdk: (deployment: unknown) => ({ deployment, atro: sdk.atro, rpc: { read: [OKX], verify: [[OKX], [DRPC]] } }),
+    createSdk: (deployment: unknown) => ({
+      deployment,
+      atro: sdk.atro,
+      rpc: { read: [OKX], verify: [[OKX], [DRPC]], trace: sdk.trace },
+    }),
   };
   return { loadChainImpl: async () => chain, peekChainImpl: () => chain };
 });
@@ -100,6 +104,7 @@ let real: DecisionTrace;
 beforeEach(async () => {
   real ??= await atro().traceDecision(TX);
   sdk.atro = atro();
+  sdk.trace = [DRPC];
 });
 afterEach(() => {
   window.history.replaceState(null, '', '/');
@@ -131,7 +136,11 @@ describe('the X-ray of the Drill A payout', () => {
     expect(tile('call')).toHaveTextContent('eth_call: 2 operators');
     // Each operator by name, so a single one (a DeWEB copy without the cross-check) never reads as "each".
     expect(tile('call')).toHaveTextContent(/gets the same answer from (OKX and dRPC|dRPC and OKX)\./);
-    for (const id of ['trace', 'state', 'call']) expect(tile(id)).toHaveAttribute('data-status', 'ok');
+    for (const id of ['trace', 'state', 'call', 'recompute']) expect(tile(id)).toHaveAttribute('data-status', 'ok');
+    // The receipt check reads the receipt from OKX, not from the trace's node: its text says so.
+    expect(tile('trace')).toHaveTextContent('The receipt, read from OKX, records the same change of state.');
+    expect(tile('recompute')).toHaveTextContent('recompute: this device');
+    expect(tile('recompute')).toHaveTextContent('This device ran the netlist read from the chain');
     expect(tile('state')).toHaveTextContent('The vault at block 77,144,966, at the time of block 77,144,967');
     // Never that two operators traced it: the trace has one source.
     expect(document.body.textContent).not.toMatch(/operators traced/i);
@@ -216,6 +225,9 @@ describe('the X-ray when a source disagrees', () => {
     expect(screen.getByTestId('xray-source-call')).toHaveAttribute('data-status', 'mismatch');
     expect(screen.getByTestId('xray-source-call')).toHaveTextContent('gives another next, out');
     expect(screen.getByTestId('xray-source-state')).toHaveAttribute('data-status', 'ok');
+    // Never "confirmed by" beside a disagreement.
+    expect(text('xray-sources-lead')).toBe('Trace from dRPC. Each tile says whether its source agrees with it.');
+    expect(document.body.textContent).not.toContain('confirmed by');
   });
 
   it('says which operator answers differ from each other', async () => {
@@ -243,6 +255,49 @@ describe('the X-ray when a source disagrees', () => {
     expect(screen.getByTestId('xray-verdict')).toHaveAttribute('data-verdict', 'partial');
     expect(screen.getByTestId('xray-source-state')).toHaveTextContent(
       'Another transaction changed the vault earlier in block 77,144,967. The inputs come from the trace alone.',
+    );
+    // The state was not checked, so nothing says it confirmed the decision through state.
+    expect(text('xray-sources-lead')).toBe('Trace from dRPC. Each tile says whether its source agrees with it.');
+    expect(text('xray-caption')).toContain('the notes and tiles below say what');
+  });
+
+  it('shows the recompute when this device could not read the netlist from the chain', () => {
+    const d = real.decisions[0];
+    const recompute = { ...d.checks.recompute, status: 'skipped' as const, error: 'RPC_UNAVAILABLE' as const };
+    const skipped = { ...real, decisions: [{ ...d, verdict: 'partial' as const, checks: { ...d.checks, recompute } }] };
+    renderWithProviders(<XrayReport trace={skipped} site={SITE} />, { lang: 'en' });
+    expect(screen.getByTestId('xray-verdict')).toHaveAttribute('data-verdict', 'partial');
+    const tile = screen.getByTestId('xray-source-recompute');
+    expect(tile).toHaveAttribute('data-status', 'skipped');
+    expect(tile).toHaveTextContent('Could not be asked from here (RPC_UNAVAILABLE).');
+  });
+
+  it('never calls a contract the factory did not create a vault, nor links it as one', () => {
+    const d = real.decisions[0];
+    // Every check agrees, as they would for a contract that copies a vault's views and events.
+    const fake = { ...real, decisions: [{ ...d, registered: false, verdict: 'partial' as const }], confirmed: false };
+    renderWithProviders(<XrayReport trace={fake} site={SITE} />, { lang: 'en' });
+    const verdict = screen.getByTestId('xray-verdict');
+    expect(verdict).toHaveAttribute('data-verdict', 'notVault');
+    expect(verdict).toHaveAttribute('role', 'alert');
+    expect(verdict).toHaveTextContent('Not a decision of an Atropyle vault');
+    expect(text('xray-caption')).toContain('the contract that asked is not a vault of this deployment');
+    expect(screen.getByTestId('xray-note-vault')).toHaveTextContent(
+      'This contract is not a vault of the Atropyle factory.',
+    );
+    expect(text('xray-sources-lead')).not.toContain('confirmed by');
+    expect(screen.queryByRole('link', { name: 'Open the vault' })).toBeNull();
+    expect(screen.queryByTestId('xray-verify-vault')).toBeNull();
+    expect(document.body.textContent).not.toContain('Every source agrees');
+  });
+
+  it('says when it could not read whether the contract is a vault', () => {
+    const d = real.decisions[0];
+    const unknown = { ...real, decisions: [{ ...d, registered: null, verdict: 'partial' as const }], confirmed: false };
+    renderWithProviders(<XrayReport trace={unknown} site={SITE} />, { lang: 'en' });
+    expect(screen.getByTestId('xray-verdict')).toHaveAttribute('data-verdict', 'partial');
+    expect(screen.getByTestId('xray-note-vault')).toHaveTextContent(
+      'Whether this contract is a vault of the Atropyle factory could not be read.',
     );
   });
 
@@ -280,6 +335,28 @@ describe('/verify/#tx=', () => {
     const input = await screen.findByTestId('verify-open-input');
     expect(input).toHaveValue('tx=0x1234');
     expect(input).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('asks for the cross-check, and traces nothing, when no node of its own chain traces (DeWEB)', async () => {
+    sdk.trace = [];
+    const traced = vi.spyOn(sdk.atro as { traceDecision: (tx: string) => unknown }, 'traceDecision');
+    window.history.replaceState(null, '', `/verify/#tx=${TX}`);
+    renderWithProviders(<VerifyPage site={SITE} />, { lang: 'en' });
+    const box = await screen.findByTestId('xray-needs-crosscheck');
+    expect(box).toHaveTextContent('Turn on the cross-check on the Status page');
+    expect(within(box).getByRole('link', { name: 'Open the cross-check' })).toHaveAttribute(
+      'href',
+      '/status/#status-cross',
+    );
+    expect(traced).not.toHaveBeenCalled();
+  });
+
+  it('says what it waits for, in plain sight', async () => {
+    window.history.replaceState(null, '', `/verify/#tx=${TX}`);
+    renderWithProviders(<VerifyPage site={SITE} />, { lang: 'en' });
+    const loading = await screen.findByTestId('xray-loading');
+    const line = within(loading).getByText(/Reading the transaction and its trace/);
+    expect(line).not.toHaveClass('sr-only');
   });
 
   it('reports a trace RPC that cannot trace, with a retry', async () => {

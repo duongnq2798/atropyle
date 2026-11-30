@@ -54,7 +54,7 @@ const CHECK_NAMES = { state: 'state', ethCall: 'eth_call', receipt: 'receipt', r
 function decisionLines(d: Decision): string[] {
   const by = d.call.function ?? `call ${d.call.selector}`;
   const lines = [
-    `Decision ${d.index + 1}: vault ${d.vault}, ${by} by ${d.caller}: ${stateName(d.state)} -> ${stateName(d.next)} (${outWords(d)}), ${gas(d.gas)} gas${d.applied ? '' : ', not applied'}.`,
+    `Decision ${d.index + 1}: ${askerOf(d)}, ${by} by ${d.caller}: ${stateName(d.state)} -> ${stateName(d.next)} (${outWords(d)}), ${gas(d.gas)} gas${d.applied ? '' : ', not applied'}.`,
     `  Inputs ${d.inputs.hex}: ${inputWords(d)}.`,
   ];
   for (const [key, label] of Object.entries(CHECK_NAMES) as [keyof Decision['checks'], string][]) {
@@ -69,17 +69,28 @@ export function confirmedBy(t: Pick<DecisionTrace, 'sources'>): string {
   return `Trace from ${labelsOf(t.sources.trace)}, confirmed by ${labelsOf(t.sources.state)} through state and eth_call.`;
 }
 
+/** The contract that asked, named for what it is: only a registered vault of this deployment is called a vault. */
+function askerOf(d: Decision): string {
+  if (d.registered === false) return `contract ${d.vault} (not a vault of this deployment's factory)`;
+  if (!d.matchesDeployment) return `contract ${d.vault} (it asks policy ${d.policyId}, not this deployment's)`;
+  if (d.registered === null) return `contract ${d.vault} (whether it is a vault of this deployment could not be read)`;
+  return `vault ${d.vault}`;
+}
+
 function summaryOf(t: DecisionTrace): string {
   const where = `Transaction ${t.tx} in block ${t.blockNumber}`;
   if (t.decisions.length === 0) return `${where} asked the policy circuit nothing.`;
   if (t.decisions.length === 1) {
     const d = t.decisions[0];
-    const head = `In block ${t.blockNumber}, the policy circuit decided ${stateName(d.state)} -> ${stateName(d.next)} (${outWords(d)}) for vault ${d.vault}, using ${gas(d.gas)} gas.`;
+    const head = `In block ${t.blockNumber}, the policy circuit decided ${stateName(d.state)} -> ${stateName(d.next)} (${outWords(d)}) for ${askerOf(d)}, using ${gas(d.gas)} gas.`;
     if (d.verdict === 'confirmed') return `${head} ${confirmedBy(t)}`;
     if (d.verdict === 'mismatch') {
       return `${head} A check DISAGREES with the trace: ${failedChecks(d).join(', ')}.`;
     }
-    return `${head} Some checks did not run: ${skippedChecks(d).join(', ')}.`;
+    const skipped = skippedChecks(d);
+    return skipped.length > 0
+      ? `${head} Some checks did not run: ${skipped.join(', ')}.`
+      : `${head} The checks agree with the trace, but they do not make this a decision of an Atropyle vault.`;
   }
   const mismatched = t.decisions.filter((d) => d.verdict === 'mismatch').length;
   const head = `${where} holds ${t.decisions.length} decisions of the policy circuit.`;

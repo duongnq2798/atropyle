@@ -53,7 +53,7 @@ test('a keeper releases a vault: the X-ray lights the gates with its inputs, and
   ).toHaveCount(1);
   await expect(page.getByTestId('xray-bit-alive')).toHaveAttribute('data-value', 'false');
   await expect(page.getByTestId('xray-bit-windowDone')).toHaveAttribute('data-value', 'true');
-  for (const id of ['trace', 'state', 'call']) {
+  for (const id of ['trace', 'state', 'call', 'recompute']) {
     await expect(page.getByTestId(`xray-source-${id}`)).toHaveAttribute('data-status', 'ok');
   }
   await expect(page.getByTestId('xray-sources-lead')).toContainText('confirmed by');
@@ -115,6 +115,10 @@ test('the X-ray plays its sweep once, and with reduced motion shows the final st
   await expect
     .poll(async () => (await runningAnimations(page)).filter((a) => a.startsWith('xr-')), { timeout: 10_000 })
     .toEqual([]);
+  // Where the sweep's band ends, one width to the right, never widens the page.
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBeLessThanOrEqual(0);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();

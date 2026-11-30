@@ -6,8 +6,10 @@ import { useT } from '@/i18n/provider';
 import { inOwnTask, lazyChunk, useChunk } from '@/lib/lazy-chunk';
 import { messages as common } from '@/messages/common.messages';
 import { messages } from '@/messages/xray-shell.messages';
+import { ROUTES } from '@/routes';
+import { NavLink } from '@/shell/nav-link';
 import { ErrorBox } from '@/tx/error-box';
-import { Button } from '@/ui/button';
+import { Button, buttonClass } from '@/ui/button';
 import { CopyButton } from '@/ui/copy-button';
 import { Skeleton } from '@/ui/skeleton';
 import { VisuallyHidden } from '@/ui/visually-hidden';
@@ -65,14 +67,18 @@ export function XrayLoadingBody() {
   const t = useT(messages);
   return (
     <div data-testid="xray-loading" aria-busy="true" className="flex flex-col gap-6">
-      <p className="sr-only">{t('loading')}</p>
-      <Skeleton className="h-36 w-full rounded-2xl" />
+      {/* Said in the verdict's box, so a reader sees what the wait is for (a cold trace can take half a minute). */}
+      <div className="relative h-36 w-full">
+        <Skeleton className="absolute inset-0 h-full w-full rounded-2xl" />
+        <p className="relative flex h-full items-center px-5 text-ink-muted text-small sm:px-6">{t('loading')}</p>
+      </div>
       <Skeleton className="h-80 w-full rounded-2xl sm:h-auto sm:aspect-[1200/600]" />
       <Skeleton className="h-96 w-full rounded-2xl" />
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Skeleton className="h-40 rounded-2xl" />
-        <Skeleton className="h-40 rounded-2xl" />
-        <Skeleton className="h-40 rounded-2xl" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Skeleton className="h-36 rounded-2xl" />
+        <Skeleton className="h-36 rounded-2xl" />
+        <Skeleton className="h-36 rounded-2xl" />
+        <Skeleton className="h-36 rounded-2xl" />
       </div>
     </div>
   );
@@ -112,6 +118,26 @@ export function XrayScreen({ tx, site }: { tx: string; site: VerifySite }) {
     return (
       <XrayShell tx={tx}>
         <ErrorBox error={q.error} onRetry={q.retry} testId="xray-error" />
+      </XrayShell>
+    );
+  }
+  if (q.needsCrossCheck) {
+    // DeWEB without the cross-check: no node of the site's own chain traces, and no other one is asked unbidden.
+    return (
+      <XrayShell tx={tx}>
+        <div
+          data-testid="xray-needs-crosscheck"
+          className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface-1 p-4"
+        >
+          <p className="text-pretty text-ink text-small">{t('needsCrossCheck')}</p>
+          <NavLink
+            href={`${ROUTES.status}#status-cross`}
+            prefetch={false}
+            className={buttonClass({ variant: 'secondary', size: 'sm' })}
+          >
+            {t('openCrossCheck')}
+          </NavLink>
+        </div>
       </XrayShell>
     );
   }

@@ -70,7 +70,7 @@ describe('atropyle explain-tx', () => {
     const out = io.stdout;
     expect(out).toContain('Decision 1: grace -> releasedInherit  (release)');
     expect(out).toContain('609,057 gas');
-    expect(out).toContain('Inputs     0x250040 (23 bits)');
+    expect(out).toContain('Inputs     0x250040 (bytes, little-endian; word 0x400025, 23 bits)');
     expect(out).toMatch(/windowDone yes {6}1 {2}bit 22 {5}The alarm window has ended\./);
     for (const check of ['state     (OKX)', 'eth_call  (OKX, dRPC)', 'receipt   (OKX)', 'recompute (this SDK)']) {
       expect(out).toContain(`ok       ${check}`);

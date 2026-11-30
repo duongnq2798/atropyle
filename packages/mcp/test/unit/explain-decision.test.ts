@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { createAtropyle } from '@atropyle/sdk';
-import { createTransport, type EIP1193RequestFn, encodeFunctionResult, parseAbi, type Transport } from 'viem';
+import {
+  createTransport,
+  type EIP1193RequestFn,
+  encodeFunctionResult,
+  parseAbi,
+  type Transport,
+  toFunctionSelector,
+} from 'viem';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createAtropyleMcpServer } from '../../src/index';
 import { ExplainDecisionOutputSchema, explainDecision, labelsOf, xrayLink } from '../../src/ops/index';
@@ -18,7 +25,7 @@ const VAULT = '0xb8BFC1Ba01891AcCfd6b4A4BeC4Eccd542C2F7bD';
 const DRPC = 'https://xlayer.drpc.org/key-abc123';
 const OKX = 'https://rpc.xlayer.tech';
 
-type Patch = (method: string, result: unknown) => unknown;
+type Patch = (method: string, result: unknown, params: unknown[]) => unknown;
 
 function replay(name: Rpc, url: string, patch?: Patch): Transport {
   return () =>
@@ -33,16 +40,16 @@ function replay(name: Rpc, url: string, patch?: Patch): Transport {
           const e = FIXTURE.rpc[name].find((x) => x.method === method && JSON.stringify(x.params) === key);
           if (!e) throw new Error(`no recorded answer for ${name} ${method} ${key}`);
           const result = structuredClone(e.result);
-          return patch ? patch(method, result) : result;
+          return patch ? patch(method, result, (params ?? []) as unknown[]) : result;
         }) as EIP1193RequestFn,
       },
       { url },
     );
 }
 
-const sdkOptions = (drpc?: Patch) => ({
+const sdkOptions = (drpc?: Patch, read?: Patch) => ({
   chain: 'xlayer' as const,
-  transport: replay('read', OKX),
+  transport: replay('read', OKX, read),
   verifyTransports: [replay('okx', OKX), replay('drpc', DRPC, drpc)],
   traceTransport: replay('trace', DRPC),
 });
@@ -116,6 +123,27 @@ describe('explainDecision on the Drill A payout (real mainnet answers)', () => {
     expect(out.summary).toContain('A check DISAGREES with the trace: eth_call.');
     expect(out.summary).not.toContain('confirmed by');
     expect(out.warnings.map((w) => w.code)).toEqual(['DECISION_MISMATCH']);
+  });
+
+  it('never calls a contract that the factory did not create a vault, nor says it was confirmed', async () => {
+    const IS_VAULT = toFunctionSelector('isVault(address)');
+    const notAVault: Patch = (method, result, params) =>
+      method === 'eth_call' && String((params[0] as { data?: string }).data).startsWith(IS_VAULT)
+        ? encodeFunctionResult({
+            abi: parseAbi(['function isVault(address) view returns (bool)']),
+            functionName: 'isVault',
+            result: false,
+          })
+        : result;
+    const out = await explainDecision(createAtropyle(sdkOptions(undefined, notAVault)), { tx: TX });
+    const d = out.decisions[0];
+    expect(d).toMatchObject({ registered: false, verdict: 'partial' });
+    expect(out.confirmed).toBe(false);
+    expect(out.summary).toContain(`for contract ${VAULT} (not a vault of this deployment's factory)`);
+    expect(out.summary).toContain('do not make this a decision of an Atropyle vault');
+    expect(out.summary).not.toContain('confirmed by');
+    expect(out.summary).not.toContain(`vault ${VAULT}`);
+    expect(out.warnings.map((w) => w.code)).toEqual(['NOT_DEPLOYMENT_VAULT']);
   });
 
   it('rejects a malformed hash with INVALID_OPTIONS', async () => {

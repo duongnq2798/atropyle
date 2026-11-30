@@ -554,7 +554,11 @@ export const DecisionSchema = z.object({
     receipt: DecisionCheckSchema.describe('The policy events of the receipt'),
     recompute: DecisionCheckSchema.describe('The on-chain netlist simulated on this machine'),
   }),
-  verdict: z.enum(['confirmed', 'partial', 'mismatch']),
+  verdict: z
+    .enum(['confirmed', 'partial', 'mismatch'])
+    .describe(
+      "confirmed: every check is ok and the caller is a vault of this deployment's factory that asks its policy. mismatch: a check differs. partial: the rest, a contract that is not such a vault included",
+    ),
 });
 export const ExplainDecisionOutputSchema = z.object({
   schemaVersion: SchemaVersionSchema,

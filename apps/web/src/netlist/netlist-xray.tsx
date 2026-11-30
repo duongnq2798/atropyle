@@ -13,7 +13,8 @@ export const START_MS = 240;
 /**
  * The X-ray's own rules, shipped with its chunk rather than in every page's stylesheet: only transform and opacity
  * move, and only without a reduced-motion preference. Without one nothing moves at all: the drawing is its final
- * state, every lit wire, the pins and the release ring included (spec §18.4, R18.4).
+ * state, every lit wire, the pins and the release ring included (spec §18.4, R18.4). The sweep's band moves inside a
+ * box that clips it, so where it ends (one width to the right) never widens the page.
  */
 const CSS = `
 .xr path{vector-effect:non-scaling-stroke}
@@ -25,13 +26,13 @@ const CSS = `
 .xr-pin[data-on]::after{opacity:1}
 .xr-pin[data-hl]{outline:2px solid var(--atro-thread);outline-offset:2px}
 .xr-ring{position:absolute;z-index:1;inset:-2px;border-radius:9999px;border:2px solid var(--atro-release);opacity:0}
-.xr-scan{position:absolute;inset-block:0;left:0;width:100%;pointer-events:none;opacity:0}
-.xr-scan>span{position:absolute;inset-block:0;left:0;width:2px;background:var(--atro-thread)}
+.xr-scan{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.xr-scan>span{position:absolute;inset:0;border-left:2px solid var(--atro-thread);opacity:0}
 @media (min-width:40rem){.xr-pin{width:7px;height:7px}.xr-pin[data-kind=output]{width:13px;height:13px}}
 @media (prefers-reduced-motion:no-preference){
 .xr-lit,.xr-pin[data-on]::after{animation:xr-light 200ms linear both;animation-delay:calc(${START_MS}ms + var(--at) * ${SWEEP_MS}ms)}
 .xr-pin[data-on] .xr-ring{animation:xr-ring 900ms cubic-bezier(.16,1,.3,1) calc(${START_MS + SWEEP_MS}ms) 2 both}
-.xr-scan{animation:xr-scan ${SWEEP_MS}ms linear ${START_MS}ms both}
+.xr-scan>span{animation:xr-scan ${SWEEP_MS}ms linear ${START_MS}ms both}
 }
 @keyframes xr-light{from{opacity:0}}
 @keyframes xr-ring{from{opacity:.75;transform:scale(1)}to{opacity:0;transform:scale(2.8)}}
