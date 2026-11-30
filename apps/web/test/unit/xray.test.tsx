@@ -223,7 +223,7 @@ describe('the X-ray when a source disagrees', () => {
     expect(verdict).toHaveAttribute('role', 'alert');
     expect(text('xray-caption')).toContain('but at least one source gives another answer');
     expect(screen.getByTestId('xray-source-call')).toHaveAttribute('data-status', 'mismatch');
-    expect(screen.getByTestId('xray-source-call')).toHaveTextContent('gives another next, out');
+    expect(screen.getByTestId('xray-source-call')).toHaveTextContent('gives a different next state and outputs');
     expect(screen.getByTestId('xray-source-state')).toHaveAttribute('data-status', 'ok');
     // Never "confirmed by" beside a disagreement.
     expect(text('xray-sources-lead')).toBe('Trace from dRPC. Each tile says whether its source agrees with it.');

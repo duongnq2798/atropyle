@@ -157,7 +157,26 @@ function Sources({ trace, d, confirmed }: { trace: DecisionTrace; d: Decision; c
   const block = formatCount(trace.blockNumber, lang);
   const n = trace.sources.ethCall.length;
   const { state, ethCall, receipt, recompute } = d.checks;
-  const fields = (c: DecisionCheck) => c.differs.join(', ');
+  const fieldWord = (f: string) =>
+    f.startsWith('inputs.')
+      ? t('diffInputs')
+      : f === 'next'
+        ? t('diffNext')
+        : f === 'out'
+          ? t('diffOut')
+          : f === 'state'
+            ? t('diffState')
+            : f === 'event'
+              ? t('diffEvent')
+              : f === 'operators'
+                ? t('diffOperators')
+                : t('diffCall');
+  const fields = (c: DecisionCheck) => {
+    const words = [...new Set(c.differs.map(fieldWord))];
+    return words.length > 1
+      ? `${words.slice(0, -1).join(', ')} ${t('and')} ${words[words.length - 1]}`
+      : (words[0] ?? '?');
+  };
   const earlierInTx = trace.decisions.some((x) => x.index < d.index && x.vault === d.vault);
   const stateText =
     state.status === 'ok'
@@ -258,7 +277,7 @@ function BitTable({ d, onPoint }: { d: Decision; onPoint(h: Highlight): void }) 
             onPointerLeave={() => onPoint(null)}
           >
             <th scope="row" className={cn(cell, 'font-normal text-ink')}>
-              {t('fState')}
+              {t('diffState')}
             </th>
             <td className={cell}>{d.state.name ? <StateBadge state={d.state.name} size="sm" /> : d.state.code}</td>
             <td className={cn(cell, 'voice-ledger pr-0 text-right text-ink')}>{stateBits}</td>
