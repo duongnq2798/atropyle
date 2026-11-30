@@ -1,7 +1,16 @@
 'use client';
 
 import { HardDrive, RotateCcw, Square, Zap } from 'lucide-react';
-import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  type CSSProperties,
+  type RefCallback,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useLang, useT } from '@/i18n/provider';
 import { cn } from '@/lib/cn';
 import { formatCount } from '@/lib/count';
@@ -96,7 +105,19 @@ export function SabotageSection() {
   const storeRef = useRef<SabotageStore | null>(null);
   storeRef.current ??= createSabotageStore();
   const store = storeRef.current;
-  const s = useSyncExternalStore(store.subscribe, store.get, () => IDLE);
+  // Only what the controls show: the progress of a scan, many messages a second, re-renders the lab's parts alone.
+  const phase = useSyncExternalStore(
+    store.subscribe,
+    () => store.get().phase,
+    () => IDLE.phase,
+  );
+  const scanning = useSyncExternalStore(
+    store.subscribe,
+    () => store.get().scanning,
+    () => IDLE.scanning,
+  );
+  const reducedRef = useRef(reduced);
+  reducedRef.current = reduced;
   const [choice, setChoice] = useState<SabotageChoice>(FIRST_BREAK);
   const [wanted, setWanted] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -104,6 +125,33 @@ export function SabotageSection() {
   const ref = useRef<HTMLElement>(null);
   /** The fragment the page wrote itself (press): a hashchange for it, which some engines fire, is no new link. */
   const own = useRef<string | null>(null);
+  const breakRef = useRef<HTMLButtonElement>(null);
+  const resetRef = useRef<HTMLButtonElement | null>(null);
+  /** Where the focus goes after this render: Stop or Reset had it and went away (pressed, or the scan ended). */
+  const moveFocus = useRef<'reset' | 'break' | null>(null);
+  // A ref's cleanup runs while the button is still in the page, so it can tell whether the button had the focus.
+  const stopRef = useCallback<RefCallback<HTMLButtonElement>>((el) => {
+    if (!el) return;
+    return () => {
+      if (document.activeElement === el) moveFocus.current = 'reset';
+    };
+  }, []);
+  const resetCallback = useCallback<RefCallback<HTMLButtonElement>>((el) => {
+    resetRef.current = el;
+    if (!el) return;
+    return () => {
+      resetRef.current = null;
+      if (document.activeElement === el) moveFocus.current = 'break';
+    };
+  }, []);
+
+  // Stop gives way to Reset, Reset to the break button: the keyboard keeps its place instead of falling to the page.
+  useLayoutEffect(() => {
+    const to = moveFocus.current;
+    if (!to) return;
+    moveFocus.current = null;
+    ((to === 'reset' && resetRef.current) || breakRef.current)?.focus();
+  });
 
   // Near the screen: load the lab, so the first press does not wait for it.
   useEffect(() => {
@@ -137,7 +185,8 @@ export function SabotageSection() {
   };
 
   // `#sabotage=<gate>[,<kind>]`: break that gate at once, and bring the section on screen. Once, for the fragment of
-  // the load and its later edits; `run` and `reduced` are read at the time.
+  // the load and its later edits; `run` uses only refs and the store, and the reader's motion preference is read
+  // from its ref when the link applies (the first render is a hydration one, which does not know it yet).
   // biome-ignore lint/correctness/useExhaustiveDependencies: subscribed once, see above
   useEffect(() => {
     const apply = () => {
@@ -147,7 +196,8 @@ export function SabotageSection() {
       if (!c) return;
       setChoice(c);
       run(c);
-      ref.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+      const still = reducedRef.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      ref.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
     };
     apply();
     window.addEventListener('hashchange', apply);
@@ -166,13 +216,13 @@ export function SabotageSection() {
   };
 
   const total = formatCount(TOTAL_CASES, lang);
-  const busy = s.phase === 'starting';
+  const busy = phase === 'starting';
   return (
     <section
       ref={ref}
       id="sabotage"
       data-testid="sabotage"
-      data-phase={s.phase}
+      data-phase={phase}
       data-lab={lab ? 'ready' : failed ? 'failed' : 'idle'}
       aria-labelledby="sabotage-title"
       className="flex scroll-mt-20 flex-col gap-8"
@@ -266,6 +316,7 @@ export function SabotageSection() {
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button
+                  ref={breakRef}
                   data-testid="sabotage-break"
                   variant="danger"
                   size="lg"
@@ -276,19 +327,21 @@ export function SabotageSection() {
                 >
                   {busy ? t('breaking') : t('break')}
                 </Button>
-                {s.scanning ? (
+                {scanning ? (
                   <Button
                     data-testid="sabotage-stop"
                     variant="secondary"
                     size="lg"
                     icon={<Square aria-hidden="true" />}
+                    ref={stopRef}
                     onClick={() => LAB.peek()?.stopSabotage(store)}
                   >
                     {t('stop')}
                   </Button>
                 ) : null}
-                {s.phase !== 'idle' ? (
+                {phase !== 'idle' ? (
                   <Button
+                    ref={resetCallback}
                     data-testid="sabotage-reset"
                     variant="ghost"
                     size="lg"
@@ -331,10 +384,15 @@ export function SabotageSection() {
               </div>
             </div>
           </div>
-          {lab && s.phase !== 'idle' ? (
+          {lab && phase !== 'idle' ? (
             <lab.SabotageMapCaption store={store} />
           ) : (
-            <p className="text-ink-muted text-small">{t('mapIdle', { total })}</p>
+            // The same rows as the lab's caption (a bar, then a line), so the key below does not move when a scan
+            // starts. The bar is full and green: the proof above checks every case of the intact copy.
+            <div className="flex min-h-14 flex-col gap-2">
+              <div aria-hidden="true" className="h-1.5 w-full rounded-full bg-alive" />
+              <p className="text-ink-muted text-small">{t('mapIdle', { total })}</p>
+            </div>
           )}
           <MapKey />
         </div>

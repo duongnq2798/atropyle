@@ -13,7 +13,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { NANDS } from '../../src/home/netlist-geometry';
-import { messages as sabotage, VI_STATE_WORDS, VI_STORIES } from '../../src/messages/sabotage.messages';
+import { messages as sabotage, VI_STORIES } from '../../src/messages/sabotage.messages';
 import { messages as shell } from '../../src/messages/sabotage-shell.messages';
 import { GATE_OPS, gatePoint, nearestGate, sabotageDrawing } from '../../src/netlist/sabotage-figure';
 import {
@@ -254,10 +254,6 @@ describe('the words of Sabotage', () => {
       expect(text, id).not.toMatch(/~|00a0/i);
       expect(plainCompounds(text), id).toEqual([]);
     }
-    for (const [k, w] of Object.entries(VI_STATE_WORDS)) {
-      expect(w.trim(), k).not.toBe('');
-      expect(plainCompounds(w), k).toEqual([]);
-    }
   });
 
   it('carries no tilde and no broken no-break escape in either language', () => {
@@ -277,8 +273,7 @@ describe('the words of Sabotage', () => {
     const en = storyOf(cx).text;
     expect(storyText('en', cx, en)).toBe(en);
     const vi = storyText('vi', cx, en);
-    expect(vi).not.toBe(en);
-    expect(vi).not.toMatch(/\{(next|expected)\}/);
+    expect(vi).toBe(VI_STORIES[cx.story]);
   });
 });
 
@@ -329,12 +324,12 @@ describe("the lab's verdict", () => {
     expect(story).not.toMatch(/[A-Za-z]+ [A-Za-z]+ broken/);
   });
 
-  it('says a redundant gate plainly, in the colour of a proof that holds', () => {
+  it('says a break that changes nothing plainly, in the colour of a proof that holds', () => {
     const store = createSabotageStore();
     store.set({ ...IDLE, phase: 'redundant', run: 1, complete: true, foundMs: 3800, blocks: SABOTAGE_BLOCKS });
     renderWithProviders(<SabotageVerdict store={store} />);
     const r = screen.getByTestId('sabotage-redundant');
-    expect(words(r.textContent)).toBe('This gate is redundant; the proof still holds.');
+    expect(words(r.textContent)).toBe('This break changes nothing; the proof still holds.');
     expect(words(screen.getByTestId('sabotage-verdict').textContent)).toContain(
       'in all 67,108,864 cases, checked in 3.8 s',
     );
@@ -446,16 +441,28 @@ describe('the Sabotage section of /proof/', () => {
     expect(Number(screen.getByTestId('sabotage-figure').getAttribute('data-fault'))).toBeGreaterThan(0);
 
     // The fake checked only part of the cases: the scan still runs, and Stop ends it, keeping the case on screen.
+    // The focus moves from Stop, which goes away, to Reset.
+    screen.getByTestId('sabotage-stop').focus();
     fireEvent.click(screen.getByTestId('sabotage-stop'));
     expect(created[0].terminated).toBe(true);
     expect(screen.getByTestId('sabotage')).toHaveAttribute('data-phase', 'caught');
     expect(screen.queryByTestId('sabotage-stop')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByTestId('sabotage-reset'));
 
+    // Reset goes away too, and hands the focus to the break button.
     fireEvent.click(screen.getByTestId('sabotage-reset'));
     expect(screen.getByTestId('sabotage')).toHaveAttribute('data-phase', 'idle');
     expect(window.location.hash).toBe('');
     expect(screen.queryByTestId('sabotage-story')).toBeNull();
     expect(screen.queryByTestId('sabotage-reset')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByTestId('sabotage-break'));
+  });
+
+  it('names the gate it is breaking before the worker answers', () => {
+    const store = createSabotageStore();
+    store.set({ ...IDLE, phase: 'starting', run: 1, chosen: 122 });
+    renderWithProviders(<SabotageVerdict store={store} />);
+    expect(words(screen.getByTestId('sabotage-wait').textContent)).toBe('Breaking gate 122 of the copy…');
   });
 
   it('breaks the gate a #sabotage= link names, at once', async () => {
@@ -469,5 +476,27 @@ describe('the Sabotage section of /proof/', () => {
     expect((screen.getByTestId('sabotage-gate') as HTMLSelectElement).value).toBe('57');
     expect(screen.getByTestId('sabotage-kind-rewire')).toBeChecked();
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('jumps to a #sabotage= link without a smooth scroll when the reader prefers reduced motion', async () => {
+    stubIntersection();
+    const real = window.matchMedia;
+    window.matchMedia = ((q: string) => {
+      const m = real.call(window, q);
+      Object.defineProperty(m, 'matches', { value: q.includes('prefers-reduced-motion: reduce') });
+      return m;
+    }) as typeof window.matchMedia;
+    try {
+      window.history.replaceState(null, '', '/proof/#sabotage=122,stuck1');
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      renderWithProviders(<SabotageSection />);
+      await act(async () => {
+        await vi.waitFor(() => expect(created[0]?.posted).toHaveLength(1));
+      });
+      expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'auto' });
+    } finally {
+      window.matchMedia = real;
+    }
   });
 });

@@ -27,8 +27,8 @@ export const messages = defineMessages(
     signalCancel: 'cancel',
     signalRelease: 'release',
     unusedState: 'A state code no vault holds',
-    notLifelike: 'No vault sends this exact case today; the proof checks it anyway.',
-    redundantTitle: 'This gate is redundant; the proof still holds.',
+    notLifelike: 'A deployed vault never asks the circuit this exact case; the proof checks it anyway.',
+    redundantTitle: 'This break changes nothing; the proof still holds.',
     redundantBody: 'The broken copy answers like the policy in all {total} cases, checked in {seconds} s.',
     stopped: 'Stopped before every case was checked. Break a gate again, or reset.',
     error: 'The check stopped with an error. Break the gate again to retry.',
@@ -42,7 +42,7 @@ export const messages = defineMessages(
     detailInputs: 'Input bits',
     detailPath: 'Gates whose value changes in this case: {n}',
     liveCaught: 'Caught. {story}',
-    liveRedundant: 'This gate is redundant; the proof still holds.',
+    liveRedundant: 'This break changes nothing; the proof still holds.',
     liveStopped: 'Stopped.',
     liveReset: 'Reset. The copy is intact again.',
   },
@@ -57,14 +57,14 @@ export const messages = defineMessages(
     caseStart: glue('Vault bắt~đầu ở'),
     caseCopy: glue('Bản sao hỏng chuyển~sang'),
     casePolicy: glue('Luật nói'),
-    signals: 'Tín hiệu: bản sao hỏng bật {copy}; luật bật {policy}.',
+    signals: 'Tín hiệu của bản sao hỏng: {copy}; của luật: {policy}.',
     signalNone: 'không có',
     signalAlarm: glue('báo~động'),
     signalCancel: glue('huỷ báo~động'),
     signalRelease: glue('trao tài~sản'),
     unusedState: glue('Một mã trạng~thái không vault nào giữ'),
-    notLifelike: 'Hôm nay không vault nào gửi đúng trường hợp này; bằng chứng vẫn kiểm nó.',
-    redundantTitle: glue('Cổng này dư~thừa; bằng~chứng vẫn đứng~vững.'),
+    notLifelike: 'Vault đã triển khai không bao giờ hỏi circuit đúng trường hợp này; bằng chứng vẫn kiểm nó.',
+    redundantTitle: glue('Kiểu hỏng này không đổi gì; bằng~chứng vẫn đứng~vững.'),
     redundantBody: 'Bản sao hỏng trả lời giống luật ở cả {total} trường hợp, kiểm trong {seconds} giây.',
     stopped: 'Đã dừng trước khi kiểm hết mọi trường hợp. Hãy bẻ lại một cổng, hoặc đặt lại.',
     error: 'Việc kiểm dừng vì lỗi. Hãy bẻ lại cổng để thử lại.',
@@ -78,25 +78,14 @@ export const messages = defineMessages(
     detailInputs: glue('Bit đầu~vào'),
     detailPath: glue('Số cổng đổi giá~trị trong trường~hợp này: {n}'),
     liveCaught: 'Bắt được. {story}',
-    liveRedundant: 'Cổng này dư thừa; bằng chứng vẫn đứng vững.',
+    liveRedundant: 'Kiểu hỏng này không đổi gì; bằng chứng vẫn đứng vững.',
     liveStopped: 'Đã dừng.',
     liveReset: 'Đã đặt lại. Bản sao lại nguyên vẹn.',
   },
 );
 
-/** The state words of the  story in Vietnamese, by the vault's state (undefined: codes 2, 4 and 6). */
-export const VI_STATE_WORDS = {
-  active: glue('trạng~thái Đang hoạt~động'),
-  grace: glue('trạng~thái báo~động'),
-  recovery: glue('trạng~thái chờ khôi~phục'),
-  releasedInherit: glue('trạng~thái đã trao cho người~thừa~kế'),
-  releasedRecover: glue('trạng~thái đã chuyển sang ví~khôi~phục'),
-  undefined: glue('một trạng~thái luật không định~nghĩa'),
-} as const;
-
 /**
  * Every story of the circuits package (story.ts STORY_IDS) in Vietnamese, saying what its English sentence says.
- * The `differs` story takes {next} and {expected}, each one of VI_STATE_WORDS.
  */
 export const VI_STORIES: Readonly<Record<StoryId, string>> = {
   'inherit-while-alive': glue('Khi cổng này hỏng, người~thừa~kế có~thể nhận tài~sản ngay lúc bạn vẫn đang điểm~danh.'),
@@ -123,7 +112,7 @@ export const VI_STORIES: Readonly<Record<StoryId, string>> = {
     'Khi cổng này hỏng, một ví~khôi~phục có~thể lấy vault của bạn trước khi thời~gian báo~động kết~thúc.',
   ),
   'recover-without-votes': glue(
-    'Khi cổng này hỏng, một ví~khôi~phục có~thể lấy vault của bạn khi chưa đủ phiếu của người~giám~hộ.',
+    'Khi cổng này hỏng, một ví~khôi~phục có~thể lấy vault của bạn khi chưa có sự đồng~ý của người~giám~hộ mà luật yêu~cầu.',
   ),
   'inherited-changes': glue('Khi cổng này hỏng, một vault đã thuộc~về người~thừa~kế có~thể đổi trạng~thái lần nữa.'),
   'recovered-changes': glue('Khi cổng này hỏng, một vault đã thuộc~về ví~khôi~phục có~thể đổi trạng~thái lần nữa.'),
@@ -142,9 +131,11 @@ export const VI_STORIES: Readonly<Record<StoryId, string>> = {
   'checkin-ignored': glue('Khi cổng này hỏng, điểm~danh sẽ không đưa vault của bạn về trạng~thái Đang hoạt~động.'),
   'alarm-early': glue('Khi cổng này hỏng, báo~động có~thể nổi lên trước khi bạn bỏ lỡ đủ số~lần điểm~danh cho~phép.'),
   'recovery-without-votes': glue(
-    'Khi cổng này hỏng, một~lần khôi~phục có~thể bắt~đầu khi chưa đủ phiếu của người~giám~hộ.',
+    'Khi cổng này hỏng, một~lần khôi~phục có~thể bắt~đầu khi chưa có sự đồng~ý của người~giám~hộ mà luật yêu~cầu.',
   ),
-  'recovery-kept': glue('Khi cổng này hỏng, một~lần khôi~phục có~thể vẫn chờ dù không đủ phiếu của người~giám~hộ.'),
+  'recovery-kept': glue(
+    'Khi cổng này hỏng, một~lần khôi~phục có~thể vẫn chờ dù không có sự đồng~ý của người~giám~hộ mà luật yêu~cầu.',
+  ),
   'alarm-silent': glue('Khi cổng này hỏng, báo~động sẽ im~lặng dù bạn đã bỏ lỡ đủ số~lần điểm~danh cho~phép.'),
   'alarm-cancelled': glue('Khi cổng này hỏng, báo~động có~thể bị huỷ dù bạn không điểm~danh.'),
   'recovery-ignored': glue('Khi cổng này hỏng, lần khôi~phục mà người~giám~hộ đã bỏ~phiếu sẽ không bắt~đầu.'),
@@ -157,7 +148,9 @@ export const VI_STORIES: Readonly<Record<StoryId, string>> = {
   'alarm-signal-false': glue('Khi cổng này hỏng, tín~hiệu báo~động có~thể bật dù không có báo~động mới nào.'),
   'cancel-signal-missing': glue('Khi cổng này hỏng, báo~động có~thể kết~thúc mà không có tín~hiệu huỷ.'),
   'cancel-signal-false': glue('Khi cổng này hỏng, tín~hiệu huỷ có~thể bật dù không có báo~động nào bị huỷ.'),
-  differs: glue('Khi cổng này hỏng, vault của bạn sẽ rơi vào {next} trong khi luật nói là {expected}.'),
+  'recovery-becomes-alarm': glue(
+    'Khi cổng này hỏng, một~lần khôi~phục đang chờ mà thiếu sự đồng~ý cần~có của người~giám~hộ sẽ biến~thành báo~động dù bạn không trễ~hạn, thay~vì đưa vault của bạn về trạng~thái Đang hoạt~động.',
+  ),
   'unreachable-state': glue(
     'Khi cổng này hỏng, circuit sẽ trả~lời sai cho một mã trạng~thái mà không vault nào có~thể ở.',
   ),

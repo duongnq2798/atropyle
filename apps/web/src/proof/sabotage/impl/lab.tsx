@@ -10,7 +10,7 @@ import { formatCount } from '@/lib/count';
 import { cssVar, parseHexColor, type Rgb } from '@/lib/css-color';
 import { messages as labels, STATE_KEY } from '@/messages/labels.messages';
 import { messages as proof } from '@/messages/proof.messages';
-import { messages, VI_STATE_WORDS, VI_STORIES } from '@/messages/sabotage.messages';
+import { messages, VI_STORIES } from '@/messages/sabotage.messages';
 import { messages as shellMessages } from '@/messages/sabotage-shell.messages';
 import { messages as xray } from '@/messages/xray.messages';
 import { SabotageFigure } from '@/netlist/sabotage-figure';
@@ -67,7 +67,7 @@ export function startSabotage(store: SabotageStore, gate: number, kind: Mutation
   lab.worker = w;
   lab.busy = true;
   const dots = new Uint8Array(DOTS);
-  store.set({ ...IDLE, phase: 'starting', run: store.get().run + 1, dots });
+  store.set({ ...IDLE, phase: 'starting', run: store.get().run + 1, chosen: gate, dots });
   const settle = () => {
     lab.busy = false;
     w.onmessage = null;
@@ -141,6 +141,12 @@ export function resetSabotage(store: SabotageStore): void {
 const useSabotage = (store: SabotageStore): SabotageState =>
   useSyncExternalStore(store.subscribe, store.get, store.get);
 
+/** One field of the state: a part that reads only it re-renders only when it changes. */
+function useSlice<T>(store: SabotageStore, of: (s: SabotageState) => T): T {
+  const get = () => of(store.get());
+  return useSyncExternalStore(store.subscribe, get, get);
+}
+
 export function SabotageFigureView({
   store,
   selected,
@@ -150,13 +156,17 @@ export function SabotageFigureView({
   selected: number;
   onPick(gate: number): void;
 }) {
-  const s = useSabotage(store);
+  // Only what the drawing shows: the scan's progress messages do not re-render it.
+  const run = useSlice(store, (s) => s.run);
+  const idle = useSlice(store, (s) => s.phase === 'idle');
+  const gate = useSlice(store, (s) => s.gate);
+  const path = useSlice(store, (s) => s.path);
   return (
     <SabotageFigure
-      key={s.run}
+      key={run}
       selected={selected}
-      broken={s.phase === 'idle' ? null : s.gate}
-      path={s.path}
+      broken={idle ? null : gate}
+      path={path}
       onPick={onPick}
       className="absolute inset-0"
     />
@@ -323,7 +333,7 @@ export function SabotageMapCaption({ store }: { store: SabotageStore }) {
   else if (s.failing > 0) line = `${t('scanning', { done, total })} · ${t('failingSoFar', { failing })}`;
   else line = t('scanning', { done, total });
   return (
-    <div data-testid="sabotage-map-caption" data-complete={String(s.complete)} className="flex flex-col gap-2">
+    <div data-testid="sabotage-map-caption" data-complete={String(s.complete)} className="flex min-h-14 flex-col gap-2">
       {/* The bar's colour is the copy's state: red once a case breaks the policy, green while none has. */}
       <div
         role="progressbar"
@@ -358,9 +368,7 @@ const CODE_STATE = ['active', 'grace', null, 'recovery', null, 'releasedInherit'
  * package's own sentence, which the worker sent (storyOf).
  */
 export function storyText(lang: Lang, cx: Counterexample, english: string): string {
-  if (lang === 'en') return english;
-  const word = (code: number): string => VI_STATE_WORDS[CODE_STATE[code & 7] ?? 'undefined'];
-  return VI_STORIES[cx.story].replace('{next}', word(cx.next)).replace('{expected}', word(cx.expectNext));
+  return lang === 'en' ? english : VI_STORIES[cx.story];
 }
 
 function StateChip({ code }: { code: number }) {
@@ -453,7 +461,7 @@ export function SabotageVerdict({ store }: { store: SabotageStore }) {
     case 'searching':
       body = (
         <p className="text-ink-muted" data-testid="sabotage-wait">
-          {s.phase === 'starting' ? t('starting', { gate: s.gate?.gate ?? '' }) : t('searching')}
+          {s.phase === 'starting' ? t('starting', { gate: s.chosen ?? '' }) : t('searching')}
         </p>
       );
       break;

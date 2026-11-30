@@ -176,6 +176,7 @@ export interface SabotageFigureProps {
 export function SabotageFigure({ selected, broken, path, onPick, className }: SabotageFigureProps) {
   const drawing = useMemo(() => (broken && path ? sabotageDrawing(broken, path) : null), [broken, path]);
   const pins = useMemo(() => xrayPins(drawing?.values ?? ZERO), [drawing]);
+  const lit = useMemo(() => (drawing ? xrayDrawing(drawing.values).lit : null), [drawing]);
   const [hover, setHover] = useState<number | null>(null);
   const changed = new Set(path?.outputs ?? []);
 
@@ -224,9 +225,9 @@ export function SabotageFigure({ selected, broken, path, onPick, className }: Sa
           strokeWidth={4}
           strokeLinecap="round"
         />
-        {drawing ? (
+        {drawing && lit ? (
           <>
-            {xrayDrawing(drawing.values).lit.map((l) => (
+            {lit.map((l) => (
               <path
                 key={`lit${l.depth}`}
                 className="xr-lit"

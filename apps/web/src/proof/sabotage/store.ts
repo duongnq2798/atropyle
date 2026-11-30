@@ -20,6 +20,8 @@ export interface SabotageState {
   /** One more for every break and every reset: the map and the drawing start over when it changes. */
   run: number;
   gate: SabotageGate | null;
+  /** The gate the reader asked to break, from the press on (`gate` comes with the worker's answer). */
+  chosen: number | null;
   cx: Counterexample | null;
   /** The story of `cx` in English: the circuits package's sentence (storyOf). */
   story: string;
@@ -45,6 +47,7 @@ export const IDLE: SabotageState = {
   phase: 'idle',
   run: 0,
   gate: null,
+  chosen: null,
   cx: null,
   story: '',
   path: null,

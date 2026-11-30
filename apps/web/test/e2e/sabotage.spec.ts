@@ -17,6 +17,32 @@ const proofUrl = (siteUrl: string, hash = '') => new URL(`proof/${hash}`, siteUr
 const section = (page: Page) => page.getByTestId('sabotage');
 const words = (text: string | null) => (text ?? '').replaceAll(' ', ' ');
 
+/**
+ * The layout shift so far, without recent input, of the elements inside the Sabotage section (CLS counts it the same
+ * way). The section reserves the rows a break fills, so a `#sabotage=` link, which has no input, moves nothing.
+ */
+function sectionShift(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const root = document.getElementById('sabotage');
+        let sum = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            const shift = entry as PerformanceEntry & {
+              value: number;
+              hadRecentInput: boolean;
+              sources?: { node?: Node | null }[];
+            };
+            if (shift.hadRecentInput) continue;
+            if (shift.sources?.some((s) => s.node && root?.contains(s.node))) sum += shift.value;
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => resolve(Math.round(sum * 1000) / 1000), 250);
+      }),
+  );
+}
+
 /** The longest gap between two turns of the page's event loop over `ms`, measured in the page. */
 function longestGap(page: Page, ms: number): Promise<number> {
   return page.evaluate(
@@ -87,6 +113,8 @@ test('a reader breaks a gate from the keyboard, sees the case it gets wrong in r
   await page.getByTestId('sabotage-reset').focus();
   await page.keyboard.press('Enter');
   await expect(section(page)).toHaveAttribute('data-phase', 'idle');
+  // Reset goes away with the break: the focus moves to the break button, not to the page.
+  await expect(page.getByTestId('sabotage-break')).toBeFocused();
   await expect(page.getByTestId('sabotage-figure')).not.toHaveAttribute('data-broken', /.*/);
   await expect(page.getByTestId('sabotage-canvas')).toHaveCount(0);
   await expect(page.getByTestId('sabotage-story')).toHaveCount(0);
@@ -98,10 +126,11 @@ test('a #sabotage= link breaks a redundant gate, and the proof still holds', asy
   await expect(section(page)).toBeInViewport();
   await expect(page.getByTestId('sabotage-gate')).toHaveValue('142');
   await expect(page.getByTestId('sabotage-verdict')).toHaveAttribute('data-phase', 'redundant', { timeout: SCAN_MS });
-  await expect(page.getByTestId('sabotage-redundant')).toHaveText('This gate is redundant; the proof still holds.');
+  await expect(page.getByTestId('sabotage-redundant')).toHaveText('This break changes nothing; the proof still holds.');
   await expect(page.getByTestId('sabotage-map-caption')).toHaveAttribute('data-complete', 'true');
   await expect(page.getByTestId('sabotage-map-caption').getByRole('progressbar')).toHaveAttribute('data-tone', 'ok');
   await expect(page.getByTestId('sabotage-story')).toHaveCount(0);
+  expect(await sectionShift(page)).toBe(0);
   await expectAccessible(page);
 });
 
@@ -114,9 +143,12 @@ test('the scan shows its progress, never blocks the page, and stops when asked',
   const progress = page.getByTestId('sabotage-map-caption').getByRole('progressbar');
   const value = async () => Number(await progress.getAttribute('aria-valuenow'));
   const first = await value();
-  await stop.click();
+  await stop.focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByTestId('sabotage-verdict')).toHaveAttribute('data-phase', 'stopped');
   await expect(stop).toHaveCount(0);
+  // Stop goes away: the focus moves to Reset, not to the page.
+  await expect(page.getByTestId('sabotage-reset')).toBeFocused();
   await expect(page.getByTestId('sabotage-map-caption')).toHaveAttribute('data-complete', 'false');
   // Stopped means stopped: the count no longer moves.
   const at = await value();
