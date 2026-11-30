@@ -265,6 +265,51 @@ function blockRunner(
 }
 
 /**
+ * Where `p` answers differently from `ref`, block by block: the returned function runs block `blk` (combos
+ * blk << 5 … (blk << 5) + 31, one per lane, as verifyPolicy numbers them) on both programs and returns a 32-bit mask
+ * with bit `lane` set when the next state or an output differs there. For a single-gate mutant of the policy and the
+ * policy itself as `ref`, it recomputes only the broken gate and what it feeds, so all 2^21 blocks take about as long
+ * as one run of the policy. `ref` should be a program the proof has shown equal to the model (`buildAll().program`):
+ * then a lane that differs is a case where `p` breaks P8. The Sabotage map paints these lanes.
+ */
+export function mutantDiff(p: Program, ref: Program): (blk: number) => number {
+  if (p.nIn !== 23 || p.nOut !== 3 || p.nState !== 3) throw new Error('not a policy-shaped program');
+  if (ref.nIn !== 23 || ref.nOut !== 3 || ref.nState !== 3) throw new Error('not a policy-shaped reference');
+  const buf = lanes(p);
+  const rbuf = lanes(ref);
+  const cone = coneOps(p, ref);
+  const state = Int32Array.of(LANE[0], LANE[1], LANE[2]);
+  const inputs = new Int32Array(23);
+  inputs[0] = LANE[3];
+  inputs[1] = LANE[4];
+  return (blk) => {
+    if (!Number.isInteger(blk) || blk < 0 || blk >= FULL_BLOCKS) throw new Error(`block ${blk} out of range`);
+    for (let i = 2; i < 23; i++) inputs[i] = (blk >>> (i - 2)) & 1 ? -1 : 0;
+    runLanes(ref, state, inputs, rbuf);
+    const n = buf.next;
+    const o = buf.out;
+    if (cone) {
+      const v = buf.v;
+      const ops = p.ops;
+      v.set(rbuf.v);
+      for (let c = 0; c < cone.length; c++) {
+        const j = cone[c];
+        v[ops[j + 1]] = ops[j] === 0 ? ~(v[ops[j + 2]] & v[ops[j + 3]]) : state[ops[j + 2]];
+      }
+      for (let i = 0; i < 3; i++) {
+        n[i] = v[p.latchD[i]];
+        o[i] = v[p.outIdx[i]];
+      }
+    } else {
+      runLanes(p, state, inputs, buf);
+    }
+    const rn = rbuf.next;
+    const ro = rbuf.out;
+    return (n[0] ^ rn[0]) | (n[1] ^ rn[1]) | (n[2] ^ rn[2]) | (o[0] ^ ro[0]) | (o[1] ^ ro[1]) | (o[2] ^ ro[2]);
+  };
+}
+
+/**
  * The ops of `p` whose value can differ from `ref`'s: an op that `ref` does not have with the same output signal,
  * opcode and inputs, or that reads such an op's output. Null when `p` cannot start from `ref`'s signal values
  * (another shape, or fewer signals). For a single-gate mutant this is the broken gate and its fan-out.
