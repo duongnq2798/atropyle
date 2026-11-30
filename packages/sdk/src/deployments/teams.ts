@@ -2,7 +2,7 @@ import { type Address, getAddress, isAddress } from 'viem';
 import { AtropyleError } from '../errors';
 
 /** Roles a team address may have in deployments/team.json. Add a role here before using it there. */
-export const TEAM_ROLES = ['deployer', 'treasury', 'keeper'] as const;
+export const TEAM_ROLES = ['deployer', 'treasury', 'keeper', 'drill-owner'] as const;
 export type TeamRole = (typeof TEAM_ROLES)[number];
 
 export interface TeamMember {
