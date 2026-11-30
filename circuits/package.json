@@ -38,6 +38,7 @@
     "typecheck": "tsc --noEmit",
     "export": "tsx src/export.ts",
     "prove": "tsx src/prove.ts",
+    "seeds": "tsx src/seeds.ts",
     "check:pkg": "publint && attw --pack . --profile node16"
   },
   "devDependencies": {
