@@ -32,7 +32,7 @@ if (r.counterexample) {
   console.log(cx.property, cx.story); // P3 inherit-without-votes
   console.log(faultPath(program, broken, cx.state, cx.inputs).gates); // the gates the fault runs through
 } else {
-  console.log(r.complete); // true: the copy equals the policy on all 2^26 combinations, so the gate is redundant
+  console.log(r.complete); // true: the copy equals the policy on all 2^26 combinations, so this break changes nothing
 }
 ```
 
@@ -42,10 +42,13 @@ if (r.counterexample) {
   `npm run seeds`), then every block, and stops at the first counterexample. With no counterexample it has checked
   all 67,108,864 combinations. `verifyPolicy` is unchanged.
 - `storyOf(counterexample)`: one plain sentence, true of that counterexample, and the property it is about.
+- `isLifelike(case)`: true when a deployed vault can ask the circuit that case, by the rules of the vault contract
+  (`counterexample.lifelike`). `firstViolation` shows such a case first.
 
 `test/mutation-score.md` classifies all 784 single-gate mutations (196 gates, four kinds) as caught or redundant: 743
 caught with a counterexample checked against the reference model, 41 redundant (3 stuck at 1, 38 rewires), where the
-copy answers like the policy on all 67,108,864 combinations. `test/mutation-score.test.ts` rebuilds it; run
+copy answers like the policy on all 67,108,864 combinations. 730 of the 743 are shown with a case a deployed vault can
+ask the circuit; the other 13 have no such failing case anywhere. `test/mutation-score.test.ts` rebuilds it; run
 `npx vitest run -u test/mutation-score.test.ts` after a change to the policy, and `npm run seeds` if it reports a
 mutation that only the full scan catches.
 
