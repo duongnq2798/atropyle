@@ -52,7 +52,14 @@ function render(rows: Row[]): string {
   lines.push('');
   lines.push(`**${caught} of ${total} caught, ${total - caught} redundant.**`);
   lines.push('');
-  lines.push('| Kind | Mutations | Caught | Redundant | Caught with a lifelike case |');
+  lines.push(
+    'A **reachable** case is one a deployed vault can ask the circuit, by the rules of the vault contract ' +
+      '(`isLifelike` in src/story.ts). The seed blocks hold a reachable case for every caught mutation that has one ' +
+      "anywhere in the 2^26 combinations (src/seeds.ts scans all of them), so the last column counts exactly the " +
+      'mutations with a reachable failing case; the others fail only on cases no deployed vault asks.',
+  );
+  lines.push('');
+  lines.push('| Kind | Mutations | Caught | Redundant | Caught with a reachable case |');
   lines.push('|---|---:|---:|---:|---:|');
   for (const kind of MUTATION_KINDS) {
     const k = rows.filter((r) => r.kind === kind);

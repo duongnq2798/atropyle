@@ -1,4 +1,4 @@
-import { cls, F, flags, OUT, S } from './model';
+import { cls, F, flags, OUT, S, unpackInputs } from './model';
 
 /**
  * One plain sentence for a counterexample of the policy: a (state, inputs) where a circuit's step differs from the
@@ -86,44 +86,15 @@ export const STORY_IDS = [
   'alarm-signal-false',
   'cancel-signal-missing',
   'cancel-signal-false',
-  // Anything else: the circuit and the model disagree on the next state (P8).
-  'differs',
+  // A recovery that should end becomes an alarm (P8).
+  'recovery-becomes-alarm',
   // A wrong answer from a state code no vault can be in (010, 100, 110).
   'unreachable-state',
 ] as const;
 
 export type StoryId = (typeof STORY_IDS)[number];
 
-/** Plain names of the state codes, for the `differs` story. */
-export type StateName = 'active' | 'grace' | 'recovery' | 'releasedInherit' | 'releasedRecover' | 'undefined';
-
-export function stateName(code: number): StateName {
-  switch (code & 7) {
-    case S.ACTIVE:
-      return 'active';
-    case S.GRACE:
-      return 'grace';
-    case S.RECOVERY:
-      return 'recovery';
-    case S.RELEASED_INHERIT:
-      return 'releasedInherit';
-    case S.RELEASED_RECOVER:
-      return 'releasedRecover';
-    default:
-      return 'undefined';
-  }
-}
-
-const STATE_WORDS: Record<StateName, string> = {
-  active: 'active',
-  grace: 'its alarm',
-  recovery: 'a pending recovery',
-  releasedInherit: 'passed to your heirs',
-  releasedRecover: 'moved to your recovery wallet',
-  undefined: 'a state the policy does not define',
-};
-
-/** English sentences. `differs` has two parameters, {next} and {expected}, each a phrase of STATE_WORDS. */
+/** English sentences. */
 export const STORY_TEXT: Readonly<Record<StoryId, string>> = {
   'inherited-changes': 'With this gate broken, a vault that has passed to your heirs could change state again.',
   'recovered-changes':
@@ -143,7 +114,7 @@ export const STORY_TEXT: Readonly<Record<StoryId, string>> = {
   'recover-before-window':
     'With this gate broken, a recovery wallet could take your vault before the alarm window has ended.',
   'recover-without-votes':
-    'With this gate broken, a recovery wallet could take your vault without enough guardian votes.',
+    'With this gate broken, a recovery wallet could take your vault without the guardian approval the policy requires.',
   'inherit-blocked':
     'With this gate broken, your heirs could be locked out: the vault would not pass to them when the alarm window ends.',
   'recover-blocked':
@@ -153,8 +124,10 @@ export const STORY_TEXT: Readonly<Record<StoryId, string>> = {
   'recovery-while-alive': 'With this gate broken, a recovery could start in the same transaction where you check in.',
   'checkin-ignored': 'With this gate broken, checking in would not bring your vault back to active.',
   'alarm-early': 'With this gate broken, the alarm could go off before you reach your limit of missed check-ins.',
-  'recovery-without-votes': 'With this gate broken, a recovery could start without enough guardian votes.',
-  'recovery-kept': 'With this gate broken, a recovery could stay pending without enough guardian votes.',
+  'recovery-without-votes':
+    'With this gate broken, a recovery could start without the guardian approval the policy requires.',
+  'recovery-kept':
+    'With this gate broken, a recovery could stay pending without the guardian approval the policy requires.',
   'alarm-silent': 'With this gate broken, the alarm would stay silent after you reach your limit of missed check-ins.',
   'alarm-cancelled': 'With this gate broken, the alarm could be cancelled although you did not check in.',
   'recovery-ignored': 'With this gate broken, the recovery your guardians voted for would not start.',
@@ -167,7 +140,8 @@ export const STORY_TEXT: Readonly<Record<StoryId, string>> = {
   'alarm-signal-false': 'With this gate broken, the alarm signal could fire although no new alarm started.',
   'cancel-signal-missing': 'With this gate broken, an alarm could end without its cancel signal.',
   'cancel-signal-false': 'With this gate broken, the cancel signal could fire although no alarm was cancelled.',
-  differs: 'With this gate broken, your vault would end up in {next} where the policy says {expected}.',
+  'recovery-becomes-alarm':
+    'With this gate broken, a pending recovery without the guardian approval it needs would become an alarm although you are not late, instead of returning your vault to active.',
   'unreachable-state': 'With this gate broken, the circuit would answer wrongly for a state code no vault can be in.',
 };
 
@@ -175,10 +149,8 @@ export interface Story {
   id: StoryId;
   /** The property the sentence is about; the counterexample violates it. */
   property: PropertyId;
-  /** The English sentence, parameters filled in. */
+  /** The English sentence. */
   text: string;
-  /** `differs` only: the circuit's and the model's next state. */
-  params?: { next: StateName; expected: StateName };
 }
 
 /** Every property the case violates: P1..P7 from its bits, P8 when it differs from the model. */
@@ -194,13 +166,6 @@ export function storyOf(c: StepCase): Story {
   if (c.next === c.expectNext && c.out === c.expectOut)
     throw new Error('not a counterexample: the step matches the model');
   const [id, property] = pick(c);
-  if (id === 'differs') {
-    const params = { next: stateName(c.next), expected: stateName(c.expectNext) };
-    const text = STORY_TEXT.differs
-      .replace('{next}', STATE_WORDS[params.next])
-      .replace('{expected}', STATE_WORDS[params.expected]);
-    return { id, property, text, params };
-  }
   return { id, property, text: STORY_TEXT[id] };
 }
 
@@ -208,17 +173,30 @@ export function storyOf(c: StepCase): Story {
 const CANONICAL = 0b10101011;
 
 /**
- * True when a vault can meet this case: a state code a vault can be in, a threshold of 1 to 15, at most 5 guardians
- * needed, and no ended alarm window while no alarm is raised. The circuit must still be right on every other case,
- * and the proof checks them all; the Sabotage view prefers these to show.
+ * True when a deployed vault can ask the circuit this case, by the rules of the vault contract (AtropyleVault.sol and
+ * VaultConfig.sol). False only for cases those rules exclude:
+ * - a released state (5, 7) or a code no vault holds (2, 4, 6): every call that steps the circuit reverts or returns
+ *   once the vault is released;
+ * - a threshold of 0, or more than 5 guardians needed (setTiming and setGuardians reject them);
+ * - alive with idle periods or votes: an owner-signed call clears the votes and sets idle to 0 before the step;
+ * - recovery votes, or the recovery state, with k = 0 (setGuardians rejects recovery with k = 0, and the vault holds no
+ *   recovery votes without recovery);
+ * - an ended alarm window in the active state (no alarm, so no window);
+ * - grace, not alive, with idle below the threshold (grace starts only when late, idle grows until a check-in, and a
+ *   change of timing returns the vault to active).
+ * The circuit must still be right on every other case, and the proof checks them all; the Sabotage view prefers
+ * these cases to show.
  */
 export function isLifelike(c: Pick<StepCase, 'state' | 'inputs'>): boolean {
-  if (((CANONICAL >> (c.state & 7)) & 1) === 0) return false;
-  const threshold = (c.inputs >>> 4) & 15;
-  const k = (c.inputs >>> 18) & 7;
-  const windowDone = ((c.inputs >>> 22) & 1) === 1;
-  if (threshold === 0 || k > 5) return false;
-  return !(cls(c.state) === 'active' && windowDone);
+  const s = c.state & 7;
+  if (s !== S.ACTIVE && s !== S.GRACE && s !== S.RECOVERY) return false;
+  const i = unpackInputs(c.inputs);
+  if (i.threshold === 0 || i.k > 5) return false;
+  if (i.alive && (i.idle !== 0 || i.inhVotes !== 0 || i.recVotes !== 0)) return false;
+  if (i.k === 0 && (i.recVotes !== 0 || s === S.RECOVERY)) return false;
+  if (s === S.ACTIVE) return !i.windowDone;
+  if (s === S.GRACE) return i.alive || i.idle >= i.threshold;
+  return true;
 }
 
 /** How a case ranks for showing: lifelike cases first, then by the position of its story in STORY_IDS. Lower is first. */
@@ -293,7 +271,10 @@ function pick(c: StepCase): [StoryId, PropertyId] {
       // The model goes to recovery only with recQ; from recovery it stays only with recQ and no window.
       return [from === 'recovery' ? 'recovery-cancelled' : 'recovery-ignored', 'P8'];
     }
-    return ['differs', 'P8'];
+    // What is left: from recovery, the model ends the recovery (no recQ, not late) and goes to active; the case goes
+    // to grace. Every other pair of states is told above.
+    if (from !== 'recovery' || next !== S.GRACE || want !== S.ACTIVE) throw new Error('no story for this case');
+    return ['recovery-becomes-alarm', 'P8'];
   }
 
   // Same next state, different outputs: P7 (the model's outputs are the Outputs table for this transition).

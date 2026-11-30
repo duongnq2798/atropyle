@@ -7,25 +7,27 @@ signal that does not already feed the gate), `and` (the gate computes AND instea
 
 **743 of 784 caught, 41 redundant.**
 
-| Kind | Mutations | Caught | Redundant | Caught with a lifelike case |
+A **reachable** case is one a deployed vault can ask the circuit, by the rules of the vault contract (`isLifelike` in src/story.ts). The seed blocks hold a reachable case for every caught mutation that has one anywhere in the 2^26 combinations (src/seeds.ts scans all of them), so the last column counts exactly the mutations with a reachable failing case; the others fail only on cases no deployed vault asks.
+
+| Kind | Mutations | Caught | Redundant | Caught with a reachable case |
 |---|---:|---:|---:|---:|
 | `stuck0` | 196 | 196 | 0 | 196 |
-| `stuck1` | 196 | 193 | 3 | 193 |
-| `rewire` | 196 | 158 | 38 | 156 |
+| `stuck1` | 196 | 193 | 3 | 188 |
+| `rewire` | 196 | 158 | 38 | 150 |
 | `and` | 196 | 196 | 0 | 196 |
 
 Caught mutations by the property their story names (most serious first):
 
 | Property | Mutations |
 |---|---:|
-| P1 | 44 |
-| P2 | 6 |
-| P3 | 336 |
-| P4 | 67 |
-| P5 | 69 |
+| P1 | 10 |
+| P2 | 7 |
+| P3 | 335 |
+| P4 | 60 |
+| P5 | 71 |
 | P6 | 2 |
-| P7 | 73 |
-| P8 | 146 |
+| P7 | 102 |
+| P8 | 156 |
 
 Caught mutations by story:
 
@@ -35,25 +37,26 @@ Caught mutations by story:
 | `inherit-without-alarm` | 12 |
 | `inherit-during-recovery` | 39 |
 | `inherit-before-window` | 5 |
-| `inherit-over-recovery` | 139 |
+| `inherit-over-recovery` | 138 |
 | `inherit-without-votes` | 134 |
 | `recover-not-pending` | 16 |
-| `recover-without-votes` | 51 |
-| `inherited-changes` | 9 |
+| `recover-without-votes` | 44 |
+| `inherited-changes` | 5 |
 | `recovered-changes` | 2 |
-| `released-signals` | 32 |
-| `inherit-blocked` | 101 |
-| `recover-blocked` | 10 |
+| `released-signals` | 2 |
+| `inherit-blocked` | 105 |
+| `recover-blocked` | 16 |
 | `undefined-state` | 2 |
-| `alarm-while-alive` | 6 |
-| `alarm-early` | 69 |
+| `alarm-while-alive` | 7 |
+| `alarm-early` | 71 |
 | `alarm-silent` | 34 |
 | `alarm-cancelled` | 1 |
+| `release-signal-false` | 10 |
 | `release-signal-missing` | 5 |
-| `alarm-signal-missing` | 36 |
-| `alarm-signal-false` | 17 |
-| `cancel-signal-missing` | 11 |
-| `cancel-signal-false` | 4 |
+| `alarm-signal-missing` | 40 |
+| `alarm-signal-false` | 22 |
+| `cancel-signal-missing` | 15 |
+| `cancel-signal-false` | 10 |
 | `unreachable-state` | 1 |
 
 ## Every gate
@@ -169,21 +172,21 @@ A cell is the property and story of the case the search shows, or `redundant`. S
 | 104 | 132 | P8 alarm-silent | P5 alarm-early | P5 alarm-early | P5 alarm-early |
 | 105 | 133 | P5 alarm-early | P8 alarm-silent | P8 alarm-silent | P5 alarm-early |
 | 106 | 134 | P8 alarm-silent | P5 alarm-early | P5 alarm-early | P5 alarm-early |
-| 107 | 135 | P4 recover-without-votes | P3 inherit-over-recovery | P3 inherit-over-recovery | P3 inherit-over-recovery |
-| 108 | 136 | P4 recover-without-votes | P3 inherit-over-recovery | redundant | P3 inherit-over-recovery |
-| 109 | 137 | P3 inherit-over-recovery | P4 recover-without-votes | P3 inherit-over-recovery | P3 inherit-over-recovery |
-| 110 | 138 | P4 recover-without-votes | P3 inherit-over-recovery | P3 inherit-over-recovery | P3 inherit-over-recovery |
-| 111 | 139 | P4 recover-without-votes | P3 inherit-over-recovery | redundant | P3 inherit-over-recovery |
-| 112 | 140 | P3 inherit-over-recovery | P4 recover-without-votes | P3 inherit-over-recovery | P3 inherit-over-recovery |
+| 107 | 135 | P8 inherit-blocked | P3 inherit-over-recovery | P8 recover-blocked | P3 inherit-over-recovery |
+| 108 | 136 | P8 inherit-blocked | P3 inherit-over-recovery | redundant | P3 inherit-over-recovery |
+| 109 | 137 | P3 inherit-over-recovery | P8 inherit-blocked | P3 inherit-over-recovery | P3 inherit-over-recovery |
+| 110 | 138 | P8 inherit-blocked | P3 inherit-over-recovery | P3 inherit-over-recovery | P3 inherit-over-recovery |
+| 111 | 139 | P8 inherit-blocked | P3 inherit-over-recovery | redundant | P3 inherit-over-recovery |
+| 112 | 140 | P3 inherit-over-recovery | P8 inherit-blocked | P3 inherit-over-recovery | P3 inherit-over-recovery |
 | 113 | 141 | P4 recover-without-votes | P3 inherit-over-recovery | P3 inherit-over-recovery | P3 inherit-over-recovery |
-| 114 | 142 | P3 inherit-over-recovery | P4 recover-without-votes | P4 recover-without-votes | P3 inherit-over-recovery |
+| 114 | 142 | P3 inherit-over-recovery | P4 recover-without-votes | P8 inherit-blocked | P3 inherit-over-recovery |
 | 115 | 143 | P3 inherit-without-votes | P8 inherit-blocked | P8 inherit-blocked | P3 inherit-without-votes |
 | 116 | 144 | P8 inherit-blocked | P3 inherit-without-votes | P3 inherit-without-votes | P3 inherit-without-votes |
 | 117 | 145 | P3 inherit-without-votes | P8 inherit-blocked | P3 inherit-without-votes | P3 inherit-without-votes |
 | 118 | 146 | P8 inherit-blocked | P3 inherit-without-votes | P3 inherit-without-votes | P3 inherit-without-votes |
 | 119 | 147 | P3 inherit-without-votes | P8 inherit-blocked | P3 inherit-without-votes | P3 inherit-without-votes |
 | 120 | 148 | P8 inherit-blocked | P3 inherit-without-votes | P3 inherit-without-votes | P3 inherit-without-votes |
-| 121 | 149 | P8 inherit-blocked | P1 released-signals | P1 released-signals | P1 released-signals |
+| 121 | 149 | P8 inherit-blocked | P1 released-signals | P1 released-signals | P8 inherit-blocked |
 | 122 | 150 | P8 inherit-blocked | P3 inherit-while-alive | redundant | P3 inherit-while-alive |
 | 123 | 151 | P3 inherit-while-alive | P8 inherit-blocked | P8 inherit-blocked | P3 inherit-while-alive |
 | 124 | 152 | P8 inherit-blocked | P3 inherit-while-alive | P3 inherit-while-alive | P3 inherit-while-alive |
@@ -195,18 +198,18 @@ A cell is the property and story of the case the search shows, or `redundant`. S
 | 130 | 158 | P3 inherit-without-votes | P8 inherit-blocked | P8 inherit-blocked | P3 inherit-without-votes |
 | 131 | 159 | P3 inherit-without-votes | P8 inherit-blocked | redundant | P3 inherit-without-votes |
 | 132 | 160 | P8 inherit-blocked | P3 inherit-without-votes | P3 inherit-without-votes | P3 inherit-without-votes |
-| 133 | 161 | P5 alarm-early | P8 inherit-blocked | P8 alarm-cancelled | P8 inherit-blocked |
+| 133 | 161 | P5 alarm-early | P8 inherit-blocked | P8 alarm-cancelled | P5 alarm-early |
 | 134 | 162 | P5 alarm-early | P8 recover-blocked | redundant | P8 recover-blocked |
-| 135 | 163 | P8 inherit-blocked | P5 alarm-early | P8 inherit-blocked | P8 inherit-blocked |
-| 136 | 164 | P5 alarm-early | P8 inherit-blocked | P8 recover-blocked | P8 inherit-blocked |
+| 135 | 163 | P8 recover-blocked | P5 alarm-early | P5 alarm-early | P8 recover-blocked |
+| 136 | 164 | P5 alarm-early | P8 recover-blocked | P8 recover-blocked | P8 recover-blocked |
 | 137 | 165 | P5 alarm-early | P8 alarm-silent | redundant | P5 alarm-early |
-| 138 | 166 | P8 inherit-blocked | P5 alarm-early | P8 inherit-blocked | P8 inherit-blocked |
+| 138 | 166 | P8 inherit-blocked | P5 alarm-early | P8 recover-blocked | P8 inherit-blocked |
 | 139 | 167 | P2 alarm-while-alive | P8 inherit-blocked | P8 inherit-blocked | P8 inherit-blocked |
 | 140 | 168 | P8 inherit-blocked | P2 alarm-while-alive | P2 alarm-while-alive | P8 inherit-blocked |
-| 141 | 169 | P2 alarm-while-alive | P1 inherited-changes | P1 inherited-changes | P1 inherited-changes |
+| 141 | 169 | P2 alarm-while-alive | P1 inherited-changes | P1 inherited-changes | P2 alarm-while-alive |
 | 142 | 170 | P8 inherit-blocked | redundant | redundant | P8 inherit-blocked |
 | 143 | 171 | P2 alarm-while-alive | P8 inherit-blocked | redundant | P8 inherit-blocked |
-| 144 | 172 | P1 inherited-changes | P2 alarm-while-alive | P1 unreachable-state | P1 inherited-changes |
+| 144 | 172 | P8 inherit-blocked | P2 alarm-while-alive | P1 unreachable-state | P8 inherit-blocked |
 | 145 | 173 | P4 recover-not-pending | P3 inherit-during-recovery | redundant | P3 inherit-during-recovery |
 | 146 | 174 | P3 inherit-during-recovery | P4 recover-not-pending | P6 undefined-state | P3 inherit-during-recovery |
 | 147 | 175 | P4 recover-not-pending | P1 recovered-changes | P1 recovered-changes | P4 recover-not-pending |
@@ -229,7 +232,7 @@ A cell is the property and story of the case the search shows, or `redundant`. S
 | 164 | 192 | P8 inherit-blocked | P3 inherit-without-alarm | P3 inherit-without-alarm | P3 inherit-without-alarm |
 | 165 | 193 | P3 inherit-without-alarm | P1 inherited-changes | P1 inherited-changes | P3 inherit-without-alarm |
 | 166 | 194 | P3 inherit-without-alarm | P8 inherit-blocked | redundant | P3 inherit-without-alarm |
-| 167 | 195 | P1 inherited-changes | P3 inherit-without-alarm | P3 inherit-without-alarm | P3 inherit-without-alarm |
+| 167 | 195 | P8 inherit-blocked | P3 inherit-without-alarm | P3 inherit-without-alarm | P3 inherit-without-alarm |
 | 168 | 196 | P7 alarm-signal-missing | redundant | redundant | P7 alarm-signal-missing |
 | 169 | 197 | P7 alarm-signal-missing | P7 alarm-signal-false | redundant | P7 alarm-signal-missing |
 | 170 | 198 | P7 alarm-signal-missing | P7 alarm-signal-false | P7 alarm-signal-false | P7 alarm-signal-missing |
@@ -243,18 +246,18 @@ A cell is the property and story of the case the search shows, or `redundant`. S
 | 178 | 206 | P7 alarm-signal-missing | P7 alarm-signal-false | redundant | P7 alarm-signal-missing |
 | 179 | 207 | P7 alarm-signal-false | P7 alarm-signal-missing | P7 alarm-signal-missing | P7 alarm-signal-missing |
 | 180 | 208 | P7 alarm-signal-missing | P7 alarm-signal-false | P7 alarm-signal-false | P7 alarm-signal-missing |
-| 181 | 209 | P1 released-signals | P7 alarm-signal-missing | P7 alarm-signal-missing | P1 released-signals |
-| 182 | 210 | P7 alarm-signal-missing | P1 released-signals | P1 released-signals | P1 released-signals |
+| 181 | 209 | P7 alarm-signal-false | P7 alarm-signal-missing | P7 alarm-signal-missing | P7 alarm-signal-missing |
+| 182 | 210 | P7 alarm-signal-missing | P7 alarm-signal-false | P7 alarm-signal-false | P7 alarm-signal-missing |
 | 183 | 211 | P7 cancel-signal-missing | P7 cancel-signal-false | P7 cancel-signal-false | P7 cancel-signal-missing |
 | 184 | 212 | P7 cancel-signal-false | P7 cancel-signal-missing | redundant | P7 cancel-signal-missing |
 | 185 | 213 | P7 cancel-signal-missing | P7 cancel-signal-false | redundant | P7 cancel-signal-missing |
-| 186 | 214 | P1 released-signals | P7 cancel-signal-missing | P7 cancel-signal-missing | P1 released-signals |
-| 187 | 215 | P7 cancel-signal-missing | P1 released-signals | P1 released-signals | P1 released-signals |
-| 188 | 216 | P1 released-signals | P7 release-signal-missing | P7 release-signal-missing | P1 released-signals |
-| 189 | 217 | P7 release-signal-missing | P1 released-signals | P1 released-signals | P1 released-signals |
-| 190 | 218 | P1 released-signals | P7 alarm-signal-missing | P7 alarm-signal-missing | P1 released-signals |
-| 191 | 219 | P1 released-signals | P7 cancel-signal-missing | redundant | P1 released-signals |
-| 192 | 220 | P1 released-signals | P7 release-signal-missing | redundant | P1 released-signals |
-| 193 | 221 | P7 alarm-signal-missing | P1 released-signals | P7 alarm-signal-false | P1 released-signals |
-| 194 | 222 | P7 cancel-signal-missing | P1 released-signals | P1 released-signals | P1 released-signals |
-| 195 | 223 | P7 release-signal-missing | P1 released-signals | P1 released-signals | P1 released-signals |
+| 186 | 214 | P7 cancel-signal-false | P7 cancel-signal-missing | P7 cancel-signal-missing | P7 cancel-signal-missing |
+| 187 | 215 | P7 cancel-signal-missing | P7 cancel-signal-false | P7 cancel-signal-false | P7 cancel-signal-missing |
+| 188 | 216 | P7 release-signal-false | P7 release-signal-missing | P7 release-signal-missing | P7 release-signal-false |
+| 189 | 217 | P7 release-signal-missing | P7 release-signal-false | P7 release-signal-false | P7 release-signal-false |
+| 190 | 218 | P7 alarm-signal-false | P7 alarm-signal-missing | P7 alarm-signal-missing | P7 alarm-signal-missing |
+| 191 | 219 | P7 cancel-signal-false | P7 cancel-signal-missing | redundant | P7 cancel-signal-missing |
+| 192 | 220 | P7 release-signal-false | P7 release-signal-missing | redundant | P7 release-signal-false |
+| 193 | 221 | P7 alarm-signal-missing | P7 alarm-signal-false | P7 alarm-signal-false | P7 alarm-signal-missing |
+| 194 | 222 | P7 cancel-signal-missing | P7 cancel-signal-false | P7 cancel-signal-false | P7 cancel-signal-missing |
+| 195 | 223 | P7 release-signal-missing | P7 release-signal-false | P7 release-signal-false | P7 release-signal-false |

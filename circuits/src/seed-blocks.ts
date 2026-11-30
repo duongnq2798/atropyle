@@ -2,12 +2,12 @@
 
 /**
  * Blocks of 32 combinations (block b holds the inputs whose bits 2 … 22 are b) that expose every caught single-gate
- * mutation of AtropylePolicy v1 (stuck0, stuck1, rewire, and), each with the best case a sample of 8192 blocks
- * shows for it. Best first.
+ * mutation of AtropylePolicy v1 (stuck0, stuck1, rewire, and), each with the best case a sample of 8372 blocks
+ * shows for it, or the best lifelike case of all blocks when the sample shows none. Best first.
  */
 export const POLICY_SEED_BLOCKS: readonly number[] = [
-  1212735, 1440043, 391103, 1258836, 1290969, 1410783, 1427415, 1199791,
-  1439499, 1881087, 336964, 1127534, 266144, 234486, 1088239, 689612,
-  1247644, 1306324, 1196706, 1371467, 251784, 269791, 359463, 1255140,
-  1115435, 1299145, 1428978, 1283596,
+  1278519, 1297271, 391103, 1265879, 1252186, 1358491, 1421252, 1127534,
+  1339187, 336964, 1572868, 266144, 234486, 1049945, 524292, 1290969,
+  1433502, 1239238, 1196706, 1200847, 251784, 269791, 359463, 1115435,
+  1279463, 1426907, 1179731, 1267083, 1190007, 1440043,
 ];

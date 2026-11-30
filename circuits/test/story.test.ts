@@ -76,7 +76,13 @@ const CLAIMS: Record<StoryId, (c: StepCase) => boolean> = {
     (c.out & 1) !== 0 && !(fromAlarm({ ...c, state: c.next }) && cls(c.next) !== cls(c.state)),
   'cancel-signal-missing': (c) => (c.out & 2) === 0 && fromAlarm(c) && c.next === S.ACTIVE,
   'cancel-signal-false': (c) => (c.out & 2) !== 0 && !(fromAlarm(c) && c.next === S.ACTIVE),
-  differs: (c) => c.next !== c.expectNext,
+  'recovery-becomes-alarm': (c) =>
+    c.state === S.RECOVERY &&
+    c.next === S.GRACE &&
+    c.expectNext === S.ACTIVE &&
+    !has(c, F.RECQ) &&
+    !has(c, F.LATE) &&
+    !has(c, F.ALIVE),
   'unreachable-state': (c) => [2, 4, 6].includes(c.state),
 };
 
@@ -117,13 +123,12 @@ describe('storyOf', () => {
     });
   });
 
-  it('fills the state names of the fallback story', () => {
+  it('tells a recovery that becomes an alarm where the policy ends it', () => {
     // From recovery the model goes to active (no recQ, not late); the case goes to grace.
     const inputs = 1 << 4; // idle 0, threshold 1
     const s = storyOf(caseOf(S.RECOVERY, inputs, S.GRACE, 0));
-    expect(s.id).toBe('differs');
-    expect(s.params).toEqual({ next: 'grace', expected: 'active' });
-    expect(s.text).toBe('With this gate broken, your vault would end up in its alarm where the policy says active.');
+    expect(s.id).toBe('recovery-becomes-alarm');
+    expect(s.property).toBe('P8');
   });
 
   it('refuses a case the circuit gets right', () => {
@@ -139,7 +144,7 @@ describe('storyOf', () => {
 
 describe('caseRank and isLifelike', () => {
   it('ranks lifelike cases before the others, then by story', () => {
-    const inputs = (1 << 21) | (1 << 22) | 15 | (1 << 4);
+    const inputs = (1 << 21) | (1 << 22) | (1 << 4);
     const alive = caseOf(S.GRACE, inputs, S.RELEASED_INHERIT, 4);
     const flag = caseOf(S.GRACE, inputs, S.ACTIVE, 0);
     expect(isLifelike(alive)).toBe(true);
@@ -150,9 +155,38 @@ describe('caseRank and isLifelike', () => {
   });
 
   it('is false for a threshold of 0, more than 5 guardians needed, or an ended window with no alarm', () => {
-    expect(isLifelike({ state: 1, inputs: 0 })).toBe(false);
-    expect(isLifelike({ state: 1, inputs: (1 << 4) | (6 << 18) })).toBe(false);
+    expect(isLifelike({ state: 1, inputs: 1 << 21 })).toBe(false);
+    expect(isLifelike({ state: 1, inputs: (1 << 4) | (6 << 18) | (1 << 21) })).toBe(false);
     expect(isLifelike({ state: 0, inputs: (1 << 4) | (1 << 22) })).toBe(false);
-    expect(isLifelike({ state: 1, inputs: (1 << 4) | (1 << 22) })).toBe(true);
+    expect(isLifelike({ state: 1, inputs: (1 << 4) | (1 << 22) | 1 })).toBe(true);
+  });
+
+  it('is false for a released state, which no call steps', () => {
+    const inputs = (1 << 4) | 1;
+    expect(isLifelike({ state: 0, inputs })).toBe(true);
+    expect(isLifelike({ state: 5, inputs })).toBe(false);
+    expect(isLifelike({ state: 7, inputs })).toBe(false);
+  });
+
+  it('is false for alive with idle periods or votes: an owner-signed call clears them first', () => {
+    const alive = (1 << 4) | (1 << 21) | (2 << 18);
+    expect(isLifelike({ state: 1, inputs: alive })).toBe(true);
+    expect(isLifelike({ state: 1, inputs: alive | 3 })).toBe(false);
+    expect(isLifelike({ state: 1, inputs: alive | (1 << 8) })).toBe(false);
+    expect(isLifelike({ state: 1, inputs: alive | (1 << 13) })).toBe(false);
+  });
+
+  it('is false for recovery or recovery votes with k = 0', () => {
+    const base = (1 << 4) | 1;
+    expect(isLifelike({ state: 3, inputs: base | (1 << 18) })).toBe(true);
+    expect(isLifelike({ state: 3, inputs: base })).toBe(false);
+    expect(isLifelike({ state: 0, inputs: base | (1 << 13) })).toBe(false);
+    expect(isLifelike({ state: 0, inputs: base | (1 << 13) | (1 << 18) })).toBe(true);
+  });
+
+  it('is false for grace, not alive, with idle below the threshold', () => {
+    expect(isLifelike({ state: 1, inputs: (3 << 4) | 2 })).toBe(false);
+    expect(isLifelike({ state: 1, inputs: (3 << 4) | 3 })).toBe(true);
+    expect(isLifelike({ state: 1, inputs: (3 << 4) | (1 << 21) })).toBe(true);
   });
 });
