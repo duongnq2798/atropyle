@@ -43,4 +43,12 @@ if (r.counterexample) {
   all 67,108,864 combinations. `verifyPolicy` is unchanged.
 - `storyOf(counterexample)`: one plain sentence, true of that counterexample, and the property it is about.
 
-`test/mutation-score.md` classifies all 784 single-gate mutations (196 gates, four kinds) as caught or redundant.
+`test/mutation-score.md` classifies all 784 single-gate mutations (196 gates, four kinds) as caught or redundant: 743
+caught with a counterexample checked against the reference model, 41 redundant (3 stuck at 1, 38 rewires), where the
+copy answers like the policy on all 67,108,864 combinations. `test/mutation-score.test.ts` rebuilds it; run
+`npx vitest run -u test/mutation-score.test.ts` after a change to the policy, and `npm run seeds` if it reports a
+mutation that only the full scan catches.
+
+The web app runs the same code in a worker on its proof page: [`/proof/#sabotage=122,stuck1`](https://atropyle.xyz/proof/#sabotage=122,stuck1)
+breaks gate 122 and shows the case that breaks P3, "With this gate broken, your heir could claim while you are still
+checking in."

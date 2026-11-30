@@ -273,7 +273,7 @@ Only when all three hold, fill in the `bind` hash in the table and replace the r
 
 Open `gatewayUrl` in Chrome with OKX Wallet, then:
 
-1. The home page shows, with the "Beta — unaudited" banner. Open `/proof/`, press "Run the proof", and wait for the verdict.
+1. The home page shows, with the "Beta — unaudited" banner. Open `/proof/`, press "Run the proof", and wait for the verdict. Then open `/proof/#sabotage=122,stuck1`: the map turns red and the page says "With this gate broken, your heir could claim while you are still checking in."; Reset turns it green again.
 2. Press "Connect wallet": OKX Wallet shows in the list (the extension can inject under the site's CSP). If no wallet shows, note the CSP error message in the DevTools Console.
 3. Open `/.tape/status` on the same host: it has the "100% on-chain" badge, and the external and off-chain lists are both empty.
 4. Open `/vault/#<vault address>` (a real vault address, for example the test Drill vault in the table at the top of this file): the page reads data from the chain.
