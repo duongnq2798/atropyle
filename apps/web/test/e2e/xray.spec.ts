@@ -144,6 +144,15 @@ test('/verify/#tx= paints the X-ray frame from the static HTML, never the form o
   );
   await page.goto(`${state.siteUrl}verify/#tx=0x${'ab'.repeat(32)}`);
   await expect(page.getByTestId('xray-loading')).toBeVisible();
+  // The wait says what it reads, in plain sight: on top of the skeleton's shimmer, not under it.
+  const line = page.getByTestId('xray-loading').getByText('Reading the transaction and its trace');
+  await expect(line).toBeVisible();
+  expect(
+    await line.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + 8, r.y + r.height / 2));
+    }),
+  ).toBe(true);
   await expect(page.getByTestId('verify-missing')).toBeHidden();
   await expect(page.getByTestId('verify-loading')).toBeHidden();
 });

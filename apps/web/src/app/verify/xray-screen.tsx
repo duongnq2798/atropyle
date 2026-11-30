@@ -68,9 +68,9 @@ export function XrayLoadingBody() {
   return (
     <div data-testid="xray-loading" aria-busy="true" className="flex flex-col gap-6">
       {/* Said in the verdict's box, so a reader sees what the wait is for (a cold trace can take half a minute). */}
-      <div className="relative h-36 w-full">
-        <Skeleton className="absolute inset-0 h-full w-full rounded-2xl" />
-        <p className="relative flex h-full items-center px-5 text-ink-muted text-small sm:px-6">{t('loading')}</p>
+      <div className="relative isolate h-36 w-full">
+        <Skeleton className="h-full w-full rounded-2xl" />
+        <p className="absolute inset-0 z-10 flex items-center px-5 text-ink-muted text-small sm:px-6">{t('loading')}</p>
       </div>
       <Skeleton className="h-80 w-full rounded-2xl sm:h-auto sm:aspect-[1200/600]" />
       <Skeleton className="h-96 w-full rounded-2xl" />
