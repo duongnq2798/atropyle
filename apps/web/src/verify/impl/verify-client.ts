@@ -8,12 +8,16 @@ import {
 import type { PolicyBundle, VaultVerification } from '@atropyle/sdk/verify';
 import { type Address, createPublicClient, type PublicClient, type Transport } from 'viem';
 import type { Sdk } from '@/chain/types';
+import { createVerifyWorker } from '@/workers/create-verify-worker';
+import type { SabotageIn, SabotageOut } from '@/workers/sabotage-protocol';
 
-export type WorkerIn = { type: 'evaluate'; bundle: PolicyBundle; blocks?: number };
+/** A proof of the bundle, or a Sabotage run on a local copy of the policy (WOW Pick 3, sabotage-protocol.ts). */
+export type WorkerIn = { type: 'evaluate'; bundle: PolicyBundle; blocks?: number } | SabotageIn;
 export type WorkerOut =
   | { type: 'progress'; done: number; total: number }
   | { type: 'result'; result: PolicyVerification }
-  | { type: 'error'; error: AtropyleErrorJson };
+  | { type: 'error'; error: AtropyleErrorJson }
+  | SabotageOut;
 
 export interface WorkerLike {
   postMessage(m: WorkerIn): void;
@@ -25,8 +29,7 @@ export interface WorkerLike {
 
 export type WorkerFactory = () => WorkerLike;
 
-export const createVerifyWorker: WorkerFactory = () =>
-  new Worker(new URL('../../workers/verify.worker.ts', import.meta.url), { type: 'module' }) as unknown as WorkerLike;
+export { createVerifyWorker };
 
 export function errorFromJson(j: AtropyleErrorJson): AtropyleError {
   return new AtropyleError(j.code, { message: j.message, hint: j.hint, details: j.details });
@@ -79,14 +82,15 @@ export function evaluateInWorker(bundle: PolicyBundle, o: EvalOptions = {}): Pro
       }
       stop();
       if (m.type === 'result') resolve(m.result);
-      else reject(errorFromJson(m.error));
+      else if (m.type === 'error') reject(errorFromJson(m.error));
+      else reject(new AtropyleError('UNKNOWN', { message: `The proof worker answered ${m.type}.` }));
     };
     w.onerror = (e) => {
       stop();
       const why = e.message ?? 'the proof worker failed to load';
       reject(new AtropyleError('UNKNOWN', { message: `The proof worker stopped: ${why}` }));
     };
-    const msg: WorkerIn = { type: 'evaluate', bundle };
+    const msg: Extract<WorkerIn, { type: 'evaluate' }> = { type: 'evaluate', bundle };
     if (o.blocks !== undefined) msg.blocks = o.blocks;
     try {
       w.postMessage(msg);

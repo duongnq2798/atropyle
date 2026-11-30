@@ -82,6 +82,12 @@ const LAZY: Record<string, { markers: readonly RegExp[]; pages: 'all' | 'shell' 
   // count) load only for a `#tx=` fragment on /verify/: no page, /verify/ included, loads them first.
   'the Decision X-ray': { markers: [/["'`]xray-figure["'`]/], pages: 'all' },
   'the wire values': { markers: [/signalLanes takes 1 to 8 vectors, got /], pages: 'all' },
+  // WOW Pick 3: the Sabotage lab (src/proof/sabotage/impl/lab.tsx, its map canvas's test id "sabotage-canvas"), which the
+  // section of /proof/ loads on intent (near the screen, a pointer or focus in it, a press or a `#sabotage=` link), and
+  // the run of a break in the proof worker (src/workers/sabotage-run.ts), known with the lab that reads it by the type
+  // of the run's progress message.
+  'the Sabotage lab': { markers: [/["'`]sabotage-canvas["'`]/], pages: 'all' },
+  'the Sabotage run': { markers: [/["'`]sabotage-progress["'`]/], pages: 'all' },
 };
 
 /**
@@ -188,6 +194,17 @@ for (const target of ['vercel', 'deweb'] as const) {
           for (const marker of markers) expect(marker.test(code), `${page} loads ${name(file)}: ${marker}`).toBe(false);
         }
       }
+    });
+
+    // WOW Pick 3: the frame and controls of Sabotage (src/proof/sabotage/section.tsx, the test id of its local line) are
+    // in the first load of /proof/ only; home and every other page gain nothing from it.
+    it('loads the Sabotage section first on /proof/ only', () => {
+      const marker = /["'`]sabotage-local["'`]/;
+      const holders = (page: string) =>
+        firstLoad(out, join(out, ...page.split('/'))).filter((f) => marker.test(readFileSync(f, 'utf8')));
+      expect(holders('proof/index.html')).toHaveLength(1);
+      for (const page of pages.map(name).filter((p) => p !== 'proof/index.html'))
+        expect(holders(page).map(name), page).toEqual([]);
     });
   });
 }

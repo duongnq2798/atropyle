@@ -16,7 +16,7 @@ export const START_MS = 240;
  * state, every lit wire, the pins and the release ring included (spec §18.4, R18.4). The sweep's band moves inside a
  * box that clips it, so where it ends (one width to the right) never widens the page.
  */
-const CSS = `
+export const XRAY_CSS = `
 .xr path{vector-effect:non-scaling-stroke}
 .xr-pin{position:absolute;translate:-50% -50%;width:6px;height:6px;border-radius:9999px;border:1.5px solid var(--atro-line-strong);background:var(--atro-bg)}
 .xr-pin[data-kind=state]{border-radius:2px}
@@ -69,7 +69,7 @@ export function NetlistXray({ values, highlight = null, className }: NetlistXray
       data-lit={drawing.lit.length}
       className={cn('xr relative', className)}
     >
-      <style>{CSS}</style>
+      <style>{XRAY_CSS}</style>
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}

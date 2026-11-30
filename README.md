@@ -97,6 +97,32 @@ Agents get the same report as JSON from the CLI command `atropyle explain-tx <ha
 node packages/cli/dist/bin.js explain-tx 0x1670204020064e6141dd6fb69bc29ba649c77b4d8f05b1d59b45095160995357
 ```
 
+## Try to break it
+
+A proof that always says yes would prove nothing. So break the circuit yourself and watch the proof catch it.
+
+Open [`/proof/#sabotage=122,stuck1`](https://atropyle.xyz/proof/#sabotage=122,stuck1). Your browser takes a copy of `AtropylePolicy v1`, ties gate 122 to 1 and runs the proof again on the copy, in a worker. The first counterexample appears within milliseconds, and the page says what it means in one sentence: "With this gate broken, your heir could claim while you are still checking in." That case breaks P3: the copy releases to the heirs from Grace in a transaction the owner signed. The wires of that case light up from the broken gate to the outputs, and the scan of all 67,108,864 combinations, a few seconds long, finds 12,722,176 failing cases and turns every dot of the 1024×1024 map that holds one red. Reset turns it green again. Right above the button the page says what you are breaking: "a local copy in your browser; the deployed circuit cannot change (beacon frozen)".
+
+Pick any of the 196 NAND gates (the other 3 of the circuit's 199 gates are its state latches) from the drawing or from a list that works with the keyboard alone, and break it one of four ways: stuck at 0, stuck at 1, one input wired to another signal, or AND instead of NAND. When the copy still answers like the policy on every combination, the page says so: [`#sabotage=142,stuck1`](https://atropyle.xyz/proof/#sabotage=142,stuck1) ends with "This break changes nothing; the proof still holds."
+
+The mutation score, all 784 single-gate breaks, from [`circuits/test/mutation-score.md`](circuits/test/mutation-score.md):
+
+| Break               | Mutations |  Caught | Redundant | Caught with a reachable case |
+| ------------------- | --------: | ------: | --------: | ---------------------------: |
+| Stuck at 0          |       196 |     196 |         0 |                          196 |
+| Stuck at 1          |       196 |     193 |         3 |                          188 |
+| Input `a` rewired   |       196 |     158 |        38 |                          150 |
+| AND instead of NAND |       196 |     196 |         0 |                          196 |
+| **All**             |   **784** | **743** |    **41** |                      **730** |
+
+- **Caught** means a combination of state and inputs where the copy breaks one of P1 to P8. The test checks each counterexample by stepping the broken copy and comparing it with the reference model.
+- **Redundant** means the copy gives the same next state and outputs as the policy on all 67,108,864 combinations, so P1 to P8 still hold. No gate is redundant: every gate is caught when stuck at 0 and when it computes AND. The three stuck-at-1 breaks that change nothing are on gates 142, 148 and 168.
+- **The rewire** moves input `a` to the nearest earlier signal that is not a constant and does not already feed the gate. A different target gives different numbers.
+- **By property.** Each caught break is counted under the property its story names: P1 10, P2 7, P3 335, P4 60, P5 71, P6 2, P7 102 and P8 156.
+- **Reachable cases.** A case is reachable when a deployed vault can ask the circuit it, by the rules of the vault contract: the vault is not released (`poke` and `distribute` return before the circuit, and every other call reverts), the threshold is 1 to 15 and `k` at most 5, an owner-signed step comes with idle 0 and no votes, recovery needs `k` above 0, an Active vault has no finished window, and a Grace vault that is not checking in is at least at its threshold. For 730 of the 743, the counterexample shown is reachable: the seed blocks hold a reachable case for every break that has one anywhere in the 67,108,864 combinations. The other 13 fail only on cases no deployed vault asks: stuck at 1 on gates 121, 133, 141, 147 and 165, and rewired on gates 121, 129, 133, 141, 144, 147, 150 and 165. The page says so under each of them.
+
+The table has one row per gate, with the property and the story of each break. `firstViolation`, `mutate` and `storyOf` in [`@atropyle/circuits`](circuits/README.md#try-to-break-it) do the same from code. They are newer than `@atropyle/circuits` 0.1.0 on npm, so use a checkout. `npm test -w circuits` rebuilds the score and fails if the table changes.
+
 ## Deployed contracts
 
 X Layer mainnet, chain 196, from [`deployments/xlayer.json`](deployments/xlayer.json). Deployed on 22 November 2026 between blocks 76566929 and 76567053 (08:26 to 08:28 UTC); the transactions are in [`docs/deployments.md`](docs/deployments.md).

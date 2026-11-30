@@ -15,6 +15,7 @@ import { useInView } from '@/lib/use-in-view';
 import { useWakeLock } from '@/lib/use-wake-lock';
 import { messages as labels, STATE_KEY } from '@/messages/labels.messages';
 import { messages } from '@/messages/proof.messages';
+import { messages as sabotageMessages } from '@/messages/sabotage-shell.messages';
 import { usePrefersReducedMotion } from '@/motion/provider';
 import { DURATION, EASE_OUT_EXPO, sec } from '@/motion/tokens';
 import { type GlyphName, StateGlyph } from '@/thread/glyphs';
@@ -31,6 +32,7 @@ import { certificateLines, P9_CASES } from './certificate';
 import { Limits } from './limits';
 import { CASES_PER_DOT, comboBitsOf, PROOF_BLOCKS, TOTAL_CASES } from './paint';
 import { ProofCanvas } from './proof-canvas';
+import { SabotageSection } from './sabotage/section';
 import { Seal } from './seal';
 import type { ProofRun } from './use-proof-run';
 import { useStagger } from './use-stagger';
@@ -574,6 +576,7 @@ const STICKY_PLATE = 'lg:[@media(min-height:45rem)]:w-[min(100%,calc(100svh-25re
  */
 export function ProofView({ run }: { run: ProofRun }) {
   const t = useT(messages);
+  const s = useT(sabotageMessages);
   const { lang } = useLang();
   const reduced = usePrefersReducedMotion();
   const [doneAtMount] = useState(() => run.status === 'done');
@@ -595,6 +598,10 @@ export function ProofView({ run }: { run: ProofRun }) {
           <p className="font-mono text-caption text-thread uppercase tracking-[0.14em]">{t('eyebrow')}</p>
           <h1 className="font-display text-h1">{t('title')}</h1>
           <p className="text-ink-muted text-lead">{t('lead', { total, vectors: P9_CASES })}</p>
+          {/* WOW Pick 3: the way down to Sabotage, for a reader who came to try to break it. */}
+          <a data-testid="sabotage-link" href="#sabotage" className={cn(LINK, 'self-start text-small')}>
+            {s('link')}
+          </a>
         </header>
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-12">
           <RunCard
@@ -648,6 +655,7 @@ export function ProofView({ run }: { run: ProofRun }) {
       </div>
       <Seal result={result} />
       {result ? <Verdict result={result} /> : null}
+      <SabotageSection />
       <Terminal />
       <Limits />
     </article>

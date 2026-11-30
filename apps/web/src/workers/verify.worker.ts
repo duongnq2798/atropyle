@@ -1,11 +1,12 @@
 import { decodeError } from '@atropyle/sdk';
 import { evaluatePolicyBundle } from '@atropyle/sdk/verify';
 import type { WorkerIn, WorkerOut } from '../verify/impl/verify-client';
+import { runSabotage } from './sabotage-run';
 
 // Compute only (Plan 4, decision 8): this file makes no network request. Typed by hand because the WebWorker lib
 // clashes with the DOM lib of this project.
 const scope = self as unknown as {
-  postMessage(m: WorkerOut): void;
+  postMessage(m: WorkerOut, transfer?: Transferable[]): void;
   onmessage: ((e: MessageEvent<WorkerIn>) => void) | null;
 };
 
@@ -16,6 +17,16 @@ const scope = self as unknown as {
 const PROGRESS_EVERY = 4096;
 
 scope.onmessage = async (e) => {
+  if (e.data?.type === 'sabotage') {
+    // WOW Pick 3: a local copy of the policy with one gate broken, checked case by case (sabotage-run.ts). The page
+    // stops a run by terminating this worker.
+    try {
+      runSabotage(e.data.gate, e.data.kind, (m, transfer) => scope.postMessage(m, transfer));
+    } catch (err) {
+      scope.postMessage({ type: 'error', error: decodeError(err).toJSON() });
+    }
+    return;
+  }
   if (e.data?.type !== 'evaluate') return;
   let last = 0;
   try {

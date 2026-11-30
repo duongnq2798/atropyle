@@ -7,5 +7,8 @@ export * from './model';
 export * from './properties';
 export * from './policy';
 export * from './verify';
+export * from './mutate';
+export * from './story';
+export * from './seed-blocks';
 export * from './refs';
 export * from './deployed';
