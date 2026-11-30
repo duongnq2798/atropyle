@@ -31,6 +31,21 @@ function visibleText(html: string): string {
     .replace(/&([a-z]+);/gi, (m, name: string) => ENTITIES[name.toLowerCase()] ?? m);
 }
 
+/**
+ * Text read from the chain in the Ledger voice (the record scene's token symbol, src/home/record-scene.tsx): its
+ * characters are the chain's, not ours, and the page sets them in the mono face only, so only that face must draw them.
+ */
+const LEDGER_UNTRUSTED = /<bdi data-untrusted=""[^>]*class="voice-ledger"[^>]*>([^<]*)<\/bdi>/g;
+
+/** The page's own text, and the chain's text set in the Ledger voice, each with the faces it can be drawn in. */
+function missingIn(html: string): string[] {
+  const ledger = [...html.matchAll(LEDGER_UNTRUSTED)].map((m) => m[1]).join(' ');
+  return [
+    ...missingGlyphs(visibleText(html.replace(LEDGER_UNTRUSTED, ' '))),
+    ...missingGlyphs(visibleText(ledger), 'jetbrains-mono'),
+  ];
+}
+
 for (const target of ['vercel', 'deweb'] as const) {
   describe(`${target} glyphs`, () => {
     it('draws every character of every prerendered page in the self-hosted fonts, never in a system font', () => {
@@ -40,9 +55,7 @@ for (const target of ['vercel', 'deweb'] as const) {
         expect.arrayContaining(['index.html', '404.html']),
       );
       const offending = pages
-        .map(
-          (p) => [relative(out, p).replaceAll('\\', '/'), missingGlyphs(visibleText(readFileSync(p, 'utf8')))] as const,
-        )
+        .map((p) => [relative(out, p).replaceAll('\\', '/'), missingIn(readFileSync(p, 'utf8'))] as const)
         .filter(([, missing]) => missing.length > 0)
         .map(([page, missing]) => `${page}: ${missing.join(', ')}`);
       expect(offending).toEqual([]);

@@ -551,3 +551,210 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12h6M16 12h6M8 12c0-3 2-4.5 4-4.5s4 1.5 4 4.5-2 4.5-4 4.5-4-1.5-4-4.5ZM9.5 9l5 6'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
+/* The record scene (spec §18.4.3 T7b, src/home/record-scene.tsx): one real vault, from its creation to its heir paid.
+   The HTML is the final frame, for every reader, with or without JavaScript. When the section is the page's :target
+   (the hero's "No wallet?" link, or the scene's own "Play the record") and motion is welcome, CSS alone replays it:
+   the block and the chain clock count from the creation to the payment in --rec-play (12 s), a cover slides off the
+   vault's thread to its gate, each knot ties at its own chain time, then the closing line is written out. Transform,
+   clip-path and two counters only; nothing fades, so axe never meets half-faded text. Without registered properties
+   and discrete transitions (the guard below; every engine with one has the other) the scene stays on its final frame. */
+.rec-knot {
+  --rec-k: var(--atro-thread);
+  position: relative;
+  display: inline-grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 2px solid var(--rec-k);
+  border-radius: 9999px;
+  background-color: var(--atro-bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+/* A tied knot: filled with its colour, its number in the page's paper. */
+.rec-tie {
+  position: absolute;
+  inset: -2px;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background-color: var(--rec-k);
+  color: var(--atro-bg);
+}
+/* Each knot in the colour of the state it leads to, as the Thread colours it (src/thread/state.ts THREAD_COLOR). */
+.rec-knot[data-s="grace"] {
+  --rec-k: var(--atro-grace);
+}
+.rec-knot[data-s="releasedInherit"] {
+  --rec-k: var(--atro-release);
+}
+.rec-on-thread {
+  position: absolute;
+  translate: -50% -50%;
+}
+/* A beat's receipt, its captions and its identifiers in full (addresses, hashes): one class each, since the scene's
+   markup is in the HTML twice (the DOM and Next's payload), inside T7B_GZIP. */
+.rec-beat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+  border: 1px solid var(--atro-line);
+  border-radius: 1rem;
+  padding: 1rem;
+  background-color: var(--atro-bg);
+}
+.rec-cap {
+  color: var(--atro-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+.rec-id {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+}
+/* The block and the chain clock, in the Ledger voice at the title's size. */
+.rec-num {
+  position: relative;
+  color: var(--atro-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+}
+/* The way to play the record, and its caption: shown only where it can play (below). */
+.rec-playbar {
+  display: none;
+}
+/* The cover is off the thread unless the record plays. */
+.rec-cover {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background-color: var(--atro-surface-1);
+  pointer-events: none;
+}
+@property --rec-v {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+/* The groups of a count, each a registered integer: calc(x / n − 0.5) rounds to the floor of x / n (an integer
+   property rounds half up, so an exact multiple stays itself). */
+@property --rec-a {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --rec-b {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --rec-c {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@counter-style rec-pad2 {
+  system: extends decimal;
+  pad: 2 "0";
+}
+@counter-style rec-pad3 {
+  system: extends decimal;
+  pad: 3 "0";
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (transition-behavior: allow-discrete) {
+    .rec-playbar {
+      display: flex;
+    }
+    #record:target .rec-num[data-count] {
+      animation: rec-count var(--rec-play, 12s) linear both;
+    }
+    /* The count lies over the final number, on the panel's paper, in the same face and size. */
+    #record:target .rec-num[data-count]::after {
+      position: absolute;
+      inset: 0;
+      background-color: var(--atro-surface-1);
+      white-space: nowrap;
+    }
+    /* A block: millions, thousands, units, grouped in the reader's way. */
+    #record:target .rec-num[data-count="block"] {
+      --rec-a: calc(var(--rec-v) / 1000000 - 0.5);
+      --rec-b: calc(var(--rec-v) / 1000 - 0.5 - var(--rec-a) * 1000);
+      --rec-c: calc(var(--rec-v) - (var(--rec-a) * 1000 + var(--rec-b)) * 1000);
+      counter-reset: rec-a var(--rec-a) rec-b var(--rec-b) rec-c var(--rec-c);
+    }
+    #record:target .rec-num[data-count="block"]::after {
+      content: counter(rec-a) "," counter(rec-b, rec-pad3) "," counter(rec-c, rec-pad3);
+    }
+    :root:lang(vi) #record:target .rec-num[data-count="block"]::after {
+      content: counter(rec-a) "." counter(rec-b, rec-pad3) "." counter(rec-c, rec-pad3);
+    }
+    /* A clock: seconds of the UTC day as hours, minutes, seconds. */
+    #record:target .rec-num[data-count="clock"] {
+      --rec-a: calc(var(--rec-v) / 3600 - 0.5);
+      --rec-b: calc((var(--rec-v) - var(--rec-a) * 3600) / 60 - 0.5);
+      --rec-c: calc(var(--rec-v) - var(--rec-a) * 3600 - var(--rec-b) * 60);
+      counter-reset: rec-a var(--rec-a) rec-b var(--rec-b) rec-c var(--rec-c);
+    }
+    #record:target .rec-num[data-count="clock"]::after {
+      content: counter(rec-a, rec-pad2) ":" counter(rec-b, rec-pad2) ":" counter(rec-c, rec-pad2);
+    }
+    /* The chain's time takes 12 of the 13 seconds and ends at the gate; the last second shows the heir's branch. */
+    #record:target .rec-cover {
+      display: block;
+      animation: rec-wipe calc(var(--rec-play, 12s) * 13 / 12) linear both;
+    }
+    #record:target .rec-tie {
+      animation: rec-tie 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--f, 0) * var(--rec-play, 12s));
+    }
+    #record:target .rec-none {
+      animation: rec-write 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: var(--rec-play, 12s);
+    }
+    /* Playing: the link that starts it has nothing left to do. */
+    #record:target .rec-play {
+      display: none;
+    }
+  }
+}
+@keyframes rec-count {
+  from {
+    --rec-v: var(--v0);
+  }
+  to {
+    --rec-v: var(--v1);
+  }
+}
+@keyframes rec-wipe {
+  from {
+    transform: translateX(0);
+  }
+  92.308% {
+    transform: translateX(var(--gate));
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes rec-tie {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes rec-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

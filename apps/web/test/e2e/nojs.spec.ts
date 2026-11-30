@@ -87,6 +87,10 @@ async function expectHome(page: Page): Promise<void> {
   await expectSeen(main.getByTestId('home-agent-install'));
   await expectSeen(main.locator('#rehearse a[href="/create/#drill"]'));
   await expectSeen(main.locator('#rehearse a[href="/verify/"]'));
+  // The record (7C T7b) is the life of a vault on X Layer mainnet: a build that reads another chain (this devnet)
+  // shows neither the scene nor the hero's link to it. /e2e/record/ shows it on its own chain (below).
+  await expect(main.locator('#record')).toHaveCount(0);
+  await expect(main.getByTestId('hero-record')).toHaveCount(0);
 }
 
 /** `/proof/`: the question, the empty map and its key, the seal's source row, the command, and every limit. */
@@ -158,6 +162,34 @@ const PAGES: readonly { path: string; content(page: Page): Promise<void> }[] = [
   { path: 'vault/', content: expectVaultEmpty },
 ];
 if (PAGES.length === 0) throw new Error('nojs.spec.ts checks no page');
+
+/** The animation the record's counters run: 'none' on the final frame. */
+const countAnimation = (page: Page) =>
+  page.getByTestId('record-block').evaluate((el) => getComputedStyle(el).animationName);
+
+test('the record reads without JavaScript: its final frame, and its replay by CSS alone', async ({ page, state }) => {
+  await page.goto(new URL('e2e/record/', state.siteUrl).href);
+  expect(await page.evaluate(() => '__next_f' in self)).toBe(false);
+  const scene = page.locator('#record');
+  await expectSeen(scene.getByRole('heading', { level: 2, name: 'One life, on the record' }));
+  // The final frame is the HTML: the payment's block and chain time, three beats, the closing line.
+  await expectSeen(scene.getByTestId('record-block').getByText('77,144,967'));
+  await expectSeen(scene.getByTestId('record-clock').getByText('01:00:03'));
+  for (const key of ['owner', 'alarm', 'paid']) await expectSeen(scene.getByTestId(`record-beat-${key}`));
+  await expectSeen(scene.getByTestId('record-beat-paid').locator('[data-untrusted]'));
+  await expectSeen(scene.getByTestId('record-none').getByText('Nobody pressed a button.'));
+  await expectSeen(scene.locator('a[href^="/verify/#0x"]'));
+  expect(await countAnimation(page)).toBe('none');
+  // As the page's :target, the record replays: the count runs, and it ends on the number in the HTML.
+  await scene.getByTestId('record-play').click();
+  await expect(page).toHaveURL(/#record$/);
+  await expect.poll(() => countAnimation(page)).toBe('rec-count');
+  // With a reduced-motion preference the final frame stays, at once.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => countAnimation(page)).toBe('none');
+  await expectSeen(scene.getByTestId('record-block').getByText('77,144,967'));
+  await expectFrame(page);
+});
 
 for (const { path, content } of PAGES) {
   test(`/${path} reads without JavaScript`, async ({ page, state }) => {

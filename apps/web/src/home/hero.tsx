@@ -29,9 +29,10 @@ const FACTORY_URL = explorerAddress(XLAYER_EXPLORER, MAINNET_FACTORY);
  * R-T5p-1). The chips ask the circuit what happens (ask-circuit.tsx) after the Drill offer, so the offer stays on the
  * first screen of a laptop (ruling R-T5p-7); the H1 carries a woven thread (title-weave.tsx). The Drill offer carries
  * its cost in a note right under it, linked with aria-describedby (R18.11). The facts are static: nothing here
- * fetches; only Ask X Layer does, when pressed.
+ * fetches; only Ask X Layer does, when pressed. `record` is the way to the record scene for a reader with no wallet
+ * (record-scene.tsx RecordLink, T7b), rendered on the server with its words in both languages, or null.
  */
-export function HomeHero({ art }: { art: ReactNode }) {
+export function HomeHero({ art, record = null }: { art: ReactNode; record?: ReactNode }) {
   const t = useT(home);
   const { lang } = useLang();
   const noteId = useId();
@@ -64,6 +65,7 @@ export function HomeHero({ art }: { art: ReactNode }) {
             <p id={noteId} className="text-balance text-ink-muted text-small">
               {t('heroDrillNote')}
             </p>
+            {record}
           </div>
           {/* order-2 and order-3: on a phone the weave's strip (order 1, home.css) comes before the chips. From 64rem a
               wider gap sets the chips apart from the Drill offer's note. */}

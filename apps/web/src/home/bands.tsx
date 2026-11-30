@@ -189,10 +189,11 @@ export function AgentBand() {
 }
 
 /**
- * The closing scene: the product's mark, where the spine ends; the gate opened for two heirs at the stories' shares
- * (7C T7b splits it by the witness's real shares); the Drill offer with its cost, and the door for heirs.
+ * The closing scene: the product's mark, where the spine ends; the gate opened at the record's real shares (T7b,
+ * `branches`), or for the stories' two heirs when the build has no record; the Drill offer with its cost, and the door
+ * for heirs.
  */
-export function CloseScene() {
+export function CloseScene({ branches = HEIR_SHARES }: { branches?: readonly number[] }) {
   return (
     <section
       id="rehearse"
@@ -213,7 +214,7 @@ export function CloseScene() {
           <Say m={story} k="closeLead" />
         </p>
       </div>
-      <Thread state="releasedInherit" branches={HEIR_SHARES} className="w-full max-w-3xl" />
+      <Thread state="releasedInherit" branches={branches} className="w-full max-w-3xl" />
       {/* The offer with its cost right under it, then the heirs' door on a line of its own: on a phone the door
           between the button and its note read as the note's subject. */}
       <div className="flex flex-col items-start gap-3">

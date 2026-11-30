@@ -1,0 +1,99 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { recordView } from '../../src/home/record';
+import { RecordLink, RecordScene } from '../../src/home/record-scene';
+import type { Witness } from '../../src/home/witness';
+import { messages as rec } from '../../src/messages/record.messages';
+import { renderWithProviders } from '../helpers/render';
+
+// happy-dom's URL is not node's: the paths are joined from this file's own.
+const SRC = join(dirname(fileURLToPath(import.meta.url)), '../../src');
+const TEXT = readFileSync(join(SRC, 'content/witness.json'), 'utf8');
+const CSS = readFileSync(join(SRC, 'home/home.css'), 'utf8');
+
+/** A witness whose token calls itself something no page should print outside [data-untrusted]. */
+function hostile(): Witness {
+  const w = JSON.parse(TEXT) as Witness;
+  w.assets[0].untrusted.symbol = 'EVILSYM';
+  return w;
+}
+
+describe('RecordScene (spec §18.4.3 T7b)', () => {
+  it('prints the final frame: the payment block, its clock, three numbered beats, and their OKLink receipts', () => {
+    const view = recordView(JSON.parse(TEXT), 196);
+    if (!view) throw new Error('no view');
+    const { container } = renderWithProviders(<RecordScene view={view} />);
+    const scene = container.querySelector('#record');
+    expect(scene).not.toBeNull();
+    expect(container.querySelector('[data-testid="record-block"] .say-en')?.textContent).toBe('77,144,967');
+    expect(container.querySelector('[data-testid="record-block"] .say-vi')?.textContent).toBe('77.144.967');
+    expect(container.querySelector('[data-testid="record-clock"]')?.textContent).toBe('01:00:03');
+    const block = container.querySelector<HTMLElement>('[data-testid="record-block"]');
+    expect([block?.style.getPropertyValue('--v0'), block?.style.getPropertyValue('--v1')]).toEqual([
+      '77144636',
+      '77144967',
+    ]);
+    const beats = [...container.querySelectorAll('[data-testid^="record-beat-"]')];
+    expect(beats.map((b) => b.getAttribute('data-block'))).toEqual(['77144651', '77144787', '77144967']);
+    expect(container.textContent).toContain(rec.en.none);
+    expect(container.textContent).toContain(rec.en.ownerTitle);
+    // One receipt per transaction: the hash in full in the Ledger voice (DeWEB: text until the page mounts).
+    const w = JSON.parse(TEXT) as Witness;
+    for (const s of w.steps) expect(container.textContent).toContain(s.tx);
+    expect(container.querySelector(`a[href="/vault/#${w.vault}"]`)).not.toBeNull();
+    expect(container.querySelector(`a[href="/verify/#${w.vault}"]`)).not.toBeNull();
+    expect(container.querySelector('a[href="#record"][data-testid="record-play"]')).not.toBeNull();
+  });
+
+  it('prints text read from the chain only inside [data-untrusted]', () => {
+    const view = recordView(hostile(), 196);
+    if (!view) throw new Error('no view');
+    const { container } = renderWithProviders(<RecordScene view={view} />);
+    const marked = [...container.querySelectorAll('[data-untrusted]')];
+    expect(marked.length).toBeGreaterThan(0);
+    for (const el of marked) expect(el.textContent).toBe('EVILSYM');
+    const clone = container.cloneNode(true) as HTMLElement;
+    for (const el of clone.querySelectorAll('[data-untrusted]')) el.remove();
+    expect(clone.innerHTML).not.toContain('EVILSYM');
+  });
+
+  it('links the hero to the scene, in both languages', () => {
+    const { container } = renderWithProviders(<RecordLink />);
+    const a = container.querySelector('a[href="#record"]');
+    expect(a?.querySelector('.say-en')?.textContent).toBe(rec.en.link);
+    expect(a?.querySelector('.say-vi')?.textContent).toBe(rec.vi.link);
+  });
+
+  it('replays by CSS alone, only as the :target and without a reduced-motion preference', () => {
+    const at = CSS.indexOf('.rec-knot {');
+    expect(at).toBeGreaterThan(0);
+    const rules = CSS.slice(at);
+    const media = rules.indexOf('@media (prefers-reduced-motion: no-preference) {');
+    const guard = rules.indexOf('@supports (transition-behavior: allow-discrete) {');
+    expect(media).toBeGreaterThan(0);
+    expect(guard).toBeGreaterThan(media);
+    const uses = [...rules.matchAll(/animation:\s*(rec-[a-z]+)\b/g)];
+    expect(uses.map((m) => m[1]).sort()).toEqual(['rec-count', 'rec-tie', 'rec-wipe', 'rec-write']);
+    for (const m of uses) {
+      const i = m.index ?? 0;
+      expect(i).toBeGreaterThan(guard);
+      // Each in a rule of the scene as the page's :target.
+      expect(rules.slice(rules.lastIndexOf('}', i), i)).toContain('#record:target');
+    }
+    // Nothing fades: the frames move by transform, write by clip-path, and count a registered integer.
+    for (const [name, props] of [
+      ['rec-wipe', ['transform']],
+      ['rec-tie', ['transform']],
+      ['rec-write', ['clip-path']],
+      ['rec-count', ['--rec-v']],
+    ] as const) {
+      const k = rules.indexOf(`@keyframes ${name} {`);
+      expect(k, name).toBeGreaterThan(0);
+      const body = rules.slice(k, rules.indexOf('\n}\n', k));
+      expect([...new Set([...body.matchAll(/([a-z-]+)\s*:/g)].map((x) => x[1]))], name).toEqual(props);
+    }
+    expect(rules).not.toMatch(/opacity/);
+  });
+});

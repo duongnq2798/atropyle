@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { GEOMETRY_FILE } from '../../scripts/lib/netlist-layout';
 import { XLAYER_EXPLORER } from '../../src/config/env';
 import { MAINNET_FACTORY, MAINNET_SINCE } from '../../src/config/facts';
+import witness from '../../src/content/witness.json';
 import { CIRCUIT } from '../../src/home/hero-circuit';
 import { ASK } from '../../src/home/impl/ask-calls';
 import { DEPTHS, NODES, THREAD, WIRE_V, WIRES } from '../../src/home/netlist-geometry';
@@ -15,6 +16,7 @@ import { formatCount } from '../../src/lib/count';
 import { formatDay } from '../../src/lib/format';
 import { explorerAddress } from '../../src/lib/links';
 import { messages as home } from '../../src/messages/home.messages';
+import { messages as rec } from '../../src/messages/record.messages';
 import { messages as story } from '../../src/messages/story.messages';
 import { outOf } from './paths';
 
@@ -52,6 +54,13 @@ const T6_GZIP = 7_000;
  * R-T7a-3): a build over it trims words or markup, never this number.
  */
 const T7A_GZIP = 6_000;
+/**
+ * Task 7b's record scene: three receipts with four transaction hashes and three addresses in full (hex, which gzip
+ * cannot shrink), the vault's own thread and its knots, in both languages and twice (the DOM and Next's payload).
+ * Measured against the same build without the scene (origin/main c6f730c): +6,493 B gzip on vercel (28,625 to
+ * 35,118), +6,437 B on deweb. A build over it trims words or markup, never this number.
+ */
+const T7B_GZIP = 6_600;
 /** The hero's section, from its <section> to its </section>: the stage below it has radios of its own. */
 const hero = (page: string) => {
   const at = page.indexOf('<section class="hero');
@@ -97,10 +106,10 @@ for (const target of ['vercel', 'deweb'] as const) {
       const apart = page.indexOf(MARKER, first + 1) - first;
       console.info(
         `${target} index.html: ${page.length} B, ${gz} B gzip (merge ${MERGE_GZIP[target]} B, +${gz - MERGE_GZIP[target]}, ` +
-          `T7a +${gz - MERGE_GZIP[target] - T6_GZIP}); ` +
+          `T7a and T7b +${gz - MERGE_GZIP[target] - T6_GZIP}); ` +
           `the weave's two copies ${apart} B apart (gzip reaches 32 768 B back)`,
       );
-      expect(gz).toBeLessThanOrEqual(MERGE_GZIP[target] + T6_GZIP + T7A_GZIP);
+      expect(gz).toBeLessThanOrEqual(MERGE_GZIP[target] + T6_GZIP + T7A_GZIP + T7B_GZIP);
     });
 
     it('asks the circuit without JavaScript: three native radios, three answers, the wires split by value', () => {
@@ -173,6 +182,7 @@ for (const target of ['vercel', 'deweb'] as const) {
         'id="stage"',
         'data-testid="home-quiet2"',
         'id="trust"',
+        'id="record"',
         'id="agent"',
         'id="rehearse"',
       ].map((marker) => main.indexOf(marker));
@@ -195,6 +205,67 @@ for (const target of ['vercel', 'deweb'] as const) {
         const js = readFileSync(file, 'utf8');
         for (const k of ['quiet2', 'agentLine4', 'closeTitle', 'trustLine'] as const) {
           expect(js, file).not.toContain(story.en[k]);
+        }
+      }
+    });
+
+    it('replays one real vault after the trust band: its final frame in the HTML, the hero linked to it (T7b)', () => {
+      const page = html();
+      const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
+      const plain = (s: string) => s.replaceAll('\u00A0', ' ');
+      // The hero's way in for a reader with no wallet, in both languages.
+      const link = /<a href="#record" data-testid="hero-record"[^>]*>(.*?)<\/a>/.exec(hero(page))?.[1] ?? '';
+      for (const lang of ['en', 'vi'] as const) expect(plain(textOf(link))).toContain(plain(rec[lang].link));
+      const at = main.indexOf('id="record"');
+      const scene = main.slice(main.lastIndexOf('<section', at), main.indexOf('</section>', at));
+      expect(scene).toContain(`data-vault="${witness.vault}"`);
+      const text = plain(textOf(scene));
+      for (const k of ['title', 'ownerTitle', 'alarmTitle', 'none'] as const) {
+        for (const lang of ['en', 'vi'] as const) expect(text, `${lang}.${k}`).toContain(plain(rec[lang][k]));
+      }
+      // The final frame: the payment's block and chain time, and every transaction of the story in full.
+      expect(scene).toContain('>77,144,967<');
+      expect(scene).toContain('>01:00:03<');
+      expect(scene).toContain('--v0:77144636;--v1:77144967');
+      for (const s of witness.steps) expect(scene).toContain(s.tx);
+      if (target === 'vercel') {
+        for (const s of witness.steps) expect(scene).toContain(`href="https://www.oklink.com/xlayer/tx/${s.tx}"`);
+      } else {
+        expect(scene).not.toContain('oklink.com');
+      }
+      expect(scene).toContain(`href="/vault/#${witness.vault}"`);
+      expect(scene).toContain(`href="/verify/#${witness.vault}"`);
+      // The vault's own thread (threadSignature).
+      expect(scene).toMatch(/data-thread=""[^>]*data-state="releasedInherit"[^>]*data-signed="true"/);
+      // Server text only: the record's words are in no script.
+      for (const file of jsFiles(outOf(target))) {
+        const js = readFileSync(file, 'utf8');
+        for (const k of ['lead', 'paidNew', 'none', 'link'] as const) expect(js, file).not.toContain(rec.en[k]);
+        expect(js, file).not.toContain(witness.steps[0].tx);
+      }
+    });
+
+    it('prints the text read from the chain only inside [data-untrusted] (R18.6)', () => {
+      const page = html();
+      const words = [...new Set(witness.assets.flatMap((a) => [a.untrusted.symbol, a.untrusted.name]))];
+      expect(words.length).toBeGreaterThan(0);
+      const scripts = /<script\b[^>]*>[\s\S]*?<\/script>/g;
+      // The DOM: every occurrence is the whole text of a <bdi data-untrusted>.
+      const dom = page.replace(scripts, '');
+      const marked = dom.replace(/<bdi data-untrusted=""[^>]*>[^<]*<\/bdi>/g, '');
+      for (const w of words) {
+        expect(dom, w).toContain(`>${w}</bdi>`);
+        expect(marked, w).not.toContain(w);
+      }
+      // Next's payload: every occurrence is the child of an element marked the same way.
+      const payload = (page.match(scripts) ?? []).join('\n');
+      for (const w of words) {
+        const esc = JSON.stringify(w).slice(1, -1);
+        let i = payload.indexOf(esc);
+        expect(i, w).toBeGreaterThan(0);
+        while (i >= 0) {
+          expect(payload.slice(Math.max(0, i - 160), i), w).toContain('data-untrusted');
+          i = payload.indexOf(esc, i + 1);
         }
       }
     });
