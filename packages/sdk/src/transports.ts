@@ -19,3 +19,10 @@ export function httpTransport(url: string): Transport {
 export function readTransport(urls: string[]): Transport {
   return urls.length === 1 ? httpTransport(urls[0]) : fallback(urls.map(httpTransport), { retryCount: 0 });
 }
+
+/**
+ * RPCs that answer debug_traceTransaction with the callTracer, per chain id. On X Layer, rpc.xlayer.tech and
+ * xlayerrpc.okx.com refuse the debug namespace and xlayer.drpc.org answers it (checked 29 Nov 2026). A chain missing
+ * here traces through its ordinary read RPCs (anvil answers the callTracer).
+ */
+export const TRACE_RPC_URLS: Readonly<Record<number, readonly string[]>> = { 196: ['https://xlayer.drpc.org'] };

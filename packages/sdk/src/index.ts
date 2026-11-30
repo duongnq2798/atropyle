@@ -121,6 +121,20 @@ export {
   readCounters,
   STABLECOIN_DECIMALS,
 } from './read/counters';
+export type {
+  Decision,
+  DecisionCheck,
+  DecisionCheckStatus,
+  DecisionChecks,
+  DecisionEnv,
+  DecisionOut,
+  DecisionSeen,
+  DecisionSource,
+  DecisionState,
+  DecisionTrace,
+} from './read/decision';
+// The functions are in the ./verify subpath (and client.traceDecision), so the root entry stays small.
+export type { DecisionFlags, DecisionInputs, InputField, InputFieldName } from './read/decision-bits';
 export { DEFAULT_EVENTS_WINDOW, type VaultEvent } from './read/events';
 export type { FeeOption, FeeQuote } from './read/fees';
 export type { CreatedVault, ScanCursor, ScanOptions, ScanResult } from './read/scan';
@@ -129,7 +143,7 @@ export type { Stats, StatsCursor } from './read/stats';
 export type { AssetStatus, TokenInfo, VaultBinding, VaultSnapshot, VaultStatus } from './read/types';
 export type { VaultRef } from './read/vaults';
 export type { SendOptions, SendPhase, SendResult, SentStep } from './send';
-export { httpTransport, readTransport } from './transports';
+export { httpTransport, readTransport, TRACE_RPC_URLS } from './transports';
 export * from './types';
 export { type Untrusted, untrusted } from './untrusted';
 export type {

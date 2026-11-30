@@ -123,6 +123,24 @@ import { evaluatePolicyBundle } from '@atropyle/sdk/verify';
 self.onmessage = async (e) => self.postMessage(await evaluatePolicyBundle(e.data, { onProgress: (done, total) => {} }));
 ```
 
+## Explain a decision
+
+```ts
+const x = await atro.traceDecision('0x1670204020064e6141dd6fb69bc29ba649c77b4d8f05b1d59b45095160995357');
+const d = x.decisions[0]; // grace -> releasedInherit, release, inputs 0x250040, 609,057 gas
+d.inputs.fields; // idle 5, threshold 2, inhVotes 0, recVotes 0, k 0, alive false, windowDone true
+d.verdict; // 'confirmed' when all four checks below are ok
+```
+
+`traceDecision` reads the transaction's call tree with `debug_traceTransaction` (on X Layer from dRPC, the `traceTransport` option changes it) and keeps every `step()` call to the deployment's processor: the state, the 23 input bits, the next state, the output flags and the gas of that call. Trace from dRPC, confirmed by OKX through state and eth_call. Each decision is checked four ways:
+
+- `state`: the vault state at block N-1, read through the read RPCs, rebuilt into the inputs with `deriveInputs()` at the time of block N. When another transaction in block N touched the vault first, the check is `skipped` and the inputs come from the trace alone.
+- `ethCall`: the same `step()` bytes sent again by `eth_call` at block N-1 to every verification operator, as one quorum read.
+- `receipt`: the `StateChanged`, `AlarmRaised`, `AlarmCancelled` and `Released` events of the receipt.
+- `recompute`: the on-chain netlist, run by the SDK's simulator on the traced inputs.
+
+Each check is `ok`, `mismatch` (with the fields that differ in `differs`) or `skipped` (with the reason in `note`). It explains the state transition of the vault, not how the assets were then split. `describeInputs(word)` and `decisionFlags(word)` in `@atropyle/sdk/verify` give the same fields and derived signals for any input word.
+
 ## Run a keeper
 
 ```ts
@@ -142,12 +160,12 @@ const report = await keeperTick(atro, feed.cursor.vaults, { wallet }); // omit w
 
 ## Entry points
 
-| Import                  | Contents                                                      | Needs network |
-| ----------------------- | ------------------------------------------------------------- | ------------- |
-| `@atropyle/sdk`         | client, reads, prepare, send, handoff, keeper, ABIs, errors   | yes           |
-| `@atropyle/sdk/plan`    | plan rules, presets, templates                                | no            |
-| `@atropyle/sdk/handoff` | sign links, `cast`, EIP-5792, OKX formats                     | no            |
-| `@atropyle/sdk/verify`  | quorum transport, policy proof, integrity, vault verification | yes           |
+| Import                  | Contents                                                                      | Needs network |
+| ----------------------- | ----------------------------------------------------------------------------- | ------------- |
+| `@atropyle/sdk`         | client, reads, prepare, send, handoff, keeper, ABIs, errors                   | yes           |
+| `@atropyle/sdk/plan`    | plan rules, presets, templates                                                | no            |
+| `@atropyle/sdk/handoff` | sign links, `cast`, EIP-5792, OKX formats                                     | no            |
+| `@atropyle/sdk/verify`  | quorum transport, policy proof, integrity, vault verification, decision trace | yes           |
 
 ## Errors
 
