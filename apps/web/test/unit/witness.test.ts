@@ -10,6 +10,8 @@ import { STEP_KINDS, type Witness, witnessOf } from '../../src/home/witness';
 const TEXT = readFileSync(fileURLToPath(new URL('../../src/content/witness.json', import.meta.url)), 'utf8');
 const RAW = JSON.parse(TEXT) as Witness;
 const clone = (): Witness => JSON.parse(TEXT) as Witness;
+/** `{}` is the "no record" value (src/home/witness.ts): the file's story is then not checked, its absence is. */
+const EMPTY = TEXT === '{}\n';
 
 const DEC = /^(0|[1-9]\d*)$/;
 const HASH = /^0x[0-9a-f]{64}$/;
@@ -17,6 +19,13 @@ const HEX = /^0x([0-9a-f]{2})*$/;
 const checksummed = (a: string) => getAddress(a) === a;
 
 describe('src/content/witness.json (spec §18.4.3 T7b, R18.6)', () => {
+  it('is a record the scene tells, or `{}`: no record, so no scene and no link', () => {
+    if (EMPTY) expect(recordView(RAW, 196)).toBeNull();
+    else expect(recordView(RAW, 196)).not.toBeNull();
+  });
+});
+
+describe.skipIf(EMPTY)('the committed record (spec §18.4.3 T7b, R18.6)', () => {
   it('is JSON.stringify output: two-space indent, one final newline, no template left over', () => {
     expect(TEXT).toBe(`${JSON.stringify(RAW, null, 2)}\n`);
   });
@@ -97,7 +106,7 @@ describe('src/content/witness.json (spec §18.4.3 T7b, R18.6)', () => {
   });
 });
 
-describe('recordView (the record scene, src/home/record.ts)', () => {
+describe.skipIf(EMPTY)('recordView (the record scene, src/home/record.ts)', () => {
   it('reads the scene from the file: 331 blocks and 331 s, three knots in order on the thread', () => {
     const v = recordView(RAW, 196);
     expect(v).not.toBeNull();
@@ -124,6 +133,28 @@ describe('recordView (the record scene, src/home/record.ts)', () => {
       '1.234,5',
     ]);
     expect(v.payment.symbol).toBe(RAW.assets[0].untrusted.symbol);
+    // The owner's approval is read from its own Approval, apart from the payment.
+    expect(v.approval).toEqual({ amount: 1_100_000n, decimals: 6, symbol: v.payment.symbol });
+    expect(v.drill).toBe(true);
+  });
+
+  it("states the owner's approval, not the payment: a share, no approval, several or unlimited", () => {
+    const share = clone();
+    share.steps[3].payments[0].amount = '770000';
+    const v = recordView(share, 196);
+    expect([v?.approval?.amount, v?.payment.amount]).toEqual([1_100_000n, 770_000n]);
+    const none = clone();
+    none.steps.splice(1, 1);
+    expect(recordView(none, 196)?.approval).toBeNull();
+    const twice = clone();
+    twice.steps.splice(2, 0, { ...twice.steps[1], tx: `0x${'1'.repeat(64)}` });
+    expect(recordView(twice, 196)).toBeNull();
+    const unlimited = clone();
+    unlimited.steps[1].fields.amount = String(2n ** 256n - 1n);
+    expect(recordView(unlimited, 196)).toBeNull();
+    const elsewhere = clone();
+    elsewhere.steps[1].fields.token = getAddress('0x000000000000000000000000000000000000dEaD');
+    expect(recordView(elsewhere, 196)).toBeNull();
   });
 
   it('shows no scene for an empty file, another chain, or a story whose sentences would not hold', () => {

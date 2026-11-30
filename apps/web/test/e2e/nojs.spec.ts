@@ -11,6 +11,8 @@ const XLAYER = JSON.parse(readFileSync(new URL('../../../../deployments/xlayer.j
 };
 /** The policy netlist keccak; the proof line names it in short form, 0x7016…3864 (Task 9, src/config/facts.ts). */
 const KECCAK = XLAYER.circuits.netlistKeccak.policy;
+/** `{}` is the witness's "no record" value (src/home/witness.ts): /e2e/record/ is then a 404, with nothing to read. */
+const NO_RECORD = readFileSync(new URL('../../src/content/witness.json', import.meta.url), 'utf8') === '{}\n';
 
 /**
  * Seen by a reader: visible to Playwright, and no ancestor left at opacity 0. toBeVisible counts opacity 0 as visible,
@@ -168,6 +170,7 @@ const countAnimation = (page: Page) =>
   page.getByTestId('record-block').evaluate((el) => getComputedStyle(el).animationName);
 
 test('the record reads without JavaScript: its final frame, and its replay by CSS alone', async ({ page, state }) => {
+  test.skip(NO_RECORD, 'src/content/witness.json holds no record');
   await page.goto(new URL('e2e/record/', state.siteUrl).href);
   expect(await page.evaluate(() => '__next_f' in self)).toBe(false);
   const scene = page.locator('#record');

@@ -12,9 +12,13 @@ export const messages = defineMessages(
   {
     link: 'No wallet? Watch an heir get paid.',
     stamp: glue('{day} · X~Layer mainnet · a real vault'),
+    stampDrill: glue('{day} · X~Layer mainnet · a~Drill'),
     title: 'One life, on the record',
     lead: glue(
       'A vault on X~Layer mainnet, replayed from its receipts: from the moment it was made to an heir paid {min}~min {sec}~s later.',
+    ),
+    leadDrill: glue(
+      'A Drill: a real vault on X~Layer mainnet whose rules run in minutes instead of months. Replayed from its receipts, from the moment it was made to an heir paid {min}~min {sec}~s later.',
     ),
     block: 'Block',
     clock: 'Chain time, UTC',
@@ -23,8 +27,10 @@ export const messages = defineMessages(
     stepAt: glue('{time} UTC · block~{block}'),
     ownerTitle: 'The owner signs, then goes silent.',
     ownerBefore: 'Makes the vault and lets it move',
+    ownerMade: 'Makes the vault',
     ownerAfter: '. No signature after that.',
     alarmTitle: 'The keeper raises the alarm.',
+    alarmTitleAnyone: 'Another wallet raises the alarm.',
     alarmBody: 'Anyone could have: the call is open to every wallet.',
     paidTitle: 'reaches the heir.',
     paidNew: 'A wallet outside the team that had never sent a transaction. It signed nothing.',
@@ -47,9 +53,13 @@ export const messages = defineMessages(
   {
     link: glue('Không có ví? Xem một người~thừa~kế nhận~tiền.'),
     stamp: glue('{day} · mainnet X~Layer · một vault~thật'),
+    stampDrill: glue('{day} · mainnet X~Layer · một~Drill'),
     title: glue('Một đời, có hồ~sơ'),
     lead: glue(
       'Một vault trên mainnet X~Layer, phát~lại từ biên~nhận của nó: từ lúc được tạo tới khi người~thừa~kế nhận~tiền, {min}~phút {sec}~giây sau.',
+    ),
+    leadDrill: glue(
+      'Một Drill (bản diễn~tập): một vault thật trên mainnet X~Layer, với luật chạy trong vài phút thay vì vài tháng. Phát~lại từ biên~nhận của nó, từ lúc được tạo tới khi người~thừa~kế nhận~tiền, {min}~phút {sec}~giây sau.',
     ),
     block: 'Block',
     clock: glue('Giờ chain, UTC'),
@@ -58,8 +68,10 @@ export const messages = defineMessages(
     stepAt: glue('{time} UTC · block~{block}'),
     ownerTitle: glue('Chủ~ví ký, rồi im~lặng.'),
     ownerBefore: glue('Tạo vault và cho~phép nó chuyển'),
+    ownerMade: glue('Tạo vault'),
     ownerAfter: glue('. Sau đó không ký gì~nữa.'),
     alarmTitle: glue('Keeper bật báo~động.'),
+    alarmTitleAnyone: glue('Một ví khác bật báo~động.'),
     alarmBody: glue('Ai cũng gọi được: lệnh này mở cho mọi~ví.'),
     paidTitle: glue('tới tay người~thừa~kế.'),
     paidNew: glue('Một ví ngoài đội~ngũ, chưa từng gửi giao~dịch nào. Ví đó không ký gì cả.'),

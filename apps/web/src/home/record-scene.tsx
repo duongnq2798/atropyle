@@ -14,7 +14,7 @@ import { BADGE_COLOR, STATE_GLYPH } from '@/thread/state';
 import { Thread } from '@/thread/thread';
 import { ExternalLink } from '@/ui/external-link';
 import { DOOR } from './look';
-import { amountIn, type BeatKey, PLAY_SECONDS, type RecordBeat, type RecordView, utcClock } from './record';
+import { amountIn, type BeatKey, type Money, PLAY_SECONDS, type RecordBeat, type RecordView, utcClock } from './record';
 import { Scene, Stamp } from './scene';
 import type { WitnessStep } from './witness';
 
@@ -55,9 +55,9 @@ function Badge({ state }: { state: StateName }) {
 const STATES = new Set<string>(['active', 'grace', 'recovery', 'releasedInherit', 'releasedRecover']);
 const stateOf = (v: string | undefined): StateName | null => (v && STATES.has(v) ? (v as StateName) : null);
 
-/** The amount the heir received, in the reader's way, and the token's symbol from the chain. */
-function Amount({ view }: { view: RecordView }) {
-  const { amount, decimals, symbol } = view.payment;
+/** An amount in the reader's way, and the token's symbol from the chain. */
+function Amount({ money }: { money: Money }) {
+  const { amount, decimals, symbol } = money;
   return (
     <span className="whitespace-nowrap">
       <ByLang text={(lang) => amountIn(amount, decimals, lang)} /> <Untrusted value={symbol} />
@@ -100,9 +100,15 @@ const WHO = { owner: 'owner', guardian: 'anyone', keeper: 'keeper', anyone: 'any
 
 function Body({ beat, view }: { beat: RecordBeat; view: RecordView }) {
   if (beat.key === 'owner') {
-    return (
+    // What the owner approved, from its own Approval: never the payment, which may be a share of it.
+    return view.approval ? (
       <>
-        <Say m={rec} k="ownerBefore" /> <Amount view={view} />
+        <Say m={rec} k="ownerBefore" /> <Amount money={view.approval} />
+        <Say m={rec} k="ownerAfter" />
+      </>
+    ) : (
+      <>
+        <Say m={rec} k="ownerMade" />
         <Say m={rec} k="ownerAfter" />
       </>
     );
@@ -114,10 +120,12 @@ function Body({ beat, view }: { beat: RecordBeat; view: RecordView }) {
 
 function Title({ beat, view }: { beat: RecordBeat; view: RecordView }) {
   if (beat.key === 'owner') return <Say m={rec} k="ownerTitle" />;
-  if (beat.key === 'alarm') return <Say m={rec} k="alarmTitle" />;
+  // Who raised it, as the chain says: the "Sent by" line under the title names the same wallet.
+  if (beat.key === 'alarm')
+    return <Say m={rec} k={beat.at.senderRole === 'keeper' ? 'alarmTitle' : 'alarmTitleAnyone'} />;
   return (
     <>
-      <Amount view={view} /> <Say m={rec} k="paidTitle" />
+      <Amount money={view.payment} /> <Say m={rec} k="paidTitle" />
     </>
   );
 }
@@ -293,11 +301,16 @@ export function RecordScene({ view }: { view: RecordView }) {
       id="record"
       stamp={
         <Stamp glyph="drill">
-          <Say m={rec} k="stamp" params={(lang) => ({ day: formatDay(view.day, lang) })} />
+          <Say
+            m={rec}
+            k={view.drill ? 'stampDrill' : 'stamp'}
+            params={(lang) => ({ day: formatDay(view.day, lang) })}
+          />
         </Stamp>
       }
       title={<Say m={rec} k="title" />}
-      lead={<Say m={rec} k="lead" params={() => ({ min, sec })} />}
+      // A Drill says so before its minutes are read: a vault that is no Drill counts its silence in days at least.
+      lead={<Say m={rec} k={view.drill ? 'leadDrill' : 'lead'} params={() => ({ min, sec })} />}
       attrs={{ 'data-testid': 'home-record', 'data-vault': view.vault }}
     >
       <figure

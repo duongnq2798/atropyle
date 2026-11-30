@@ -5,12 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { GEOMETRY_FILE } from '../../scripts/lib/netlist-layout';
 import { XLAYER_EXPLORER } from '../../src/config/env';
 import { MAINNET_FACTORY, MAINNET_SINCE } from '../../src/config/facts';
-import witness from '../../src/content/witness.json';
+import witnessFile from '../../src/content/witness.json';
 import { CIRCUIT } from '../../src/home/hero-circuit';
 import { ASK } from '../../src/home/impl/ask-calls';
 import { DEPTHS, NODES, THREAD, WIRE_V, WIRES } from '../../src/home/netlist-geometry';
+import { recordView } from '../../src/home/record';
 import { AGENT_INSTALL, AGENT_TOOLS } from '../../src/home/story-lines';
 import { wirePaths } from '../../src/home/weave-path';
+import { witnessOf } from '../../src/home/witness';
 import { format } from '../../src/i18n/core';
 import { formatCount } from '../../src/lib/count';
 import { formatDay } from '../../src/lib/format';
@@ -61,6 +63,11 @@ const T7A_GZIP = 6_000;
  * 35,118), +6,437 B on deweb. A build over it trims words or markup, never this number.
  */
 const T7B_GZIP = 6_600;
+/**
+ * The committed witness, read as unknown: `{}` (src/home/witness.ts, "no record") builds too, and the page then has
+ * no scene and no hero link. Both builds read X Layer mainnet, the witness's own chain.
+ */
+const WITNESS = recordView(witnessFile, 196) ? witnessOf(witnessFile) : null;
 /** The hero's section, from its <section> to its </section>: the stage below it has radios of its own. */
 const hero = (page: string) => {
   const at = page.indexOf('<section class="hero');
@@ -182,7 +189,7 @@ for (const target of ['vercel', 'deweb'] as const) {
         'id="stage"',
         'data-testid="home-quiet2"',
         'id="trust"',
-        'id="record"',
+        ...(WITNESS ? ['id="record"'] : []),
         'id="agent"',
         'id="rehearse"',
       ].map((marker) => main.indexOf(marker));
@@ -212,6 +219,13 @@ for (const target of ['vercel', 'deweb'] as const) {
     it('replays one real vault after the trust band: its final frame in the HTML, the hero linked to it (T7b)', () => {
       const page = html();
       const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
+      const witness = WITNESS;
+      if (!witness) {
+        // No record: no scene, and no way to it from the hero.
+        expect(main).not.toContain('id="record"');
+        expect(page).not.toContain('data-testid="hero-record"');
+        return;
+      }
       const plain = (s: string) => s.replaceAll('\u00A0', ' ');
       // The hero's way in for a reader with no wallet, in both languages.
       const link = /<a href="#record" data-testid="hero-record"[^>]*>(.*?)<\/a>/.exec(hero(page))?.[1] ?? '';
@@ -247,6 +261,11 @@ for (const target of ['vercel', 'deweb'] as const) {
 
     it('prints the text read from the chain only inside [data-untrusted] (R18.6)', () => {
       const page = html();
+      const witness = WITNESS;
+      if (!witness) {
+        expect(page).not.toContain('data-untrusted');
+        return;
+      }
       const words = [...new Set(witness.assets.flatMap((a) => [a.untrusted.symbol, a.untrusted.name]))];
       expect(words.length).toBeGreaterThan(0);
       const scripts = /<script\b[^>]*>[\s\S]*?<\/script>/g;

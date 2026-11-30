@@ -4,6 +4,9 @@
  * bigint is a decimal string, every address is checksummed, and text the chain returned (a token's name and symbol)
  * sits in an `untrusted` block that the page renders only inside [data-untrusted]. Only server components read it:
  * the home page's record scene (record-scene.tsx) and the hero's link to it.
+ *
+ * `{}` is the file's "no record" value: write it to pull the scene (a Drill that did not happen, a story to retell).
+ * The site then builds with no scene and no hero link, and every test that reads the file checks that instead.
  */
 
 /** What a step did, from the events of its transaction (scripts/witness.ts, kindOf). */

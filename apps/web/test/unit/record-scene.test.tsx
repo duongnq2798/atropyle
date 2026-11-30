@@ -12,6 +12,24 @@ import { renderWithProviders } from '../helpers/render';
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '../../src');
 const TEXT = readFileSync(join(SRC, 'content/witness.json'), 'utf8');
 const CSS = readFileSync(join(SRC, 'home/home.css'), 'utf8');
+/** `{}` is the "no record" value (src/home/witness.ts): test/unit/witness.test.ts then checks there is no scene. */
+const EMPTY = TEXT === '{}\n';
+const plain = (s: string | null | undefined) => (s ?? '').replaceAll(' ', ' ');
+/** What an English reader reads of `el`: its Vietnamese copies (Say, ByLang) removed. */
+function english(el: Element | null | undefined): string {
+  const c = el?.cloneNode(true) as HTMLElement | undefined;
+  for (const vi of c?.querySelectorAll('.say-vi') ?? []) vi.remove();
+  return plain(c?.textContent);
+}
+
+/** The scene of a witness changed by `edit`, rendered. */
+function sceneOf(edit: (w: Witness) => void) {
+  const w = JSON.parse(TEXT) as Witness;
+  edit(w);
+  const view = recordView(w, 196);
+  if (!view) throw new Error('no view');
+  return renderWithProviders(<RecordScene view={view} />).container;
+}
 
 /** A witness whose token calls itself something no page should print outside [data-untrusted]. */
 function hostile(): Witness {
@@ -20,7 +38,7 @@ function hostile(): Witness {
   return w;
 }
 
-describe('RecordScene (spec §18.4.3 T7b)', () => {
+describe.skipIf(EMPTY)('RecordScene (spec §18.4.3 T7b)', () => {
   it('prints the final frame: the payment block, its clock, three numbered beats, and their OKLink receipts', () => {
     const view = recordView(JSON.parse(TEXT), 196);
     if (!view) throw new Error('no view');
@@ -45,6 +63,42 @@ describe('RecordScene (spec §18.4.3 T7b)', () => {
     expect(container.querySelector(`a[href="/vault/#${w.vault}"]`)).not.toBeNull();
     expect(container.querySelector(`a[href="/verify/#${w.vault}"]`)).not.toBeNull();
     expect(container.querySelector('a[href="#record"][data-testid="record-play"]')).not.toBeNull();
+  });
+
+  it('says a Drill is a Drill, in the stamp and the lead, before its minutes are read', () => {
+    const drill = sceneOf(() => {});
+    const text = plain(drill.querySelector('#record')?.textContent);
+    expect(english(drill.querySelector('#record'))).toContain(' · a Drill');
+    expect(text).toContain(plain(rec.en.leadDrill.replace('{min}', '5').replace('{sec}', '31')));
+    expect(text).toContain(plain(rec.vi.leadDrill.replace('{min}', '5').replace('{sec}', '31')));
+    expect(text).not.toContain('a real vault ·');
+    const vault = plain(sceneOf((w) => (w.drill = false)).querySelector('#record')?.textContent);
+    expect(vault).toContain(plain(rec.en.lead.replace('{min}', '5').replace('{sec}', '31')));
+    expect(vault).not.toContain(plain(rec.en.leadDrill.slice(0, 20)));
+  });
+
+  it("states the owner's approval in the owner's beat, and the payment in the heir's", () => {
+    const c = sceneOf((w) => {
+      w.steps[3].payments[0].amount = '770000';
+    });
+    const owner = english(c.querySelector('[data-testid="record-beat-owner"] h3 + p'));
+    const paid = english(c.querySelector('[data-testid="record-beat-paid"] h3'));
+    expect(owner).toBe(`${rec.en.ownerBefore} 1.1 USD₮0${rec.en.ownerAfter}`);
+    expect(paid).toBe(`0.77 USD₮0 ${rec.en.paidTitle}`);
+    const none = english(
+      sceneOf((w) => w.steps.splice(1, 1)).querySelector('[data-testid="record-beat-owner"] h3 + p'),
+    );
+    expect(none).toBe(`${rec.en.ownerMade}${rec.en.ownerAfter}`);
+  });
+
+  it('names who raised the alarm as the chain says: the keeper, or another wallet', () => {
+    const title = (c: HTMLElement) => c.querySelector('[data-testid="record-beat-alarm"] h3 .say-en')?.textContent;
+    expect(title(sceneOf(() => {}))).toBe(rec.en.alarmTitle);
+    const other = sceneOf((w) => {
+      w.steps[2].senderRole = 'anyone';
+    });
+    expect(title(other)).toBe(rec.en.alarmTitleAnyone);
+    expect(other.querySelector('[data-testid="record-beat-alarm"]')?.textContent).toContain(rec.en.anyone);
   });
 
   it('prints text read from the chain only inside [data-untrusted]', () => {

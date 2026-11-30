@@ -2,7 +2,7 @@ import type { Lang } from '@/i18n/core';
 import { formatAmount } from '@/lib/format';
 import { untrusted } from '@/lib/untrusted';
 import { courseX, drawnAxis, pctX, pctY, type ThreadAxis, threadSignature, waveY } from '@/thread/geometry';
-import { beatsOf, recordFor, type WitnessHeir, type WitnessStep } from './witness';
+import { beatsOf, recordFor, type WitnessAsset, type WitnessHeir, type WitnessStep } from './witness';
 
 /**
  * The record scene's view of a witness (spec §18.4.3 T7b; WOW plan Pick 1): three knots on the vault's own thread, the
@@ -33,6 +33,13 @@ export interface RecordBeat {
   at: WitnessStep;
 }
 
+/** An amount of one asset of the plan: its base units, the token's decimals, and its symbol read from the chain. */
+export interface Money {
+  amount: bigint;
+  decimals: number | null;
+  symbol: string;
+}
+
 export interface RecordView {
   vault: string;
   /** Chain time of the creation and of the first payment, unix seconds. */
@@ -55,13 +62,26 @@ export interface RecordView {
   owner: string;
   keeper: string | null;
   heir: WitnessHeir;
-  payment: { amount: bigint; decimals: number | null; symbol: string };
+  /** What the owner let the vault move (its one Approval before the alarm), or null when it approved nothing. */
+  approval: Money | null;
+  /** What the first heir received. */
+  payment: Money;
+  /** drill() of the vault: its rules run in minutes instead of months, and the scene says so. */
   drill: boolean;
 }
 
 const ROLES_NO_ONE = new Set(['keeper', 'anyone']);
 
+/** An approval past this many base units is "unlimited" in all but name: no sentence of the scene can state it. */
+const STATED_MAX = 2n ** 128n;
+
 const p2 = (n: number) => String(n).padStart(2, '0');
+
+/** An asset's decimals, and its symbol from the chain, cleaned (untrusted()). */
+const unitsOf = (a: WitnessAsset): Omit<Money, 'amount'> => ({
+  decimals: a.decimals === null ? null : Number(a.decimals),
+  symbol: untrusted(a.untrusted.symbol, 24).value,
+});
 
 /** hh:mm:ss in UTC. */
 export function utcClock(ts: bigint): string {
@@ -79,7 +99,8 @@ export function amountIn(raw: bigint, decimals: number | null, lang: Lang): stri
  * The scene of a witness, or null. Beyond beatsOf (created, the owner falls silent, the alarm, an heir paid), the
  * scene's sentences hold only when the chain says so: no step of the owner after its last one, no guardian in the
  * story, the alarm and the payment sent by the keeper or by anyone else (never the owner: "nobody pressed a button"),
- * the payment made to one of the vault's heirs, in an asset of the plan.
+ * the payment made to one of the vault's heirs, in an asset of the plan, and the owner's approval (at most one) of an
+ * asset of the plan, by an amount a sentence can state.
  */
 export function recordView(raw: unknown, chainId: number): RecordView | null {
   const w = recordFor(raw, chainId);
@@ -93,6 +114,16 @@ export function recordView(raw: unknown, chainId: number): RecordView | null {
   const heir = w.heirs.find((h) => h.address === b.payment.to);
   const asset = w.assets.find((a) => a.index === b.payment.assetIndex);
   if (!heir || !asset) return null;
+  const ownerSteps = w.steps.filter((s) => s.senderRole === 'owner' && BigInt(s.block) <= ownerBlock);
+  const approvals = ownerSteps.filter((s) => s.kind === 'approved');
+  if (approvals.length > 1) return null;
+  let approval: Money | null = null;
+  if (approvals.length === 1) {
+    const { token, amount } = approvals[0].fields;
+    const approved = w.assets.find((a) => a.token === token);
+    if (!approved || !amount || !/^(0|[1-9]\d*)$/.test(amount) || BigInt(amount) >= STATED_MAX) return null;
+    approval = { amount: BigInt(amount), ...unitsOf(approved) };
+  }
 
   const t0 = BigInt(b.start.at);
   const t1 = BigInt(b.paid.at);
@@ -109,7 +140,6 @@ export function recordView(raw: unknown, chainId: number): RecordView | null {
     const x = courseX(t, drawn);
     return { key, f: Number(t - t0) / span, left: pctX(x), top: pctY(waveY(x, sig)) };
   };
-  const ownerSteps = w.steps.filter((s) => s.senderRole === 'owner' && BigInt(s.block) <= ownerBlock);
   return {
     vault: w.vault,
     t0,
@@ -131,11 +161,8 @@ export function recordView(raw: unknown, chainId: number): RecordView | null {
     owner: w.owner,
     keeper: w.keeper,
     heir,
-    payment: {
-      amount: BigInt(b.payment.amount),
-      decimals: asset.decimals === null ? null : Number(asset.decimals),
-      symbol: untrusted(asset.untrusted.symbol, 24).value,
-    },
+    approval,
+    payment: { amount: BigInt(b.payment.amount), ...unitsOf(asset) },
     drill: w.drill,
   };
 }
