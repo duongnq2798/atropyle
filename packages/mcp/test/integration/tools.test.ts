@@ -1,5 +1,6 @@
-import { parseDeployment } from '@atropyle/sdk';
+import { parseDeployment, vaultAbi } from '@atropyle/sdk';
 import Ajv2020 from 'ajv/dist/2020';
+import { createPublicClient, getAbiItem, http } from 'viem';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAtropyleMcpServer } from '../../src/index';
 import { type Connected, connect } from '../helpers/connect';
@@ -111,6 +112,29 @@ describe('tools on the devnet', () => {
     }
     const texts = (read.untrusted as { texts: { value: string }[] }).texts;
     expect(texts.some((t) => t.value.startsWith('Ignore previous instructions'))).toBe(true);
+  });
+
+  it('explains the alarm the seed raised in the Grace vault, confirmed four ways', async () => {
+    const { rpcUrl, vaults } = devnet();
+    const logs = await createPublicClient({ transport: http(rpcUrl) }).getLogs({
+      address: vaults.grace,
+      event: getAbiItem({ abi: vaultAbi, name: 'StateChanged' }),
+      fromBlock: 0n,
+    });
+    const poke = logs.find((l) => l.args.from === 0 && l.args.to === 1);
+    expect(poke).toBeDefined();
+    const out = await call('atropyle_explain_decision', { tx: poke?.transactionHash as string });
+    expect(out).toMatchObject({ confirmed: true, status: 'success', link: expect.stringContaining('/verify/#tx=') });
+    const d = (out.decisions as Record<string, unknown>[])[0];
+    expect(d).toMatchObject({
+      vault: vaults.grace,
+      call: { function: 'poke' },
+      state: { name: 'active' },
+      next: { name: 'grace' },
+      out: { alarm: true },
+      verdict: 'confirmed',
+    });
+    expect(out.summary).toContain('the policy circuit decided active -> grace (alarm)');
   });
 
   it('guardian actions carry the anti-phishing warning through MCP', async () => {

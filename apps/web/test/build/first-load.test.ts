@@ -77,6 +77,11 @@ const LAZY: Record<string, { markers: readonly RegExp[]; pages: 'all' | 'shell' 
   'the owner editor': { markers: [/["'`]owner-edit-fields["'`]/], pages: 'all' },
   // The home stage (src/home/stage.tsx): prerendered whole, its code loads after the first load (stage-island.tsx).
   'the home stage': { markers: [/["'`]home-stage-beats["'`]/], pages: 'shell' },
+  // WOW Pick 2: the Decision X-ray's report (src/app/verify/xray-report.tsx, its drawing's test id "xray-figure" in
+  // src/netlist/netlist-xray.tsx) and the wire values it runs (src/netlist/wire-values.ts, its error for a bad lane
+  // count) load only for a `#tx=` fragment on /verify/: no page, /verify/ included, loads them first.
+  'the Decision X-ray': { markers: [/["'`]xray-figure["'`]/], pages: 'all' },
+  'the wire values': { markers: [/signalLanes takes 1 to 8 vectors, got /], pages: 'all' },
 };
 
 /**

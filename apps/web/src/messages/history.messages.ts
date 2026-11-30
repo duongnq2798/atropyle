@@ -31,6 +31,7 @@ export const messages = defineMessages(
     transfers: 'Assets delivered: {sent} sent, {failed} failed',
     decided: 'Decided by the circuit',
     decidedTo: 'to',
+    decidedSee: 'See the decision, gate by gate',
   },
   {
     title: 'Những gì đã xảy\u00a0ra',
@@ -62,5 +63,6 @@ export const messages = defineMessages(
     transfers: 'Đã chuyển tài\u00a0sản: {sent} thành\u00a0công, {failed} thất\u00a0bại',
     decided: 'Circuit đã quyết',
     decidedTo: 'thành',
+    decidedSee: 'Xem quyết\u00a0định, từng cổng',
   },
 );

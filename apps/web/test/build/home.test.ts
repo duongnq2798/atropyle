@@ -100,11 +100,17 @@ for (const target of ['vercel', 'deweb'] as const) {
       // The data markers are written as the generated module writes them, so a chunk that bundled it would hold them.
       const source = readFileSync(GEOMETRY_FILE, 'utf8');
       for (const m of DATA) expect(source).toContain(m);
+      let xray = 0;
       for (const file of jsFiles(outOf(target))) {
         const js = readFileSync(file, 'utf8');
         expect(js, file).not.toContain(MARKER);
-        for (const m of DATA) expect(js, file).not.toContain(m);
+        // WOW Pick 2: the Decision X-ray redraws the hero's nodes for a transaction's own inputs, so its lazy chunk
+        // (only /verify/#tx= loads it: first-load.test.ts) holds NODES, and nothing else of the hero.
+        const own = /["'`]xray-figure["'`]/.test(js);
+        if (own) xray++;
+        for (const m of own ? DATA.slice(1) : DATA) expect(js, file).not.toContain(m);
       }
+      expect(xray).toBe(1);
       // The weave's CSS is in the layout's stylesheets (globals.css, src/home/home.css): still one render-blocking
       // stylesheet, as the two modules stay under Turbopack's 100 kB cap on merging a CSS chunk.
       expect(page.match(/<link[^>]*rel="stylesheet"/g)).toHaveLength(1);

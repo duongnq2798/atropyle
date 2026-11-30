@@ -17,6 +17,11 @@ export interface RpcPlan {
   verify: string[][];
   /** Verify reads from more than one operator. */
   crossCheck: boolean;
+  /**
+   * Nodes that answer debug_traceTransaction for the Decision X-ray. Empty on DeWEB without the cross-check when none
+   * is a node of the site's own chain: the X-ray then asks the reader to turn the cross-check on, and sends nothing.
+   */
+  trace: string[];
   /** URLs the DeWEB gateway reports as off-chain requests (always empty on Vercel). */
   offchain: string[];
 }
@@ -29,16 +34,19 @@ function isOnchainRpc(url: string): boolean {
   }
 }
 
-export function rpcPlan(d: RpcSource, target: Target, crossCheck: boolean): RpcPlan {
+/** `traceUrls`: the nodes that serve traces on this chain (the SDK's TRACE_RPC_URLS), if any. */
+export function rpcPlan(d: RpcSource, target: Target, crossCheck: boolean, traceUrls: readonly string[] = []): RpcPlan {
   if (target === 'vercel') {
     const verify = d.quorumRpcUrls.map((g) => [...g]);
-    return { read: [...d.rpcUrls], verify, crossCheck: verify.length > 1, offchain: [] };
+    return { read: [...d.rpcUrls], verify, crossCheck: verify.length > 1, trace: [...traceUrls], offchain: [] };
   }
   const own = d.quorumRpcUrls.map((g) => g.filter(isOnchainRpc)).filter((g) => g.length > 0);
   const other = d.quorumRpcUrls.map((g) => g.filter((u) => !isOnchainRpc(u))).filter((g) => g.length > 0);
   const onchainRead = d.rpcUrls.filter(isOnchainRpc);
   const read = onchainRead.length > 0 ? onchainRead : [...d.rpcUrls];
   const verify = own.length === 0 ? d.quorumRpcUrls.map((g) => [...g]) : crossCheck ? [...own, ...other] : own;
-  const offchain = [...new Set([...read, ...verify.flat()].filter((u) => !isOnchainRpc(u)))];
-  return { read, verify, crossCheck: verify.length > 1, offchain };
+  // As for verify: an off-chain trace node only on opt-in, unless the deployment names no on-chain node at all.
+  const trace = crossCheck || onchainRead.length === 0 ? [...traceUrls] : traceUrls.filter(isOnchainRpc);
+  const offchain = [...new Set([...read, ...verify.flat(), ...trace].filter((u) => !isOnchainRpc(u)))];
+  return { read, verify, crossCheck: verify.length > 1, trace, offchain };
 }

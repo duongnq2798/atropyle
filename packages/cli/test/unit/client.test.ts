@@ -49,6 +49,21 @@ describe('sdkOptionsFor', () => {
     expect(e.code).toBe('INVALID_OPTIONS');
   });
 
+  it('traces through --trace-rpc, else through --rpc on a chain with no tracing RPC of its own', async () => {
+    expect((await sdkOptionsFor(g(), io())).traceTransport).toBeUndefined();
+    const own = await sdkOptionsFor(g(), io(chainIs('0x7a69')), { traceRpc: 'http://trace.test/' });
+    expect(own.traceTransport).toBeTypeOf('function');
+    const viaRpc = await sdkOptionsFor(g({ rpc: 'http://read.test/' }), io(chainIs('0x7a69')));
+    expect(viaRpc.traceTransport).toBeTypeOf('function');
+  });
+
+  it('refuses a --trace-rpc that is not a URL, or that serves another chain', async () => {
+    expect((await sdkOptionsFor(g(), io(), { traceRpc: 'nope' }).catch((x) => x)).code).toBe('INVALID_OPTIONS');
+    const e = await sdkOptionsFor(g(), io(chainIs('0xc4')), { traceRpc: 'https://t.test/key-abc' }).catch((x) => x);
+    expect(e).toMatchObject({ code: 'WRONG_CHAIN' });
+    expect(e.message).not.toContain('key-abc');
+  });
+
   it('logs to stderr with --verbose', async () => {
     const o = await sdkOptionsFor(g({ verbose: true }), io());
     expect(o.transport).toBeDefined();

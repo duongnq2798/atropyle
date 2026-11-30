@@ -7,6 +7,8 @@ import type { HistoryTx } from '../../src/flows/impl/history';
 import { renderWithProviders } from '../helpers/render';
 import { PEOPLE } from './fixtures';
 
+vi.mock('next/navigation', () => ({ usePathname: () => '/vault/', useRouter: () => ({ push: vi.fn() }) }));
+
 const TX: HistoryTx = {
   hash: `0x${'1'.repeat(64)}`,
   blockNumber: 12n,
@@ -31,6 +33,20 @@ describe('a transaction in the history', () => {
     ]);
     expect(screen.getByTestId('vault-history-0').getAttribute('data-kind')).toBe('alarm');
     expect(screen.getByText('block 12')).toBeTruthy();
+  });
+
+  it('links a decision to its X-ray on /verify/, gate by gate', () => {
+    renderWithProviders(
+      <ol>
+        <HistoryEntry tx={TX} index={0} explorer={null} />
+        <HistoryEntry tx={{ ...TX, hash: `0x${'2'.repeat(64)}`, decided: [] }} index={1} explorer={null} />
+      </ol>,
+    );
+    const link = screen.getByTestId('vault-history-0-xray');
+    expect(link).toHaveAttribute('href', `/verify/#tx=${TX.hash}`);
+    expect(link).toHaveTextContent('See the decision, gate by gate');
+    // A transaction the circuit decided nothing in has nothing to show.
+    expect(screen.queryByTestId('vault-history-1-xray')).toBeNull();
   });
 
   it('in Vietnamese too', () => {

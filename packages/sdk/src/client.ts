@@ -46,9 +46,15 @@ import { readStats, type Stats, type StatsCursor } from './read/stats';
 import type { VaultSnapshot, VaultStatus } from './read/types';
 import { readVaultsOf, type VaultRef } from './read/vaults';
 import { type SendOptions, type SendResult, sendPlan } from './send';
-import { readTransport } from './transports';
+import { readTransport, TRACE_RPC_URLS } from './transports';
 import type { Role, VaultConfig } from './types';
-import type { IntegrityReport, PolicyVerification, VaultVerification, VerifyPolicyOptions } from './verify/index';
+import type {
+  DecisionTrace,
+  IntegrityReport,
+  PolicyVerification,
+  VaultVerification,
+  VerifyPolicyOptions,
+} from './verify/index';
 
 export interface AtropyleOptions {
   chain: ChainName | Deployment;
@@ -56,6 +62,8 @@ export interface AtropyleOptions {
   transport?: Transport;
   /** One transport per independent operator, for verification (spec §5.4). */
   verifyTransports?: Transport[];
+  /** Answers debug_traceTransaction (callTracer), for traceDecision. Default: TRACE_RPC_URLS, else the read RPCs. */
+  traceTransport?: Transport;
   /** ERC-8021 builder code for every prepared calldata. undefined = deployment default, null = off. */
   builderCode?: string | null;
   logger?: (e: SdkEvent) => void;
@@ -114,6 +122,12 @@ export interface AtropyleClient {
   verifyPolicy(o?: VerifyPolicyOptions): Promise<PolicyVerification>;
   /** Cheap deployment checks (code hashes, factory wiring, CPU), read from two operators. */
   integrity(): Promise<IntegrityReport>;
+  /**
+   * Every decision the policy circuit made in transaction `tx`, from the trace (traceTransport), each checked against
+   * the vault state at the block before (read RPCs), eth_call of the same step() on the verification operators, the
+   * receipt's events and this SDK's simulator. It explains the state transition, not how the assets were split.
+   */
+  traceDecision(tx: string): Promise<DecisionTrace>;
   readonly prepare: { createVault(plan: unknown, o: CreateVaultOptions): Promise<TxPlan> };
   checkPlan(plan: unknown, o: { owner: string; drill?: boolean }): Promise<PlanCheck>;
   /** Sends each step with `wallet` in order and waits for the receipts (spec §5.2). Nothing is retried. */
@@ -183,13 +197,16 @@ export function createAtropyle(options: AtropyleOptions): AtropyleClient {
     return e;
   }
 
+  const verifyTransports = () =>
+    options.verifyTransports ?? deployment.quorumRpcUrls.map((group) => readTransport(group));
+
   // The verify code (simulator included) is loaded on first use, so the main entry stays small (spec §5.1).
   type VerifyModule = typeof import('./verify/index');
   type VerifyEnv = { v: VerifyModule; vctx: ReadContext; rpcs: number; operators: PublicClient[] };
   let verifyEnv: Promise<VerifyEnv> | null = null;
   const loadVerify = () => {
     const p = import('./verify/index').then((v): VerifyEnv => {
-      const transports = options.verifyTransports ?? deployment.quorumRpcUrls.map((group) => readTransport(group));
+      const transports = verifyTransports();
       const clientOf = (transport: Transport) =>
         createPublicClient({
           chain,
@@ -214,6 +231,32 @@ export function createAtropyle(options: AtropyleOptions): AtropyleClient {
     return p;
   };
   const verifyContext = () => verifyEnv ?? loadVerify();
+  // In the verify chunk, loaded on first use: tracing is rare and the main entry stays small.
+  const traceDecision = (tx: string): Promise<DecisionTrace> =>
+    guard(async () => {
+      const d = await import('./verify/index');
+      const traceUrls = TRACE_RPC_URLS[deployment.chainId] ?? deployment.rpcUrls;
+      const tracerTransport = options.traceTransport ?? readTransport([...traceUrls]);
+      const readTr = options.transport ?? readTransport(deployment.rpcUrls);
+      const operators = verifyTransports();
+      const clientOf = (transport: Transport) =>
+        createPublicClient({ chain, transport, cacheTime: 0, ccipRead: false }) as PublicClient;
+      return d.traceDecision(
+        {
+          ctx,
+          tracer: clientOf(tracerTransport),
+          quorum: clientOf(d.quorumTransport(operators)),
+          engineFor,
+          sources: {
+            trace: [d.transportSource(tracerTransport)],
+            state: [d.transportSource(readTr)],
+            ethCall: operators.map(d.transportSource),
+          },
+        },
+        tx,
+      );
+    });
+
   let policyCache: { seed: bigint | undefined; p: Promise<PolicyVerification> } | null = null;
   // Note: a run that is cached or already in flight ignores the `onProgress` and `progressEvery` of a later caller. A
   // call without a seed reuses the cached run whatever its seed; a call with another seed runs again.
@@ -297,6 +340,7 @@ export function createAtropyle(options: AtropyleOptions): AtropyleClient {
       guard(() => readCounters(ctx, { ...o, team: o?.team ?? getTeam(deployment).map((m) => m.address) })),
     vault,
     verifyPolicy,
+    traceDecision,
     integrity: () =>
       guard(async () => {
         const { v, vctx, rpcs } = await verifyContext();

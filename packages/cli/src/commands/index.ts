@@ -1,6 +1,7 @@
 import type { Command } from 'commander';
 import type { Ctx } from '../context';
 import { registerDoctor } from './doctor';
+import { registerExplainTx } from './explain-tx';
 import { registerMcp } from './mcp';
 import { registerPlan } from './plan';
 import { registerPrepare } from './prepare';
@@ -12,6 +13,7 @@ import { registerVerify } from './verify';
 /** Help lists commands in this order: the order of spec §6. */
 export function registerCommands(program: Command, ctx: Ctx): void {
   registerVerify(program, ctx);
+  registerExplainTx(program, ctx);
   registerStatus(program, ctx);
   registerVaults(program, ctx);
   registerSimulate(program, ctx);

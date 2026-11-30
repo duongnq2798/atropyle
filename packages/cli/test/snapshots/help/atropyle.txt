@@ -23,6 +23,11 @@ Commands:
                                        inputs and test step() on the processor
                                        (P9) from independent RPCs; --vault
                                        checks a vault too
+  explain-tx [options] <hash>          what the policy circuit decided in a
+                                       mined transaction: its 23 input bits and
+                                       the state change from the trace, checked
+                                       against the state, eth_call, the receipt
+                                       and a local recomputation
   status [options] <vault>             state, deadlines, timeline, coverage and
                                        the roles of --as in a vault
   vaults <account>                     vaults where an account is owner, heir or

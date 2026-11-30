@@ -1,6 +1,7 @@
 import {
   CheckPlanOutputSchema,
   ErrorJsonSchema,
+  ExplainDecisionOutputSchema,
   GetVaultOutputSchema,
   IntegrityReportSchema,
   ListVaultsOutputSchema,
@@ -67,5 +68,6 @@ export const CLI_SCHEMAS: Record<string, z.ZodType> = {
   'plan-check': CheckPlanOutputSchema,
   prepare: PrepareOutputSchema,
   verify: VerifyOutputSchema,
+  'explain-tx': ExplainDecisionOutputSchema,
   doctor: DoctorOutputSchema,
 };

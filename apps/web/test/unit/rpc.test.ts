@@ -14,6 +14,7 @@ describe('rpcPlan', () => {
       read: OKX,
       verify: [OKX, [DRPC]],
       crossCheck: true,
+      trace: [],
       offchain: [],
     });
   });
@@ -23,6 +24,7 @@ describe('rpcPlan', () => {
       read: OKX,
       verify: [OKX],
       crossCheck: false,
+      trace: [],
       offchain: [],
     });
   });
@@ -32,6 +34,7 @@ describe('rpcPlan', () => {
       read: OKX,
       verify: [OKX, [DRPC]],
       crossCheck: true,
+      trace: [],
       offchain: [DRPC],
     });
   });
@@ -42,7 +45,26 @@ describe('rpcPlan', () => {
       read: ['http://127.0.0.1:8545'],
       verify: [['http://127.0.0.1:8545']],
       crossCheck: false,
+      trace: [],
       offchain: ['http://127.0.0.1:8545'],
     });
+  });
+
+  it('traces through dRPC on Vercel, and on DeWEB only after the opt-in, which lists it as off-chain', () => {
+    const d = fixtureDeployment();
+    expect(rpcPlan(d, 'vercel', false, [DRPC]).trace).toEqual([DRPC]);
+    expect(rpcPlan(d, 'vercel', false, [DRPC]).offchain).toEqual([]);
+    const off = rpcPlan(d, 'deweb', false, [DRPC]);
+    expect(off.trace).toEqual([]);
+    expect(off.offchain).toEqual([]);
+    const on = rpcPlan(d, 'deweb', true, [DRPC]);
+    expect(on.trace).toEqual([DRPC]);
+    expect(on.offchain).toEqual([DRPC]);
+  });
+
+  it('traces through an on-chain node on DeWEB without the opt-in, and through a local devnet', () => {
+    expect(rpcPlan(fixtureDeployment(), 'deweb', false, [OKX[0]]).trace).toEqual([OKX[0]]);
+    const local = fixtureDeployment({ rpcUrls: ['http://127.0.0.1:8545'], quorumRpcUrls: [['http://127.0.0.1:8545']] });
+    expect(rpcPlan(local, 'deweb', false, ['http://127.0.0.1:8545']).trace).toEqual(['http://127.0.0.1:8545']);
   });
 });

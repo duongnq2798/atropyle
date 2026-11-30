@@ -22,7 +22,7 @@ function schemaFiles(): Record<string, string> {
     const doc = {
       $schema,
       $id: `${DOCS_BASE_URL}/schemas/${name}.json`,
-      title: `atropyle ${name.replace('-', ' ')} --json`,
+      title: `atropyle ${name.replace(/^plan-/, 'plan ')} --json`,
       ...rest,
     };
     files[`${name}.json`] = `${JSON.stringify(doc, null, 2)}\n`;

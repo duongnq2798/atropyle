@@ -49,6 +49,7 @@ All tools are read-only. None of them sends a transaction.
 | `atropyle_simulate`             | What an action would do now or at a later time, or the timeline of a plan                |
 | `atropyle_check_plan`           | Problems in a plan before you create the vault                                           |
 | `atropyle_verify`               | Proves the policy circuit over all 2^26 inputs and checks a vault against the deployment |
+| `atropyle_explain_decision`     | What the policy circuit decided in a mined transaction, checked four ways                |
 | `atropyle_prepare_create_vault` | Simulated, unsigned transactions and a signing link for a new vault                      |
 | `atropyle_prepare_action`       | The same for check-in, guardian votes, claims and every other vault action               |
 

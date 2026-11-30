@@ -8,12 +8,14 @@ import { chainKeys } from '@/chain/keys';
 import { useChainSettings } from '@/chain/provider';
 import type { Sdk } from '@/chain/types';
 import { loadVerifyImpl } from './load';
-import type { PolicyVerification, ProofProgress, VaultVerification } from './types';
+import type { DecisionTrace, PolicyVerification, ProofProgress, VaultVerification } from './types';
 
 export type RunStatus = 'idle' | 'running' | 'done' | 'error';
 
 export const verifyKeys = {
   proof: (crossCheck: boolean) => [...chainKeys.all(CHAIN_ID), 'proof', crossCheck ? 'cross' : 'own'] as const,
+  decision: (tx: string, crossCheck: boolean) =>
+    [...chainKeys.all(CHAIN_ID), 'decision', tx.toLowerCase(), crossCheck ? 'cross' : 'own'] as const,
   vault: (vault: string, policy: boolean, crossCheck: boolean) =>
     [
       ...chainKeys.vault(CHAIN_ID, vault),
@@ -184,4 +186,52 @@ export function useVaultVerify(vault: Address | null, policy: boolean): VaultVer
     error: q.error,
     retry,
   };
+}
+
+export interface DecisionTraceState {
+  status: RunStatus;
+  result: DecisionTrace | undefined;
+  /**
+   * No node of the site's own chain serves traces, and the reader has not opted into other operators (DeWEB without
+   * the cross-check): nothing was asked, and the X-ray says how to turn the cross-check on.
+   */
+  needsCrossCheck: boolean;
+  error: unknown;
+  retry(): void;
+}
+
+/**
+ * What the policy circuit decided in transaction `tx` (the Decision X-ray, WOW Pick 2): the SDK's traceDecision, with
+ * the trace from its trace RPC and every check against the read and verification operators. A mined transaction never
+ * changes, so the answer is kept for the session; an error waits for the reader's Retry.
+ */
+export function useDecisionTrace(tx: string | null): DecisionTraceState {
+  const client = useQueryClient();
+  const { crossCheck } = useChainSettings();
+  const q = useQuery({
+    queryKey: verifyKeys.decision(tx ?? '', crossCheck),
+    queryFn: tx
+      ? async () => {
+          const sdk = await sdkFor(client, crossCheck);
+          if (sdk.rpc.trace.length === 0) return null;
+          return sdk.atro.traceDecision(tx);
+        }
+      : skipToken,
+    ...SESSION,
+  });
+  const { refetch } = q;
+  const retry = useCallback(() => {
+    if (tx) void refetch();
+  }, [tx, refetch]);
+  const status: RunStatus =
+    q.data !== undefined
+      ? 'done'
+      : q.fetchStatus === 'fetching'
+        ? 'running'
+        : q.isError
+          ? 'error'
+          : tx
+            ? 'running'
+            : 'idle';
+  return { status, result: q.data ?? undefined, needsCrossCheck: q.data === null, error: q.error, retry };
 }

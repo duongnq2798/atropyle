@@ -1,3 +1,30 @@
+export {
+  type CallFrame,
+  type Decision,
+  type DecisionCheck,
+  type DecisionCheckStatus,
+  type DecisionChecks,
+  type DecisionEnv,
+  type DecisionOut,
+  type DecisionSeen,
+  type DecisionSource,
+  type DecisionState,
+  type DecisionTrace,
+  findStepCalls,
+  sourceOf,
+  traceDecision,
+  transportSource,
+} from '../read/decision';
+export {
+  type DecisionFlags,
+  type DecisionInputs,
+  decisionFlags,
+  describeInputs,
+  INPUT_FIELDS,
+  type InputField,
+  type InputFieldName,
+  STEP_SELECTOR,
+} from '../read/decision-bits';
 export { type CodeCheck, type CpuCheck, readCpuCheck } from './cpu';
 export { eqCheck, type IntegrityCheck, type IntegrityReport, readIntegrity } from './integrity';
 export { CODE_PINS, type CodePin, codePinFor, MULTICALL3, MULTICALL3_CODEHASH } from './pins';
