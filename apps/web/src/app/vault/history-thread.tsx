@@ -13,8 +13,10 @@ import { useLang, useT } from '@/i18n/provider';
 import { cn } from '@/lib/cn';
 import { formatAmount } from '@/lib/format';
 import { explorerName, explorerTx } from '@/lib/links';
+import { decisionHref } from '@/lib/tx-fragment';
 import { chainDate, isoDate } from '@/lib/when';
 import { messages } from '@/messages/history.messages';
+import { NavLink } from '@/shell/nav-link';
 import { StateBadge } from '@/thread/state-badge';
 import { ErrorBox } from '@/tx/error-box';
 import { Address } from '@/ui/address';
@@ -128,6 +130,16 @@ export function HistoryEntry({ tx, index, explorer }: { tx: HistoryTx; index: nu
             </span>
           </p>
         ))}
+        {tx.decided.length > 0 ? (
+          <NavLink
+            href={decisionHref(tx.hash)}
+            prefetch={false}
+            data-testid={`${id}-xray`}
+            className="self-start text-ink text-small underline decoration-line-strong decoration-1 underline-offset-4 hover:decoration-thread"
+          >
+            {t('decidedSee')}
+          </NavLink>
+        ) : null}
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-muted">
         {tx.at !== null ? (

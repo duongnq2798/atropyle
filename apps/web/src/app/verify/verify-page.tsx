@@ -5,6 +5,7 @@ import type { Address as Addr } from 'viem';
 import { useT } from '@/i18n/provider';
 import { isAddressText } from '@/lib/address';
 import { replaceHash, useLocationHash } from '@/lib/hash';
+import { isTxHashText, txOfFragment } from '@/lib/tx-fragment';
 import { useMounted } from '@/lib/use-mounted';
 import { messages } from '@/messages/verify-page.messages';
 import { ErrorBox } from '@/tx/error-box';
@@ -14,6 +15,7 @@ import { TextField } from '@/ui/text-field';
 import { useVaultVerify } from '@/verify/hooks';
 import { ADDRESS_PLACEHOLDER, LINE_IDS, type LineId, verifyCommand } from './lines';
 import { VerifyLoadingBody, VerifyReport, VerifyShell, type VerifySite } from './verify-report';
+import { XrayLoadingBody, XrayScreen, XrayShell } from './xray-screen';
 
 /** The checks of one vault: the cheap rows first, then the policy proof in the worker. */
 export function VerifyScreen({ vault, site }: { vault: Addr; site: VerifySite }) {
@@ -85,7 +87,9 @@ function OpenVerify({ initial }: { initial: string }) {
     e.preventDefault();
     const v = text.trim();
     // A same-route hash change goes through replaceHash: a <Link> leaves the reader stale without the Navigation API.
+    // A transaction hash opens its Decision X-ray.
     if (isAddressText(v)) replaceHash(`#${v}`);
+    else if (isTxHashText(v)) replaceHash(`#tx=${v}`);
     else setError(true);
   };
   return (
@@ -137,27 +141,36 @@ function OpenVerify({ initial }: { initial: string }) {
 }
 
 /**
- * `/verify/#<address>`: the hash is read after mount ('' at prerender). The static HTML holds both first paints, the
- * form and the loading frame, and the boot script's mark shows the one the hash fits (first-paint.tsx); without
- * JavaScript, the frame and its command.
+ * `/verify/#<address>`, and `/verify/#tx=<hash>` for the Decision X-ray of a transaction: the hash is read after mount
+ * ('' at prerender). The static HTML holds the three first paints, the form, the vault's loading frame and the
+ * X-ray's, and the boot script's mark shows the one the hash fits (first-paint.tsx); without JavaScript, the vault's
+ * frame and its command.
  */
 export function VerifyPage({ site }: { site: VerifySite }) {
   const hash = useLocationHash();
   const mounted = useMounted();
   const text = mounted ? hash.slice(1).trim() : '';
   const address = mounted && isAddressText(text);
+  const tx = mounted ? txOfFragment(text) : null;
   return (
     <FirstPaint
       mounted={mounted}
       mark="address"
       noScript="wait"
-      empty={address ? null : <OpenVerify key={text} initial={text} />}
+      empty={address || tx ? null : <OpenVerify key={text} initial={text} />}
       wait={
         !mounted ? (
           <VerifyLoading version={site.version} />
         ) : address ? (
           <VerifyScreen key={text.toLowerCase()} vault={text as Addr} site={site} />
+        ) : tx ? (
+          <XrayScreen key={tx.toLowerCase()} tx={tx} site={site} />
         ) : null
+      }
+      tx={
+        <XrayShell tx={null}>
+          <XrayLoadingBody />
+        </XrayShell>
       }
     />
   );

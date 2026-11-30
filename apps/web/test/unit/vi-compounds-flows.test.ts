@@ -12,6 +12,8 @@ import { messages as subscribe } from '../../src/messages/subscribe.messages';
 import { messages as vault } from '../../src/messages/vault.messages';
 import { messages as verify } from '../../src/messages/verify.messages';
 import { messages as verifyPage } from '../../src/messages/verify-page.messages';
+import { messages as xray } from '../../src/messages/xray.messages';
+import { messages as xrayShell } from '../../src/messages/xray-shell.messages';
 import { isShortLabel, plainCompounds } from '../helpers/vi-compounds';
 
 type Dict = Messages<string>;
@@ -32,12 +34,15 @@ const FILES: readonly (readonly [string, Dict])[] = [
   ['subscribe', subscribe],
   ['labels', labels],
   ['action-runner', actionRunner],
+  ['xray', xray],
+  ['xray-shell', xrayShell],
 ];
 
 /** Headings that read as a sentence (a verdict in the display voice), beyond the short labels found by their shape. */
 const SENTENCE_HEADINGS: Readonly<Record<string, readonly string[]>> = {
   'verify-page': ['overallOk', 'overallNo', 'overallFail'],
   verify: ['overallOk'],
+  xray: ['confirmedTitle', 'partialTitle', 'mismatchTitle'],
 };
 
 /**

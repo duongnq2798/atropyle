@@ -33,6 +33,16 @@ const CLASSES = {
   },
 } as const;
 
+/**
+ * /verify/ has a third first paint, for `#tx=0x…` (the Decision X-ray): the empty state hides under either mark, the
+ * vault's frame shows under `address` (and without JavaScript), the X-ray's frame under `tx` only.
+ */
+const WITH_TX = {
+  empty: 'contents [:root[data-hash=address]_&]:hidden [:root[data-hash=tx]_&]:hidden [@media(scripting:none)]:hidden',
+  wait: 'hidden [:root[data-hash=address]_&]:contents [@media(scripting:none)]:contents',
+  tx: 'hidden [:root[data-hash=tx]_&]:contents',
+} as const;
+
 export interface FirstPaintProps {
   /** useMounted(): false in the static HTML and while hydrating. */
   mounted: boolean;
@@ -43,6 +53,11 @@ export interface FirstPaintProps {
   empty: ReactNode | null;
   /** Before mount: the frame of what loads. Once mounted: what the fragment opened, or null. */
   wait: ReactNode | null;
+  /**
+   * Before mount only, on /verify/ (mark `address`, noScript `wait`): the frame of a transaction's X-ray, shown when the
+   * boot script marks `tx`. Once mounted, the page passes what the fragment opened as `wait`.
+   */
+  tx?: ReactNode;
 }
 
 /**
@@ -51,8 +66,8 @@ export interface FirstPaintProps {
  * when the page mounts (7B-P1: CLS 0 on /vault/, /sign/ and /verify/). Once mounted, the empty state keeps its wrapper
  * and its place in the tree, so React keeps its DOM (and what was typed into it).
  */
-export function FirstPaint({ mounted, mark, noScript, empty, wait }: FirstPaintProps) {
-  const c = CLASSES[mark][noScript];
+export function FirstPaint({ mounted, mark, noScript, empty, wait, tx }: FirstPaintProps) {
+  const c = tx === undefined ? CLASSES[mark][noScript] : WITH_TX;
   return (
     <>
       {empty === null ? null : (
@@ -65,6 +80,11 @@ export function FirstPaint({ mounted, mark, noScript, empty, wait }: FirstPaintP
       ) : (
         <div data-first-paint="wait" className={c.wait}>
           {wait}
+        </div>
+      )}
+      {tx === undefined || mounted ? null : (
+        <div data-first-paint="tx" className={WITH_TX.tx}>
+          {tx}
         </div>
       )}
     </>

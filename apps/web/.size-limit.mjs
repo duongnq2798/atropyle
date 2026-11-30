@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 // Ruling R23 set `/` to 200 kB and other routes to 240 kB: Next 16 + React 19 alone measure about 136 kB.
 const HOME_LIMIT = '200 kB';
 const ROUTE_LIMIT = '240 kB';
-const TOTAL_LIMIT = '900 kB';
+// WOW Pick 2 raised the total from 900 to 920 kB: the Decision X-ray (/verify/#tx=) is a lazy chunk of about 11 kB
+// (its report, both languages, the policy program and the drawing's nodes) that no first load carries, and its
+// shared modules add a few copies (next.config.mjs, minChunkSize). The site measured 890.9 kB before it.
+const TOTAL_LIMIT = '920 kB';
 
 /**
  * The build to measure, relative to apps/web: out/ by default. CI also measures the vercel build of
