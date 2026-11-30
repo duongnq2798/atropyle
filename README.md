@@ -146,7 +146,7 @@ Key milestones, with the dates of their commits in `git log` (UTC+7):
 - **26 Nov.** The first npm release: `@atropyle/circuits`, `@atropyle/sdk`, `@atropyle/mcp` and the CLI `atropyle`, all at 0.1.0, built from `f6de83f` (PR #25).
 - **27 Nov.** The flows of the web app v2: the create wizard, signing in your own wallet, the vault page for the owner, heirs and guardians, and the proof of one vault at `/verify/` (PR #29).
 - **28 Nov.** The web app v2 goes live at https://atropyle.xyz/, with the in-browser proof at [`/proof/`](https://atropyle.xyz/proof/) (PRs #31 and #32). The project's own account on X, [@atropyle](https://x.com/atropyle), links to the site.
-- **29 Nov.** The first heir paid on mainnet: a team Drill holding 1.1 USDT0, released and paid by the keeper 5 minutes 31 seconds after it was created, with no one pressing a button ([Traction](#traction)).
+- **29 Nov.** The first heir paid on mainnet: a team Drill holding 1.1 USDT0, released by the keeper and paid to an heir outside the team 5 minutes 31 seconds after it was created, with no one pressing a button ([Traction](#traction)).
 
 ## Traction
 
@@ -161,7 +161,7 @@ A team wallet, [`0x8397…Cee0`](https://www.oklink.com/xlayer/address/0x8397ACB
 | 00:57:03   | Two check-ins missed: the keeper raises the alarm (block 77144787)                                               | [`poke`](https://www.oklink.com/xlayer/tx/0xc9685d60a00986b62cd2916187e70233a0f7c1175ce5cbb2a4e85ded00454bcc)        |
 | 01:00:03   | The window ends in silence: the keeper releases the vault and pays the heir, in one transaction (block 77144967) | [`distribute`](https://www.oklink.com/xlayer/tx/0x1670204020064e6141dd6fb69bc29ba649c77b4d8f05b1d59b45095160995357)  |
 
-From the owner's first signature to the heir's payment: 5 minutes 31 seconds. The heir, [`0xe6eE…C5ba`](https://www.oklink.com/xlayer/address/0xe6eE8d62d1f682B3D556726991Be26A699EbC5ba), holds the 1.1 USDT0 and has never signed a transaction (nonce 0). The vault's `state()` is 5, released to its heirs. Anyone can replay its checks at [`/verify/`](https://atropyle.xyz/verify/#0xb8BFC1Ba01891AcCfd6b4A4BeC4Eccd542C2F7bD).
+From the owner's first signature to the heir's payment: 5 minutes 31 seconds. The heir, [`0xe6eE…C5ba`](https://www.oklink.com/xlayer/address/0xe6eE8d62d1f682B3D556726991Be26A699EbC5ba), is a wallet outside the team. It holds the 1.1 USDT0 and has never signed a transaction (nonce 0). The vault's `state()` is 5, released to its heirs. Anyone can replay its checks at [`/verify/`](https://atropyle.xyz/verify/#0xb8BFC1Ba01891AcCfd6b4A4BeC4Eccd542C2F7bD).
 
 Read with the SDK's `counters()` at block 77145246 (29 November 2026, 01:04:42 UTC):
 
