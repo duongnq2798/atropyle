@@ -40,15 +40,17 @@ const draws = (face: (typeof FAMILIES)[number]['faces'][number], cp: number) =>
  * The characters of `text` that some self-hosted family cannot draw, as `U+2192 → (fraunces, inter)`. The browser
  * draws such a character in a system font, which looks foreign next to the self-hosted faces. A face draws a code
  * point only inside its unicode-range, so a family counts only a glyph of a file whose subset range covers it. Text
- * can be set in any of the three families, so a character must be in all of them. ASCII space and controls are
- * skipped.
+ * can be set in any of the three families, so a character must be in all of them; `only` names the one family a text
+ * is set in (the Ledger voice's text read from the chain, glyphs.test.ts). ASCII space and controls are skipped.
  */
-export function missingGlyphs(text: string): string[] {
+export function missingGlyphs(text: string, only?: string): string[] {
   const out: string[] = [];
+  const families = only === undefined ? FAMILIES : FAMILIES.filter((f) => f.pkg === only);
+  if (families.length === 0) throw new Error(`no self-hosted family ${only}`);
   for (const ch of new Set(Array.from(text.normalize('NFC')))) {
     const cp = ch.codePointAt(0) ?? 0;
     if (cp <= 0x20 || cp === 0x7f) continue;
-    const missing = FAMILIES.filter((f) => !f.faces.some((face) => draws(face, cp))).map((f) => f.pkg);
+    const missing = families.filter((f) => !f.faces.some((face) => draws(face, cp))).map((f) => f.pkg);
     if (missing.length > 0)
       out.push(`U+${cp.toString(16).toUpperCase().padStart(4, '0')} ${ch} (${missing.join(', ')})`);
   }
