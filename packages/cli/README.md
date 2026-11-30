@@ -18,6 +18,7 @@ npx -y atropyle@0.1.0 verify
 | Command                                                        | What it does                                                                                        |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `atropyle verify [--vault <addr>]`                             | Proves P1-P8 over all 2^26 inputs from independent RPCs; with `--vault`, checks that vault too      |
+| `atropyle explain-tx <hash>`                                   | What the policy circuit decided in a mined transaction, checked against the chain four ways         |
 | `atropyle status <vault> [--as <addr>]`                        | State, deadlines, countdown, timeline, coverage and the roles of `--as`                             |
 | `atropyle vaults <account>`                                    | Vaults where an account is owner, heir or guardian                                                  |
 | `atropyle simulate <vault> <action> --as <addr> [--at <time>]` | What an action would do, now or later                                                               |
@@ -56,6 +57,22 @@ It also checks the processor itself. P9 runs 64 seeded pseudo-random (state, inp
 - `--p9-seed <n>` reruns the P9 vectors of a seed that an earlier run printed (0 to 2^64 - 1). Without it, each run picks a random seed. This seed only picks test vectors; it is not a wallet seed.
 
 It exits 0 only when everything holds. It exits 3 when a property or P9 fails, when a code hash differs from its pin, when the policy cannot be read or does not match the source, or when `--vault` is not a vault. A network or RPC error exits 4. That includes `RPC_DISAGREEMENT`: the operators answered differently, so one of them may be lying, which is more than a connectivity glitch. Retry with other `--verify-rpc` operators.
+
+## explain-tx
+
+`atropyle explain-tx <hash>` explains every decision the policy circuit made in one mined transaction. It reads the transaction's trace (`debug_traceTransaction` with the call tracer) and keeps each `step()` call a vault made to the deployment's processor. For each one it prints the vault and the call that asked, the state before and after, the alarm, cancel and release outputs, the gas of the `step()` call, and the 23 input bits, field by field in plain words. Then it checks the decision against sources other than the trace:
+
+- **state:** the vault's state at the previous block, read through the read RPC, rebuilt into the inputs at the block's time. When another transaction earlier in the same block touched the vault, this check is skipped and says so: the inputs then come from the trace alone.
+- **eth_call:** the same `step()` bytes sent by `eth_call` at the previous block to every verification operator. Operators that disagree make a mismatch.
+- **receipt:** the `AlarmRaised`, `AlarmCancelled`, `Released` and `StateChanged` events of the receipt.
+- **recompute:** the on-chain netlist, simulated on your machine.
+
+On X Layer the trace comes from `xlayer.drpc.org`, because `rpc.xlayer.tech` does not serve `debug_traceTransaction`. The summary of a decision that all four checks confirm names the sources: "Trace from dRPC, confirmed by OKX through state and eth_call." The output also links the Decision X-ray of the transaction on the web app. It explains the circuit's decision only; how the vault splits the assets is the Solidity distribution code.
+
+- `--trace-rpc <url>` sets the RPC that answers `debug_traceTransaction`. On a chain without a built-in one, `--rpc` serves the trace too.
+- `--verify-rpc <url>` names an `eth_call` operator; repeat it for each one. It replaces the deployment's list.
+
+It exits 0 when no check disagrees with the trace, and 3 when one does. A hash that is not mined exits 2, and an RPC without `debug_traceTransaction` exits 4 with `RPC_UNAVAILABLE`.
 
 ## prepare
 

@@ -58,9 +58,9 @@ describe('stdio session', () => {
     await client?.close();
   });
 
-  it('serves 7 tools, the resources and the prompts', async () => {
+  it('serves 8 tools, the resources and the prompts', async () => {
     expect(client.getDiscoverResult()?.instructions).toContain('untrusted');
-    expect((await client.listTools()).tools).toHaveLength(7);
+    expect((await client.listTools()).tools).toHaveLength(8);
     const spec = await client.readResource({ uri: 'atropyle://policy/spec' });
     expect((spec.contents[0] as { text: string }).text).toContain('| P8 |');
     expect((await client.listPrompts()).prompts).toHaveLength(2);
@@ -75,6 +75,6 @@ describe('stdio session', () => {
     expect(r.structuredContent).toBeUndefined();
     const envelope = JSON.parse((r.content as { text: string }[])[1].text);
     expect(envelope.error.code).toBe('RPC_UNAVAILABLE');
-    expect((await client.listTools()).tools).toHaveLength(7);
+    expect((await client.listTools()).tools).toHaveLength(8);
   });
 });

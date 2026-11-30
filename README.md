@@ -85,6 +85,18 @@ What verify does not check: plain `verify` covers the circuit and the processor 
 
 Results recorded in [`docs/deployments.md`](docs/deployments.md) at block 76567369: P1-P8 hold on all 67,108,864 combinations, the three netlists match the source, the beacon is frozen and the two RPC operators agree. A run of `node packages/cli/dist/bin.js verify` from a checkout at block 76826189 (25 November 2026, 08:27 UTC) gave the same result, with no issue and no warning. With P9, a run at block 76844404 (25 November 2026, 13:30 UTC) gave the same again, and `step()` matched the simulator on all 64 vectors of seed 1024806469244010215 at both operators, with the processor's code equal to its pins.
 
+## Watch the circuit decide
+
+The proof covers every case the circuit can ever meet. The Decision X-ray shows one case it met on mainnet. Open [`/verify/#tx=0x1670…5357`](https://atropyle.xyz/verify/#tx=0x1670204020064e6141dd6fb69bc29ba649c77b4d8f05b1d59b45095160995357): the keeper's `distribute` call to a Drill vault in block 77,144,967 (29 November 2026, 01:00 UTC). The page reads the transaction's trace, finds the `step()` call the vault made to `ATRO`, and lights the netlist the home page draws depth by depth with the exact 23 input bits the processor received, `0x250040`: 5 missed periods against a threshold of 2, `k` = 0, not signed by the owner, window over. `ATRO` answered Grace to ReleasedInherit with the release flag, in 609,057 gas. Your browser recomputes the answer from the on-chain netlist, and X Layer, asked again, agrees.
+
+Trace from dRPC, confirmed by OKX through state and eth_call. `rpc.xlayer.tech` does not serve `debug_traceTransaction`, so the trace comes from `xlayer.drpc.org`. Three checks then use other sources: the vault's state at block 77,144,966, read through OKX, rebuilt into the same 23 bits; the same `step()` sent by `eth_call` at that block to both verification operators; and the `Released` and `StateChanged` events of the receipt. If another transaction in the same block touched the vault first, the page says so and takes the inputs from the trace alone. Each "decided" row in a vault's history opens the X-ray of its transaction. The X-ray shows the circuit's decision; who receives how much is the Solidity distribution code ([Limits](#limits)).
+
+Agents get the same report as JSON from the CLI command `atropyle explain-tx <hash>` and the MCP tool `atropyle_explain_decision`, both built on `traceDecision` in the SDK. They are newer than the 0.1.0 packages on npm; from a checkout, after the build steps above:
+
+```bash
+node packages/cli/dist/bin.js explain-tx 0x1670204020064e6141dd6fb69bc29ba649c77b4d8f05b1d59b45095160995357
+```
+
 ## Deployed contracts
 
 X Layer mainnet, chain 196, from [`deployments/xlayer.json`](deployments/xlayer.json). Deployed on 22 November 2026 between blocks 76566929 and 76567053 (08:26 to 08:28 UTC); the transactions are in [`docs/deployments.md`](docs/deployments.md).
@@ -114,8 +126,8 @@ Circuits on `ATRO`: `KofN5` is id 1, `Ge4` is id 2 and `AtropylePolicy v1` is id
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | [`@atropyle/circuits`](circuits)                              | The policy circuit, a 32-lane bitsliced simulator, the reference model and the exhaustive P1-P8 check (`verifyPolicy`)               |
 | [`@atropyle/sdk`](packages/sdk)                               | TypeScript SDK: read a vault at one block, predict its timeline with the on-chain netlist, prepare and simulate transactions, verify |
-| [`@atropyle/mcp`](packages/mcp)                               | MCP server (stdio) with seven tools: reads, simulations, verify and unsigned transactions. It never signs                            |
-| [`atropyle`](packages/cli)                                    | The CLI: `verify`, `status`, `vaults`, `simulate`, `plan`, `prepare`, `doctor` and `mcp`, with a `--json` mode for agents            |
+| [`@atropyle/mcp`](packages/mcp)                               | MCP server (stdio) with eight tools: reads, simulations, verify, decision traces and unsigned transactions. It never signs           |
+| [`atropyle`](packages/cli)                                    | The CLI: `verify`, `explain-tx`, `status`, `vaults`, `simulate`, `plan`, `prepare`, `doctor` and `mcp`, with `--json` for agents     |
 | [`atropyle-estate-planning`](skills/atropyle-estate-planning) | Agent Skill: plan heirs, guardians and timing, run a Drill, create a vault and check in                                              |
 | [`atropyle-guardian`](skills/atropyle-guardian)               | Agent Skill: verify a vault, then attest, vote for recovery or claim                                                                 |
 | [Claude Code plugin](.claude-plugin)                          | Both skills and the MCP server                                                                                                       |

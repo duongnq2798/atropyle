@@ -1,0 +1,26 @@
+Usage: atropyle explain-tx [options] <hash>
+
+what the policy circuit decided in a mined transaction: its 23 input bits and
+the state change from the trace, checked against the state, eth_call, the
+receipt and a local recomputation
+
+Arguments:
+  hash                 transaction hash
+
+Options:
+  --trace-rpc <url>    an RPC that answers debug_traceTransaction; default dRPC
+                       on X Layer
+  --verify-rpc <url>   an eth_call operator; repeat for each; replaces the
+                       deployment list
+  -h, --help           display help for command
+
+Global Options:
+  -V, --version        output the version number
+  --chain <name>       chain, default xlayer (X Layer mainnet; env:
+                       ATROPYLE_CHAIN) (choices: "xlayer", "local")
+  --rpc <url>          read RPC of that chain (env: ATROPYLE_RPC)
+  --deployment <file>  deployment JSON; wins over --chain (env:
+                       ATROPYLE_DEPLOYMENT)
+  --json               print exactly one JSON object (schemaVersion 1)
+  --no-color           print without colors
+  --verbose            log every RPC request to stderr

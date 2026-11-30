@@ -102,6 +102,12 @@ export const VerifyInputSchema = z.object({
     .optional()
     .describe('Seed of the P9 vectors, a decimal number below 2^64 (not a wallet seed); random when omitted'),
 });
+export const ExplainDecisionInputSchema = z.object({
+  tx: z
+    .string()
+    .regex(/^0x[0-9a-fA-F]{64}$/)
+    .describe('Hash of a mined transaction that called a vault: 0x and 64 hex digits'),
+});
 export const PrepareCreateVaultInputSchema = z.object({
   plan: PlanInputSchema,
   owner: addr('Owner, who signs; defaults to plan.owner').optional(),
@@ -131,6 +137,7 @@ export type ListVaultsInput = z.output<typeof ListVaultsInputSchema>;
 export type SimulateInput = z.output<typeof SimulateInputSchema>;
 export type CheckPlanInput = z.output<typeof CheckPlanInputSchema>;
 export type VerifyInput = z.output<typeof VerifyInputSchema>;
+export type ExplainDecisionInput = z.output<typeof ExplainDecisionInputSchema>;
 export type PrepareCreateVaultInput = z.output<typeof PrepareCreateVaultInputSchema>;
 export type PrepareActionInput = z.output<typeof PrepareActionInputSchema>;
 

@@ -1,5 +1,6 @@
 import {
   type CheckPlanOutput,
+  type ExplainDecisionOutput,
   type GetVaultOutput,
   iso,
   type ListVaultsOutput,
@@ -287,6 +288,68 @@ export function formatVerify(o: VerifyOutput, s: Style): string {
     ...warningLines(o.warnings, s),
     '',
     o.ok ? s.green(o.summary) : s.red(o.summary),
+    ...untrustedLines(o.untrusted),
+    '',
+  );
+  return lines.join('\n');
+}
+
+type ExplainCheck = ExplainDecisionOutput['decisions'][number]['checks']['state'];
+const labels = (ss: readonly { label: string }[]) => [...new Set(ss.map((x) => x.label))].join(', ') || '-';
+const CHECKS = [
+  ['state', 'state'],
+  ['ethCall', 'eth_call'],
+  ['receipt', 'receipt'],
+  ['recompute', 'recompute'],
+] as const;
+
+function checkMark(c: ExplainCheck, s: Style): string {
+  if (c.status === 'ok') return s.green('ok      ');
+  if (c.status === 'mismatch') return s.red('MISMATCH');
+  return s.yellow('skipped ');
+}
+
+export function formatExplainTx(o: ExplainDecisionOutput, s: Style): string {
+  const lines = [
+    s.bold(`atropyle explain-tx ${o.tx}`),
+    s.dim(
+      `chain ${o.chainId}, block ${o.blockNumber} (${when(o.blockTimestamp)}), index ${o.transactionIndex}, ${o.status}`,
+    ),
+    `Sources    trace: ${labels(o.sources.trace)}  state: ${labels(o.sources.state)}  eth_call: ${labels(o.sources.ethCall)}`,
+  ];
+  if (o.decisions.length === 0) lines.push('', 'No decision of the policy circuit in this transaction.');
+  for (const d of o.decisions) {
+    const out = [d.out.alarm && 'alarm', d.out.cancel && 'cancel', d.out.release && 'release'].filter(Boolean);
+    lines.push(
+      '',
+      s.bold(
+        `Decision ${d.index + 1}: ${d.state.name ?? d.state.code} -> ${d.next.name ?? d.next.code}  (${out.join(', ') || 'no output'})`,
+      ),
+      `Vault      ${d.vault}${d.registered === false ? s.red(' (not registered)') : ''}`,
+      `Call       ${d.call.function ?? d.call.selector} by ${d.caller}${d.applied ? '' : ' (not applied)'}`,
+      `Processor  ${d.cpu}, policy ${d.policyId}, ${BigInt(d.gas).toLocaleString('en-US')} gas`,
+      `Inputs     ${d.inputs.hex} (23 bits)`,
+    );
+    for (const f of d.inputs.fields) {
+      const value = typeof f.value === 'boolean' ? (f.value ? 'yes' : 'no') : String(f.value);
+      const bits = f.from === f.to ? `bit ${f.from}` : `bits ${f.from}-${f.to}`;
+      lines.push(`  ${f.name.padEnd(10)} ${value.padEnd(4)} ${f.binary.padStart(5)}  ${bits.padEnd(10)} ${f.meaning}`);
+    }
+    lines.push('Checks');
+    for (const [key, label] of CHECKS) {
+      const c = d.checks[key];
+      lines.push(`  ${checkMark(c, s)} ${label.padEnd(9)} ${s.dim(`(${labels(c.sources)})`)} ${c.note}`);
+    }
+    const v = d.verdict;
+    lines.push(`Verdict    ${v === 'confirmed' ? s.green(v) : v === 'mismatch' ? s.red(v) : s.yellow(v)}`);
+  }
+  // The per-decision lines are drawn above; the rest of the explanation is general.
+  lines.push('', ...o.explanation.filter((l) => !l.startsWith('Decision ') && !l.startsWith('  ')));
+  if (o.link) lines.push(`X-ray      ${o.link}`);
+  lines.push(
+    ...warningLines(o.warnings, s),
+    '',
+    o.decisions.some((d) => d.verdict === 'mismatch') ? s.red(o.summary) : s.green(o.summary),
     ...untrustedLines(o.untrusted),
     '',
   );

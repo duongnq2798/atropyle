@@ -8,6 +8,7 @@ import {
   httpTransport,
   readTransport,
   stringify,
+  TRACE_RPC_URLS,
 } from '@atropyle/sdk';
 import type { Transport } from 'viem';
 import { UsageError } from './exit';
@@ -20,6 +21,8 @@ export interface RpcChoice {
   verifyRpc?: readonly string[];
   /** Only the first operator, with the SINGLE_RPC warning (`verify --single-rpc`). */
   singleRpc?: boolean;
+  /** An RPC that answers debug_traceTransaction (`explain-tx --trace-rpc`). */
+  traceRpc?: string;
   /** false: do not check eth_chainId first (`doctor` reports it instead). */
   checkRpc?: boolean;
   /** The deployment the caller already read, so the file is not read twice (`doctor`). */
@@ -56,17 +59,27 @@ export function verifyGroups(d: Deployment, o: RpcChoice = {}): string[][] {
 export async function sdkOptionsFor(g: Globals, io: Io, o: RpcChoice = {}): Promise<AtropyleOptions> {
   const d = o.deployment ?? (await deploymentFor(g, io));
   for (const u of o.verifyRpc ?? []) if (!URL.canParse(u)) throw new UsageError('--verify-rpc is not a valid URL.');
+  if (o.traceRpc !== undefined && !URL.canParse(o.traceRpc)) throw new UsageError('--trace-rpc is not a valid URL.');
   if (o.checkRpc !== false) {
-    for (const u of [...(g.rpc ? [g.rpc] : []), ...(o.verifyRpc ?? [])])
+    for (const u of [...(g.rpc ? [g.rpc] : []), ...(o.verifyRpc ?? []), ...(o.traceRpc ? [o.traceRpc] : [])])
       await assertRpcChain(u, d.chainId, { fetch: io.fetch });
   }
   const wrap = (t: Transport, label: string) => (g.verbose ? logged(t, label, io) : t);
   const read = g.rpc ? httpTransport(g.rpc) : g.verbose ? readTransport([...d.rpcUrls]) : undefined;
   const custom = (o.verifyRpc?.length ?? 0) > 0 || o.singleRpc === true || g.verbose;
   const operators = verifyGroups(d, o);
+  // The trace: --trace-rpc, else the chain's tracing RPC, else --rpc, else the SDK's default (the read RPCs).
+  const builtInTrace = TRACE_RPC_URLS[d.chainId];
+  const traceUrl = o.traceRpc ?? (builtInTrace ? undefined : g.rpc);
+  const trace = traceUrl
+    ? httpTransport(traceUrl)
+    : g.verbose
+      ? readTransport([...(builtInTrace ?? d.rpcUrls)])
+      : undefined;
   return {
     chain: d,
     ...(read ? { transport: wrap(read, 'read') } : {}),
+    ...(trace ? { traceTransport: wrap(trace, 'trace') } : {}),
     ...(custom
       ? {
           verifyTransports: operators.map((grp, i) =>

@@ -475,3 +475,112 @@ export const IntegrityOutputSchema = z.object({
 export type PolicyStatus = z.output<typeof PolicyStatusSchema>;
 export type VerifyOutput = z.output<typeof VerifyOutputSchema>;
 export type IntegrityOutput = z.output<typeof IntegrityOutputSchema>;
+
+// ---- explain a decision (traceDecision) ----
+
+export const DecisionSourceSchema = z.object({
+  label: z.string().describe('Short name of the operator: dRPC, OKX, local node, a host name, or "this SDK"'),
+  host: z.string().nullable().describe('Host name of the RPC; null for the SDK itself. URLs are never printed'),
+});
+const DecisionStateSchema = z.object({
+  code: IntSchema,
+  name: StateNameSchema.nullable().describe('null when the code is none of the five states'),
+});
+const DecisionCheckSchema = z.object({
+  status: z.enum(['ok', 'mismatch', 'skipped']),
+  sources: z.array(DecisionSourceSchema),
+  blockNumber: UintSchema.nullable().describe('The block the check read at; null when it read no block'),
+  seen: z
+    .object({
+      state: IntSchema.nullable(),
+      inputs: IntSchema.nullable(),
+      next: IntSchema.nullable(),
+      out: IntSchema.nullable(),
+    })
+    .describe("What this check's source says, in the terms of the trace; null where it does not read the value"),
+  differs: z
+    .array(z.string())
+    .describe('What differs from the trace: state, next, out, event, operators, call or inputs.<field>'),
+  note: z.string().describe('Plain English: what was compared, or why it was skipped or differs'),
+  error: ErrorJsonSchema.shape.code.nullable().describe('The error code when a source did not answer'),
+});
+export const DecisionSchema = z.object({
+  index: IntSchema.describe('Position among the decisions of this transaction, in execution order'),
+  vault: AddressSchema,
+  caller: AddressSchema.describe('msg.sender of the vault call that made this decision'),
+  call: z.object({ function: z.string().nullable(), selector: HexSchema }),
+  applied: z.boolean().describe('The vault acted on the answer: the call did not revert and was not a status() read'),
+  cpu: AddressSchema,
+  policyId: UintSchema,
+  matchesDeployment: z.boolean(),
+  registered: z.boolean().nullable().describe('factory.isVault(vault) at the block; null when the read failed'),
+  state: DecisionStateSchema,
+  next: DecisionStateSchema,
+  out: z.object({ code: IntSchema, alarm: z.boolean(), cancel: z.boolean(), release: z.boolean() }),
+  inputs: z.object({
+    word: IntSchema.describe('The 23-bit input word (bit 0 = idle bit 0)'),
+    hex: HexSchema.describe('The 3 bytes the processor received, little-endian'),
+    bits: z.array(z.union([z.literal(0), z.literal(1)])).describe('bits[i] is wire bit i, the netlist input pin i'),
+    fields: z.array(
+      z.object({
+        name: z.enum(['idle', 'threshold', 'inhVotes', 'recVotes', 'k', 'alive', 'windowDone']),
+        from: IntSchema,
+        to: IntSchema,
+        value: z.union([IntSchema, z.boolean()]),
+        binary: z.string().describe('The bits of the field, most significant first'),
+        meaning: z.string(),
+      }),
+    ),
+    values: PolicyInputsSchema,
+  }),
+  flags: z
+    .object({
+      inheritQuorum: z.boolean(),
+      recoveryQuorum: z.boolean(),
+      late: z.boolean(),
+      maxed: z.boolean(),
+      alive: z.boolean(),
+      windowDone: z.boolean(),
+      kPositive: z.boolean(),
+    })
+    .describe('The signals the circuit derives from the inputs'),
+  gas: UintSchema.describe('gasUsed of the step() call itself, from the trace'),
+  touchedBefore: z
+    .boolean()
+    .describe('The vault was touched earlier in the block or the transaction: the inputs come from the trace alone'),
+  checks: z.object({
+    state: DecisionCheckSchema.describe('The vault state at the previous block, rebuilt into the inputs'),
+    ethCall: DecisionCheckSchema.describe('The same step() by eth_call at the previous block, on every operator'),
+    receipt: DecisionCheckSchema.describe('The policy events of the receipt'),
+    recompute: DecisionCheckSchema.describe('The on-chain netlist simulated on this machine'),
+  }),
+  verdict: z.enum(['confirmed', 'partial', 'mismatch']),
+});
+export const ExplainDecisionOutputSchema = z.object({
+  schemaVersion: SchemaVersionSchema,
+  tx: HexSchema,
+  chainId: IntSchema,
+  blockNumber: UintSchema,
+  blockTimestamp: UintSchema,
+  transactionIndex: IntSchema,
+  status: z.enum(['success', 'reverted']),
+  from: AddressSchema,
+  to: AddressSchema.nullable(),
+  sources: z.object({
+    trace: z.array(DecisionSourceSchema).describe('Answered debug_traceTransaction'),
+    state: z.array(DecisionSourceSchema).describe('Gave the vault state and the receipt'),
+    ethCall: z.array(DecisionSourceSchema).describe('Answered eth_call of step()'),
+  }),
+  decisions: z.array(DecisionSchema).describe('Every step() call a vault made to the processor, in execution order'),
+  confirmed: z.boolean().describe('Every decision is confirmed by all four checks; false when there is none'),
+  link: z
+    .string()
+    .nullable()
+    .describe(
+      'The Decision X-ray of this transaction in the Atropyle web app; null when the deployment has no web app',
+    ),
+  explanation: z.array(z.string()),
+  ...tail,
+});
+
+export type ExplainDecisionOutput = z.output<typeof ExplainDecisionOutputSchema>;
