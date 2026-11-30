@@ -6,6 +6,8 @@ import { messages as guardian } from '../../src/messages/guardian.messages';
 import { messages as heir } from '../../src/messages/heir.messages';
 import { messages as history } from '../../src/messages/history.messages';
 import { messages as labels } from '../../src/messages/labels.messages';
+import { messages as sabotage } from '../../src/messages/sabotage.messages';
+import { messages as sabotageShell } from '../../src/messages/sabotage-shell.messages';
 import { messages as sign } from '../../src/messages/sign.messages';
 import { messages as standing } from '../../src/messages/standing.messages';
 import { messages as subscribe } from '../../src/messages/subscribe.messages';
@@ -36,6 +38,8 @@ const FILES: readonly (readonly [string, Dict])[] = [
   ['action-runner', actionRunner],
   ['xray', xray],
   ['xray-shell', xrayShell],
+  ['sabotage', sabotage],
+  ['sabotage-shell', sabotageShell],
 ];
 
 /** Headings that read as a sentence (a verdict in the display voice), beyond the short labels found by their shape. */
@@ -43,6 +47,9 @@ const SENTENCE_HEADINGS: Readonly<Record<string, readonly string[]>> = {
   'verify-page': ['overallOk', 'overallNo', 'overallFail'],
   verify: ['overallOk'],
   xray: ['confirmedTitle', 'partialTitle', 'mismatchTitle', 'notVaultTitle'],
+  // WOW Pick 3: the verdict of a break (its stories are checked by sabotage.test.ts).
+  sabotage: ['redundantTitle'],
+  'sabotage-shell': ['title', 'eyebrow'],
 };
 
 /**

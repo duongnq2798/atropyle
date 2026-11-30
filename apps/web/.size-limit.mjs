@@ -9,7 +9,12 @@ const ROUTE_LIMIT = '240 kB';
 // WOW Pick 2 raised the total from 900 to 920 kB: the Decision X-ray (/verify/#tx=) is a lazy chunk of about 11 kB
 // (its report, both languages, the policy program and the drawing's nodes) that no first load carries, and its
 // shared modules add a few copies (next.config.mjs, minChunkSize). The site measured 890.9 kB before it.
-const TOTAL_LIMIT = '920 kB';
+// WOW Pick 3 raised it to 930 kB: Sabotage (/proof/#sabotage=) adds about 19 kB, of which the lab is a lazy chunk of
+// about 8.7 kB (the drawing, the map of the broken copy, the verdict, both languages and the 32 stories in Vietnamese),
+// the run of a break grows the proof worker and its circuits chunk by about 4.5 kB (mutate, faultPath, storyOf and
+// mutantDiff), and the frame and controls add 4.4 kB to the first load of /proof/ only; `/` gains nothing. The site
+// measured 907.8 kB before it, 926.8 kB after.
+const TOTAL_LIMIT = '930 kB';
 
 /**
  * The build to measure, relative to apps/web: out/ by default. CI also measures the vercel build of
