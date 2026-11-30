@@ -44,8 +44,8 @@ function expectThat(ok, what) {
 
 const tools = inspect('--method', 'tools/list').tools.map((t) => t.name);
 expectThat(
-  tools.length === 7 && tools.every((n) => n.startsWith('atropyle_')),
-  `expected 7 atropyle_* tools, got ${tools.join(', ')}`,
+  tools.length === 8 && tools.every((n) => n.startsWith('atropyle_')),
+  `expected 8 atropyle_* tools, got ${tools.join(', ')}`,
 );
 const prompts = inspect('--method', 'prompts/list')
   .prompts.map((p) => p.name)
