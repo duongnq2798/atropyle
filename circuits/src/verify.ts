@@ -65,12 +65,8 @@ export function verifyPolicy(p: Program, opts: VerifyOptions = {}): VerifyReport
   for (let blk = 0; blk < blocks; blk++) {
     for (let i = 2; i < 23; i++) inputs[i] = (blk >>> (i - 2)) & 1 ? -1 : 0;
     runLanes(p, state, inputs, buf);
-    const n0 = buf.next[0],
-      n1 = buf.next[1],
-      n2 = buf.next[2];
-    const o0 = buf.out[0],
-      o1 = buf.out[1],
-      o2 = buf.out[2];
+    const n0 = buf.next[0], n1 = buf.next[1], n2 = buf.next[2];
+    const o0 = buf.out[0], o1 = buf.out[1], o2 = buf.out[2];
     for (let lane = 0; lane < 32; lane++) {
       const combo = (blk << 5) | lane;
       const s = combo & 7;
@@ -83,15 +79,7 @@ export function verifyPolicy(p: Program, opts: VerifyOptions = {}): VerifyReport
       if (bad) mismatches++;
       for (let j = 0; vio !== 0 && j < 7; j++) if (vio & (1 << j)) counts[j]++;
       if ((bad || vio !== 0) && firstFailures.length < maxFailures) {
-        firstFailures.push({
-          state: s,
-          inputs: v,
-          next,
-          out,
-          expectNext: code & 7,
-          expectOut: code >>> 3,
-          violations: vio,
-        });
+        firstFailures.push({ state: s, inputs: v, next, out, expectNext: code & 7, expectOut: code >>> 3, violations: vio });
       }
     }
     if (opts.onProgress && ((blk + 1) % every === 0 || blk + 1 === blocks)) opts.onProgress(blk + 1, blocks);
