@@ -6,6 +6,7 @@ import { LICENSE_URL, REPO_URL, X_URL, XLAYER_URL } from '@/lib/links';
 import { messages as shell } from '@/messages/shell.messages';
 import { messages as ui } from '@/messages/ui.messages';
 import { LIMITS_HREF, ROUTES } from '@/routes';
+import { SuccessionSlot } from '@/succession/slot';
 import { ExternalLink } from '@/ui/external-link';
 import { NavLink } from './nav-link';
 import { Wordmark } from './wordmark';
@@ -88,6 +89,8 @@ export function Footer() {
             <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-ink">{u('onchainBadge')}</span>
           )}
         </div>
+        {/* WOW Pick 5: last in the footer, so nothing moves when it appears after its chain read (CLS 0). */}
+        {process.env.NEXT_PUBLIC_SHOWCASE ? <SuccessionSlot place="footer" /> : null}
       </div>
     </footer>
   );

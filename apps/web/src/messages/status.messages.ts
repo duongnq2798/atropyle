@@ -121,6 +121,7 @@ export const messages = defineMessages(
     // Backend
     backendTitle: 'Atropyle backend',
     backendOff: 'This copy of the site has no backend: no email alerts and no index, and nothing here depends on one.',
+    backendLink: 'The backend and its health are only on {host}',
     backendNone: 'This build has no backend address set.',
     healthIndexer: 'Index',
     healthIntegrity: 'Contract check',
@@ -251,6 +252,7 @@ export const messages = defineMessages(
     backendTitle: 'Backend của Atropyle',
     backendOff:
       'Bản site này không có backend: không có cảnh báo email, không có chỉ mục, và không gì ở đây phụ thuộc vào backend.',
+    backendLink: 'Backend và tình trạng của nó chỉ có trên {host}',
     backendNone: 'Bản build này chưa đặt địa chỉ backend.',
     healthIndexer: glue('Chỉ~mục'),
     healthIntegrity: glue('Kiểm hợp~đồng'),

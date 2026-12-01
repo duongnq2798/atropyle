@@ -576,6 +576,20 @@ export function HealthSkeleton() {
   );
 }
 
+/**
+ * The DeWEB build has no backend (spec §2): the index, the keeper's health and the email alerts exist only on the main
+ * site, whose own /status/ this links when the deployment names it (`webUrl`). A plain link, so this costs the site's
+ * script budget almost nothing.
+ */
+function mainStatus(webUrl: string | null | undefined): URL | null {
+  try {
+    const u = new URL('status/', webUrl ?? '');
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u : null;
+  } catch {
+    return null;
+  }
+}
+
 export function StatusPage() {
   const t = useT(status);
   const { lang } = useLang();
@@ -642,8 +656,23 @@ export function StatusPage() {
       : null;
 
   let backend: ReactNode;
-  if (!IS_VERCEL) backend = <p data-testid="status-backend-off">{t('backendOff')}</p>;
-  else if (rows) backend = <HealthList rows={rows} />;
+  const main = IS_VERCEL ? null : mainStatus(s?.deployment.webUrl);
+  if (!IS_VERCEL) {
+    backend = (
+      <p data-testid="status-backend-off">
+        {t('backendOff')}{' '}
+        {main ? (
+          <a
+            data-testid="status-backend-link"
+            href={main.href}
+            className="font-medium text-ink underline decoration-line-strong underline-offset-4"
+          >
+            {t('backendLink', { host: main.host })}
+          </a>
+        ) : null}
+      </p>
+    );
+  } else if (rows) backend = <HealthList rows={rows} />;
   else if (health.isError) backend = <ErrorBox error={health.error} onRetry={() => void health.refetch()} />;
   else if (health.fetchStatus === 'idle') backend = <p data-testid="status-backend-none">{t('backendNone')}</p>;
   else backend = <HealthSkeleton />;

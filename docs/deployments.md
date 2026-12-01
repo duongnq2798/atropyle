@@ -289,6 +289,20 @@ Report the result of each item to Claude. If item 2, 3 or 4 fails, Claude opens 
 
 Once `apps/docs` exists: [CLAUDE] runs `npm run site:build -- --target deweb`. If it reports the docs are not clean, record the list of errors for Plan 6 and keep the web-only build. If they are clean, redo step 5 (`--emit`, the `show()` check, the broadcast with the user's keystore) and step 7. There is no operator and no key to set up.
 
+#### 10. The site's own succession (showcase vault)
+
+The anchor circuit NFT can sit under an Atropyle vault like any other asset: whoever holds the circuit NFT controls the container (ERC-6551), and so the site in it. The vault holds an approval for the NFT, never the NFT.
+
+1. [USER] Creates a vault (not a Drill) from the deployer wallet that lists the anchor circuit (`ATRO`, `DEWEB_TOKEN_ID`) as an ERC-721 asset, and approves the vault for it, signing in their own wallet as for any vault.
+2. [CLAUDE] Records it (read-only chain reads):
+
+   ```bash
+   npm run deweb:site -- --cpu $ATRO_CPU --token-id $DEWEB_TOKEN_ID --showcase-vault <vault address>
+   ```
+
+   It stops unless the factory registered the vault, the vault is neither released nor a Drill, it lists the circuit NFT, and its coverage of the NFT is 1 (the approval is in place). It writes `showcaseVault` into `deployments/deweb.json`; later runs keep it while the container is the same.
+3. [CLAUDE] Rebuilds both targets (`npm run site:build -- --target deweb`, then step 5 for the DeWEB copy; Vercel builds from `main`). The footer of every page and the section "This site's own succession" on `/proof/` read the vault after the page is idle and appear only when that read confirms it. Until then, and whenever it does not confirm (released, a Drill, the approval revoked, a failed read), they show nothing.
+
 ## Vercel (production)
 
 [USER] The root `vercel.json` builds the site; nothing else is configured in code. In the Vercel project (repository root as the root directory):

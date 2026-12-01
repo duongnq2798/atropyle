@@ -53,7 +53,10 @@ export const webOutOf = (root: string): string => join(root, 'apps', 'web', 'out
  */
 export function webEnv(target: SiteTarget, withDocs: boolean, base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...base, NEXT_PUBLIC_TARGET: target, NEXT_PUBLIC_CHAIN: 'xlayer' };
-  for (const key of ['NEXT_PUBLIC_DEPLOYMENT', 'NEXT_PUBLIC_DOCS_PATH', 'ATROPYLE_E2E']) delete env[key];
+  // ATROPYLE_DEWEB_JSON points a test build at a fixture: a site build reads deployments/deweb.json only.
+  for (const key of ['NEXT_PUBLIC_DEPLOYMENT', 'NEXT_PUBLIC_DOCS_PATH', 'ATROPYLE_E2E', 'ATROPYLE_DEWEB_JSON']) {
+    delete env[key];
+  }
   if (target === 'deweb') {
     delete env.NEXT_PUBLIC_API_URL;
     if (withDocs) env.NEXT_PUBLIC_DOCS_PATH = DOCS_BASE.deweb;
