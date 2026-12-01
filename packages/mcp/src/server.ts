@@ -15,6 +15,8 @@ import {
   explainDecision,
   type GetVaultInput,
   getVault,
+  type InspectTapeoutInput,
+  inspectTapeoutAsset,
   integrityOutput,
   type ListVaultsInput,
   listVaults,
@@ -91,6 +93,8 @@ export function buildMcpServer(atro: AtropyleClient, o: AtropyleMcpOptions): Mcp
     atropyle_check_plan: (a) => checkPlan(atro, a as CheckPlanInput),
     atropyle_verify: (a, ctx) => verify(atro, a as VerifyInput, { onProgress: progressOf(ctx) }),
     atropyle_explain_decision: (a) => explainDecision(atro, a as ExplainDecisionInput),
+    atropyle_inspect_tapeout_asset: (a) =>
+      inspectTapeoutAsset(atro, a as InspectTapeoutInput, { transports: o.sdk.verifyTransports }),
     // webUrl is not in the tool schemas; passing undefined keeps it out even if a schema change lets it through.
     atropyle_prepare_create_vault: (a) =>
       prepareCreateVault(atro, { ...(a as PrepareCreateVaultInput), webUrl: undefined }),

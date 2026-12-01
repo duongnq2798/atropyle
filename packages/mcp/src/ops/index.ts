@@ -6,6 +6,7 @@ export * from './prepare';
 export * from './read';
 export * from './rpc';
 export * from './schemas';
+export * from './tapeout';
 export * from './text';
 export * from './untrusted';
 export * from './verify';

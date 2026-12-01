@@ -148,15 +148,15 @@ Circuits on `ATRO`: `KofN5` is id 1, `Ge4` is id 2 and `AtropylePolicy v1` is id
 
 ## Packages
 
-| Package                                                       | What it is                                                                                                                           |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| [`@atropyle/circuits`](circuits)                              | The policy circuit, a 32-lane bitsliced simulator, the reference model and the exhaustive P1-P8 check (`verifyPolicy`)               |
-| [`@atropyle/sdk`](packages/sdk)                               | TypeScript SDK: read a vault at one block, predict its timeline with the on-chain netlist, prepare and simulate transactions, verify |
-| [`@atropyle/mcp`](packages/mcp)                               | MCP server (stdio) with eight tools: reads, simulations, verify, decision traces and unsigned transactions. It never signs           |
-| [`atropyle`](packages/cli)                                    | The CLI: `verify`, `explain-tx`, `status`, `vaults`, `simulate`, `plan`, `prepare`, `doctor` and `mcp`, with `--json` for agents     |
-| [`atropyle-estate-planning`](skills/atropyle-estate-planning) | Agent Skill: plan heirs, guardians and timing, run a Drill, create a vault and check in                                              |
-| [`atropyle-guardian`](skills/atropyle-guardian)               | Agent Skill: verify a vault, then attest, vote for recovery or claim                                                                 |
-| [Claude Code plugin](.claude-plugin)                          | Both skills and the MCP server                                                                                                       |
+| Package                                                       | What it is                                                                                                                                          |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@atropyle/circuits`](circuits)                              | The policy circuit, a 32-lane bitsliced simulator, the reference model and the exhaustive P1-P8 check (`verifyPolicy`)                              |
+| [`@atropyle/sdk`](packages/sdk)                               | TypeScript SDK: read a vault at one block, predict its timeline with the on-chain netlist, prepare and simulate transactions, verify                |
+| [`@atropyle/mcp`](packages/mcp)                               | MCP server (stdio) with nine tools: reads, simulations, verify, decision traces, TapeOut assets and unsigned transactions. It never signs           |
+| [`atropyle`](packages/cli)                                    | The CLI: `verify`, `explain-tx`, `inspect-tapeout`, `status`, `vaults`, `simulate`, `plan`, `prepare`, `doctor` and `mcp`, with `--json` for agents |
+| [`atropyle-estate-planning`](skills/atropyle-estate-planning) | Agent Skill: plan heirs, guardians and timing, run a Drill, create a vault and check in                                                             |
+| [`atropyle-guardian`](skills/atropyle-guardian)               | Agent Skill: verify a vault, then attest, vote for recovery or claim                                                                                |
+| [Claude Code plugin](.claude-plugin)                          | Both skills and the MCP server                                                                                                                      |
 
 None of them asks for a private key: they prepare transactions, and you sign in your own wallet. The four packages are on npm at version 0.1.0: [`@atropyle/circuits`](https://www.npmjs.com/package/@atropyle/circuits), [`@atropyle/sdk`](https://www.npmjs.com/package/@atropyle/sdk), [`@atropyle/mcp`](https://www.npmjs.com/package/@atropyle/mcp) and [`atropyle`](https://www.npmjs.com/package/atropyle). The two skills and the Claude Code plugin, at 0.1.0 too, install from this repository.
 

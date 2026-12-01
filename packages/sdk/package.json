@@ -42,6 +42,10 @@
       "import": "./dist/verify.js",
       "require": "./dist/verify.cjs"
     },
+    "./tapeout": {
+      "import": "./dist/tapeout.js",
+      "require": "./dist/tapeout.cjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

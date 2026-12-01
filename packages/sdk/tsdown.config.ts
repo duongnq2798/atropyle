@@ -6,6 +6,8 @@ export default defineConfig({
     plan: 'src/plan/index.ts',
     handoff: 'src/handoff/index.ts',
     verify: 'src/verify/index.ts',
+    // WOW Pick 5: its own entry, which the main entry never imports, so no app that only reads vaults bundles it.
+    tapeout: 'src/read/tapeout-asset.ts',
   },
   format: ['esm', 'cjs'],
   // "type": "module": ESM as .js/.d.ts, CommonJS as .cjs/.d.cts, matching the exports map.

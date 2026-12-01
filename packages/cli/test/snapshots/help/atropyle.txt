@@ -28,6 +28,10 @@ Commands:
                                        the state change from the trace, checked
                                        against the state, eth_call, the receipt
                                        and a local recomputation
+  inspect-tapeout [options] <ref>      a TapeOut circuit as an asset: who holds
+                                       its NFT, its ERC-6551 container, the
+                                       DeWEB site files in it and its balances,
+                                       read through two RPC operators
   status [options] <vault>             state, deadlines, timeline, coverage and
                                        the roles of --as in a vault
   vaults <account>                     vaults where an account is owner, heir or

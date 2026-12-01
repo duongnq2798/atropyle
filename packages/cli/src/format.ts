@@ -2,6 +2,7 @@ import {
   type CheckPlanOutput,
   type ExplainDecisionOutput,
   type GetVaultOutput,
+  type InspectTapeoutOutput,
   iso,
   type ListVaultsOutput,
   OKX_NOTE,
@@ -363,5 +364,41 @@ export function formatExplainTx(o: ExplainDecisionOutput, s: Style): string {
     ...untrustedLines(o.untrusted),
     '',
   );
+  return lines.join('\n');
+}
+
+/**
+ * Chain text (file paths, content types, token and NFT names) stays in the untrusted block at the end: the lines above
+ * name files by number and tokens by address.
+ */
+export function formatInspectTapeout(o: InspectTapeoutOutput, s: Style): string {
+  const day = (t: string) => (t === '0' ? 'never' : when(t).slice(0, 10));
+  const lines = [
+    s.bold(`atropyle inspect-tapeout ${o.name ?? `${o.processor}:${o.circuitId}`}`),
+    s.dim(
+      `chain ${o.chainId}, block ${o.blockNumber}, ${o.rpcs} RPC operators agree (${o.operators.map((g) => g.join(' | ')).join(', ')})`,
+    ),
+    '',
+    `Circuit    #${o.circuitId} on processor ${o.processor}${o.processorIndex === null ? '' : ` (factory index ${o.processorIndex})`}`,
+    `Holder     ${o.nft.owner}`,
+    `Container  ${o.container.address}${o.container.deployed ? `, owner() ${o.container.owner}` : s.yellow(', not deployed')}${o.container.tokenMatches === false ? s.red(' (token() names another circuit)') : ''}`,
+    `           ${o.control}`,
+  ];
+  if (o.gatewayUrl) lines.push(`Gateway    ${o.gatewayUrl}`);
+  if (o.site.opened) {
+    const live = o.site.nameLive ?? o.site.live;
+    lines.push(
+      `Site       ${o.site.fileCount} files, ${live ? s.green('live') : s.yellow('not live')}, paid until ${day(o.site.paidUntil)} (paths and types are in the block at the end)`,
+    );
+    o.site.files.forEach((f, i) => {
+      lines.push(`  file ${String(i).padEnd(4)} ${String(f.size).padStart(8)} B  sha256 ${f.sha256}`);
+    });
+    if (o.site.truncated) lines.push(s.dim(`  ... ${o.site.fileCount - o.site.files.length} more (--files)`));
+  } else {
+    lines.push('Site       none in the DeWEB SiteRegistry');
+  }
+  lines.push(`Balances   ${formatUnits(BigInt(o.balances.native), 18)} OKB`);
+  for (const t of o.balances.tokens) lines.push(`           ${amount(t.balance, t.decimals)} of token ${t.token}`);
+  lines.push(...warningLines(o.warnings, s), '', o.summary, ...untrustedLines(o.untrusted), '');
   return lines.join('\n');
 }

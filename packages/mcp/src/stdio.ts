@@ -5,7 +5,7 @@ type StdioModule = typeof import('@modelcontextprotocol/server/stdio');
 /** Not a string literal: a Worker bundler must not follow this import (decision 8). */
 const STDIO_MODULE = '@modelcontextprotocol/server/stdio';
 
-/** Serves the 8 tools on stdin/stdout. Only JSON-RPC goes to stdout. */
+/** Serves the 9 tools on stdin/stdout. Only JSON-RPC goes to stdout. */
 export async function runStdio(o: Partial<AtropyleMcpOptions> = {}): Promise<void> {
   const opts: AtropyleMcpOptions = { ...o, sdk: o.sdk ?? { chain: 'xlayer' } };
   // One SDK client for every factory call: serveStdio may build the server twice (discover, then legacy fallback),
