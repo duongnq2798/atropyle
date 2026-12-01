@@ -45,6 +45,8 @@ There is no operator wallet and no key in the repository. The only signer is the
 
 Every `forge`, `cast` and `curl` command below runs in Git Bash. The `npm run` commands run at the repository root, and the `forge script` commands run in `contracts/`.
 
+The `forge script` commands of scripts 06 and 07 carry `--evm-version cancun`: the SiteRegistry implementation uses the Cancun opcode `MCOPY`, and `contracts/foundry.toml` compiles for `shanghai` (the bytecode of the deployed Atropyle contracts). Without the flag, forge's local simulation stops every SiteRegistry call (`NotActivated`, or `CallFailed(0, 0x)` in script 07) and sends nothing. The scripts deploy no contract, so the flag changes nothing on chain. forge recompiles once when the flag changes, and again at the next plain `forge build`.
+
 ### Runbook
 
 Steps marked [USER] run in the maintainer's own terminal, with the deployer keystore. Steps marked [CLAUDE] only read the chain or send to a local anvil fork, so an agent can run them.
@@ -94,10 +96,10 @@ export DEPLOYER=<deployer address> ATRO_CPU=<ATRO address>
 cast rpc anvil_impersonateAccount $DEPLOYER --rpc-url $FORK
 cd contracts
 # pass 1: tape out the anchor circuit
-forge script script/06_DewebSite.s.sol --rpc-url $FORK --unlocked --sender $DEPLOYER --broadcast --slow
+forge script script/06_DewebSite.s.sol --evm-version cancun --rpc-url $FORK --unlocked --sender $DEPLOYER --broadcast --slow
 # set DEWEB_TOKEN_ID to the id that pass 1 prints, then pass 2: open the container
 export DEWEB_TOKEN_ID=<n>
-forge script script/06_DewebSite.s.sol --rpc-url $FORK --unlocked --sender $DEPLOYER --broadcast --slow
+forge script script/06_DewebSite.s.sol --evm-version cancun --rpc-url $FORK --unlocked --sender $DEPLOYER --broadcast --slow
 cd ..
 ```
 
@@ -119,8 +121,8 @@ npm run deweb:publish -- --emit contracts/deweb-calls/fork.json --rpc $FORK --si
 export FORK=http://127.0.0.1:8546
 export DEPLOYER=<deployer address>
 cd contracts
-DEWEB_CALLS=deweb-calls/fork.json forge script script/07_DewebPublish.s.sol --sig 'show()' --rpc-url $FORK
-DEWEB_CALLS=deweb-calls/fork.json DEWEB_KECCAK=0x<hash> forge script script/07_DewebPublish.s.sol --rpc-url $FORK --unlocked --sender $DEPLOYER --broadcast --slow
+DEWEB_CALLS=deweb-calls/fork.json forge script script/07_DewebPublish.s.sol --evm-version cancun --sig 'show()' --rpc-url $FORK
+DEWEB_CALLS=deweb-calls/fork.json DEWEB_KECCAK=0x<hash> forge script script/07_DewebPublish.s.sol --evm-version cancun --rpc-url $FORK --unlocked --sender $DEPLOYER --broadcast --slow
 cd ..
 ```
 
@@ -155,7 +157,7 @@ In the user's terminal, with the same keystore as Plan 1. The script runs in two
 export DEPLOYER=<deployer address> ATRO_CPU=<ATRO address>
 cd contracts
 # pass 1: tape out the anchor circuit (run it only ONCE)
-forge script script/06_DewebSite.s.sol --rpc-url xlayer --account atropyle-deployer --sender $DEPLOYER --broadcast --slow
+forge script script/06_DewebSite.s.sol --evm-version cancun --rpc-url xlayer --account atropyle-deployer --sender $DEPLOYER --broadcast --slow
 ```
 
 Pass 1 prints `export DEWEB_TOKEN_ID=<n>`. That id comes from the simulation, so check it on chain before going on: `cast call $ATRO_CPU 'ownerOf(uint256)(address)' <n> --rpc-url https://rpc.xlayer.tech` must return the deployer address.
@@ -167,7 +169,7 @@ export DEPLOYER=<deployer address> ATRO_CPU=<ATRO address>
 cd contracts
 export DEWEB_TOKEN_ID=<n>
 # pass 2: open the container (0.08 OKB)
-forge script script/06_DewebSite.s.sol --rpc-url xlayer --account atropyle-deployer --sender $DEPLOYER --broadcast --slow
+forge script script/06_DewebSite.s.sol --evm-version cancun --rpc-url xlayer --account atropyle-deployer --sender $DEPLOYER --broadcast --slow
 ```
 
 Pass 2 refuses to run if the circuit does not belong to `DEPLOYER` or its netlist is not the anchor circuit, and skips `open` if the container already exists. Pass 2 prints `export DEWEB_CONTAINER=<address>`.
@@ -225,12 +227,12 @@ npm run deweb:publish -- --emit contracts/deweb-calls/site.json
 1. Run the `show()` check that `--emit` printed. It needs no key, sends nothing, and prints the keccak256 plus one line per call (target, function name, path):
    ```bash
    cd contracts
-   DEWEB_CALLS=deweb-calls/site.json forge script script/07_DewebPublish.s.sol --sig 'show()' --rpc-url 'https://rpc.xlayer.tech'
+   DEWEB_CALLS=deweb-calls/site.json forge script script/07_DewebPublish.s.sol --evm-version cancun --sig 'show()' --rpc-url 'https://rpc.xlayer.tech'
    ```
 2. Compare that keccak256 with the keccak256 that `--emit` printed. If they differ, stop.
 3. Still in `contracts/`, run the broadcast command (with `DEWEB_KECCAK`). If the file differs from the one checked, forge stops with `HashMismatch` or `NoExpectedHash` and sends nothing:
    ```bash
-   DEWEB_CALLS=deweb-calls/site.json DEWEB_KECCAK=0x<hash> forge script script/07_DewebPublish.s.sol --rpc-url 'https://rpc.xlayer.tech' --account atropyle-deployer --broadcast --slow
+   DEWEB_CALLS=deweb-calls/site.json DEWEB_KECCAK=0x<hash> forge script script/07_DewebPublish.s.sol --evm-version cancun --rpc-url 'https://rpc.xlayer.tech' --account atropyle-deployer --broadcast --slow
    ```
 4. Delete the file of the part just sent: `rm contracts/deweb-calls/site.json` (from the repository root) or `rm deweb-calls/site.json` (in `contracts/`).
 

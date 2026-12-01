@@ -235,10 +235,10 @@ describe.skipIf(!FORK)('DeWEB on an X Layer fork', () => {
     const hash = keccak256(readFileSync(join(ROOT, file)));
     expect(emit.stdout).toContain(`keccak256 of ${file}: ${hash}`);
     expect(emit.stdout).toContain(
-      `DEWEB_CALLS=deweb-calls/${name} forge script script/07_DewebPublish.s.sol --sig 'show()' --rpc-url '${anvil.url}'`,
+      `DEWEB_CALLS=deweb-calls/${name} forge script script/07_DewebPublish.s.sol --evm-version cancun --sig 'show()' --rpc-url '${anvil.url}'`,
     );
     expect(emit.stdout).toContain(
-      `DEWEB_CALLS=deweb-calls/${name} DEWEB_KECCAK=${hash} forge script script/07_DewebPublish.s.sol --rpc-url '${anvil.url}' --account atropyle-deployer --broadcast --slow`,
+      `DEWEB_CALLS=deweb-calls/${name} DEWEB_KECCAK=${hash} forge script script/07_DewebPublish.s.sol --evm-version cancun --rpc-url '${anvil.url}' --account atropyle-deployer --broadcast --slow`,
     );
     expect(await c.getTransactionCount({ address: holder })).toBe(nonce);
     const json = JSON.parse(readFileSync(join(ROOT, file), 'utf8')) as { calls: Hex };
@@ -255,6 +255,8 @@ describe.skipIf(!FORK)('DeWEB on an X Layer fork', () => {
         [
           'script',
           'script/07_DewebPublish.s.sol',
+          '--evm-version',
+          'cancun',
           '--rpc-url',
           anvil.url,
           '--cache-path',

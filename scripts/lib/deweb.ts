@@ -460,10 +460,18 @@ export function shQuote(value: string): string {
   return `'${value.replaceAll("'", "'\\''")}'`;
 }
 
+/**
+ * The SiteRegistry implementation on X Layer uses MCOPY (Cancun), and contracts/foundry.toml compiles for shanghai
+ * (the deployed Atropyle bytecode). Under shanghai, forge's local EVM stops every registry call with NotActivated
+ * before anything is sent, so every forge run that touches the registry runs the Cancun EVM. This changes nothing
+ * on chain: the scripts deploy no contract.
+ */
+const FORGE_EVM = '--evm-version cancun';
+
 /** Run from contracts/ first: it needs no key, sends nothing, and prints the file's keccak256 and every call. */
 export function checkCommand(file: string, rpcUrl: string): string {
   const rel = file.slice('contracts/'.length);
-  return `DEWEB_CALLS=${rel} forge script script/07_DewebPublish.s.sol --sig 'show()' --rpc-url ${shQuote(rpcUrl)}`;
+  return `DEWEB_CALLS=${rel} forge script script/07_DewebPublish.s.sol ${FORGE_EVM} --sig 'show()' --rpc-url ${shQuote(rpcUrl)}`;
 }
 
 /**
@@ -472,7 +480,7 @@ export function checkCommand(file: string, rpcUrl: string): string {
  */
 export function publishCommand(file: string, rpcUrl: string, hash: Hex): string {
   const rel = file.slice('contracts/'.length);
-  return `DEWEB_CALLS=${rel} DEWEB_KECCAK=${hash} forge script script/07_DewebPublish.s.sol --rpc-url ${shQuote(rpcUrl)} --account atropyle-deployer --broadcast --slow`;
+  return `DEWEB_CALLS=${rel} DEWEB_KECCAK=${hash} forge script script/07_DewebPublish.s.sol ${FORGE_EVM} --rpc-url ${shQuote(rpcUrl)} --account atropyle-deployer --broadcast --slow`;
 }
 
 export type PublishMode = { kind: 'dry-run' } | { kind: 'unlocked'; from: Address } | { kind: 'emit'; file: string };

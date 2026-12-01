@@ -40,7 +40,17 @@ function forge(name: string, hash: string | undefined, args: string[]) {
   };
   delete env.DEWEB_KECCAK;
   if (hash !== undefined) env.DEWEB_KECCAK = hash;
-  const base = ['script', 'script/07_DewebPublish.s.sol', '--rpc-url', anvil.url, '--unlocked', '--sender', FROM];
+  const base = [
+    'script',
+    'script/07_DewebPublish.s.sol',
+    '--evm-version',
+    'cancun',
+    '--rpc-url',
+    anvil.url,
+    '--unlocked',
+    '--sender',
+    FROM,
+  ];
   const r = spawnSync('forge', [...base, '--cache-path', join(forgeDir, 'cache'), ...args], {
     cwd: CONTRACTS,
     env,
@@ -154,13 +164,13 @@ test('--emit, then forge script --broadcast from the unlocked account, then the 
   expect(emit.stdout).toContain(`Wrote 5 call(s) to ${file} (chain 31337, container ${CONTAINER}). Nothing was sent.`);
   const hash = emittedKeccak(emit.stdout, file);
   expect(emit.stdout).toContain(
-    `DEWEB_CALLS=deweb-calls/${name} forge script script/07_DewebPublish.s.sol --sig 'show()' --rpc-url '${anvil.url}'`,
+    `DEWEB_CALLS=deweb-calls/${name} forge script script/07_DewebPublish.s.sol --evm-version cancun --sig 'show()' --rpc-url '${anvil.url}'`,
   );
   expect(emit.stdout).toContain(
     `Compare its "file keccak256" with ${hash}. Type the keystore password below only if they are the same.`,
   );
   expect(emit.stdout).toContain(
-    `DEWEB_CALLS=deweb-calls/${name} DEWEB_KECCAK=${hash} forge script script/07_DewebPublish.s.sol --rpc-url '${anvil.url}' --account atropyle-deployer --broadcast --slow`,
+    `DEWEB_CALLS=deweb-calls/${name} DEWEB_KECCAK=${hash} forge script script/07_DewebPublish.s.sol --evm-version cancun --rpc-url '${anvil.url}' --account atropyle-deployer --broadcast --slow`,
   );
   expect(emit.stdout).toContain(`After a successful broadcast, delete ${file}:`);
   expect(emit.stdout).toContain('use --unlocked --sender <address> instead of --account');
