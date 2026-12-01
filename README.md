@@ -123,6 +123,22 @@ The mutation score, all 784 single-gate breaks, from [`circuits/test/mutation-sc
 
 The table has one row per gate, with the property and the story of each break. `firstViolation`, `mutate` and `storyOf` in [`@atropyle/circuits`](circuits/README.md#try-to-break-it) do the same from code. They are newer than `@atropyle/circuits` 0.1.0 on npm, so use a checkout. `npm test -w circuits` rebuilds the score and fails if the table changes.
 
+## Inherit TapeOut assets
+
+What you build on TapeOut can outlive you too. A circuit you tape out is an NFT of its processor, and it owns an ERC-6551 container that can hold tokens and a whole DeWEB site. Whoever holds the circuit NFT controls the container (ERC-6551), and so everything in it.
+
+An Atropyle vault covers a circuit NFT like any other ERC-721: `--asset erc721:<processor>:<circuit id>` in `plan init`, or `{ "kind": "erc721", "token": "<processor>", "id": "<circuit id>" }` in a plan file. The NFT stays in your wallet, and you keep full control of the container and its site; the vault holds an approval for that one token. After a release, the heir receives the circuit NFT, and with it the container, its balances and the site inside.
+
+To see what a circuit carries before you plan for it, read it by its DeWEB name, its gateway URL or `<processor>:<circuit id>`:
+
+```bash
+node packages/cli/dist/bin.js inspect-tapeout 1.2.396.tape
+```
+
+It prints who holds the circuit NFT, its container and the container's `owner()`, the site's files (size and SHA-256), whether the name is live and paid, and the container's balances. Every read is pinned to one block and must agree across both RPC operators, as in `verify`; file paths and token names are chain text, printed apart as data. The MCP tool `atropyle_inspect_tapeout_asset` returns the same as JSON, and `readTapeoutAsset` in `@atropyle/sdk/tapeout` does it from code. All three are newer than the 0.1.0 packages on npm, so use a checkout ([`packages/cli/README.md`](packages/cli/README.md#inspect-tapeout)).
+
+<!-- TODO(maintainer): once docs/deployments.md "DeWEB site" step 8 confirms the publish on chain, and step 4 the showcase vault, add one line here with the site's .tape name, its gateway URL and the vault that covers its circuit NFT, from deployments/deweb.json. -->
+
 ## Deployed contracts
 
 X Layer mainnet, chain 196, from [`deployments/xlayer.json`](deployments/xlayer.json). Deployed on 22 November 2026 between blocks 76566929 and 76567053 (08:26 to 08:28 UTC); the transactions are in [`docs/deployments.md`](docs/deployments.md).
