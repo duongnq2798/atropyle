@@ -1,5 +1,6 @@
 // The DeWEB site identity, deployments/deweb.json (Plan 4, decision 15). Written by npm run deweb:site, read-only.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { type Address, getAddress, isAddress } from 'viem';
 import { DEWEB } from './deweb';
 
@@ -76,5 +77,6 @@ export function readSite(file: string): DewebSite | null {
 }
 
 export function writeSite(file: string, s: DewebSite): void {
+  mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(parseSite(s), null, 2)}\n`);
 }
