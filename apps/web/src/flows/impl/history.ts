@@ -1,4 +1,11 @@
-import { type AtropyleClient, type StateName, stateName, type VaultEvent } from '@atropyle/sdk';
+import {
+  type AtropyleClient,
+  DRILL_LIFETIME_SECONDS,
+  type StateName,
+  stateName,
+  type VaultEvent,
+  type VaultStatus,
+} from '@atropyle/sdk';
 import { type Address, getAddress, type Hex, isAddress } from 'viem';
 import { type StateChange, stateChanges } from '@/tx/receipt-view';
 import { historyFromBlock } from './heir';
@@ -9,9 +16,10 @@ export const HISTORY_TIMES = 40;
 const CONFIG_PART = { 1: 'heirs', 2: 'guardians', 3: 'timing', 4: 'assets' } as const;
 export type ConfigPart = (typeof CONFIG_PART)[keyof typeof CONFIG_PART];
 
-/** One thing a transaction did, in log order. */
+/** One thing a transaction did, in log order. `created`: the Alive of the transaction the factory created the vault in. */
 export type HistoryRow = { logIndex: number } & (
   | { kind: 'checkIn' }
+  | { kind: 'created' }
   | { kind: 'config'; part: ConfigPart | null }
   | { kind: 'attest'; guardian: Address; on: boolean }
   /** target null: the guardian withdrew their vote. */
@@ -45,6 +53,8 @@ export interface HistoryPage {
   toBlock: bigint;
   /** Older blocks exist above the floor. */
   more: boolean;
+  /** No page reads before it: the factory's block, or the vault's creation once the first page found it. */
+  floor: bigint;
 }
 
 type TransfersRow = Extract<HistoryRow, { kind: 'transfers' }>;
@@ -148,33 +158,168 @@ export function historyTxs(events: readonly VaultEvent[]): HistoryTx[] {
   return txs.sort(newestFirst);
 }
 
-type HistoryClient = Pick<AtropyleClient, 'vault' | 'publicClient'>;
+type HistoryClient = Pick<AtropyleClient, 'vault' | 'publicClient' | 'deployment'>;
+
+/** Fills `at` from `times`, then for the newest HISTORY_TIMES blocks still without one; a failed read leaves null. */
+async function withTimes(atro: HistoryClient, txs: HistoryTx[], times = new Map<bigint, bigint>()) {
+  const blocks = [...new Set(txs.filter((x) => x.at === null && !times.has(x.blockNumber)).map((x) => x.blockNumber))];
+  const read = await Promise.allSettled(
+    blocks.slice(0, HISTORY_TIMES).map((blockNumber) => atro.publicClient.getBlock({ blockNumber })),
+  );
+  read.forEach((r, i) => {
+    if (r.status === 'fulfilled') times.set(blocks[i], r.value.timestamp);
+  });
+  return txs.map((x) => (x.at === null ? { ...x, at: times.get(x.blockNumber) ?? null } : x));
+}
 
 /**
  * The transactions of one window of HISTORY_BLOCKS blocks ending at `toBlock` (the latest block when null), never
  * before `floor`. Block times are read for the newest HISTORY_TIMES blocks that need one; a failed read leaves `at` null.
+ * `onProgress` counts the eth_getLogs of the window as they land.
  */
 export async function historyWindow(
   atro: HistoryClient,
   vault: Address,
   toBlock: bigint | null,
   floor: bigint,
+  onProgress?: (done: number, total: number) => void,
 ): Promise<HistoryPage> {
   const to = toBlock ?? (await atro.publicClient.getBlockNumber());
   const fromBlock = historyFromBlock(to, floor);
-  const txs = historyTxs(await atro.vault(vault).events({ fromBlock, toBlock: to }));
-  const blocks = [...new Set(txs.filter((x) => x.at === null).map((x) => x.blockNumber))].slice(0, HISTORY_TIMES);
-  const read = await Promise.allSettled(blocks.map((blockNumber) => atro.publicClient.getBlock({ blockNumber })));
-  const times = new Map<bigint, bigint>();
-  read.forEach((r, i) => {
-    if (r.status === 'fulfilled') times.set(blocks[i], r.value.timestamp);
-  });
+  const txs = historyTxs(await atro.vault(vault).events({ fromBlock, toBlock: to, onProgress }));
+  return { txs: await withTimes(atro, txs), fromBlock, toBlock: to, more: fromBlock > floor, floor };
+}
+
+/** Blocks of the first page that end at the latest block: 5 minutes, 3 eth_getLogs on a 100-block node. */
+export const HISTORY_RECENT = 300n;
+/** Blocks read on each side of a moment the vault keeps: one eth_getLogs of 100 blocks. */
+const AROUND = 50n;
+/** The keeper distributes within a minute or two of a release, often in the same transaction: 100 more blocks. */
+const AFTER_RELEASE = 100n;
+
+/** The times (unix seconds) the vault keeps of its own moments, each a place in its history worth reading first. */
+export interface HistoryMoments {
+  lastAlive: bigint;
+  alarmAt: bigint | null;
+  releasedAt: bigint | null;
+  /** Known only for a Drill, which expires DRILL_LIFETIME_SECONDS after its creation. */
+  created: bigint | null;
+}
+
+export function historyMoments(
+  s: Pick<VaultStatus, 'lastAlive' | 'alarmAt' | 'releasedAt' | 'expiresAt'>,
+): HistoryMoments {
   return {
-    txs: txs.map((x) => (x.at === null ? { ...x, at: times.get(x.blockNumber) ?? null } : x)),
-    fromBlock,
-    toBlock: to,
-    more: fromBlock > floor,
+    lastAlive: s.lastAlive,
+    alarmAt: s.alarmAt,
+    releasedAt: s.releasedAt,
+    created: s.expiresAt === null ? null : s.expiresAt - BigInt(DRILL_LIFETIME_SECONDS),
   };
+}
+
+/** The block of time `t`, counted back from `ref` at one block a second (X Layer's pace), within [0, ref]. */
+export function blockAt(ref: { number: bigint; timestamp: bigint }, t: bigint): bigint {
+  // Bigints: Math.min and Math.max do not take them.
+  if (t >= ref.timestamp) return ref.number;
+  const b = ref.number - (ref.timestamp - t);
+  return b < 0n ? 0n : b;
+}
+
+/** The ranges clipped to [lo, hi], in block order, those that overlap or touch joined into one. */
+export function joinRanges(ranges: readonly (readonly [bigint, bigint])[], lo: bigint, hi: bigint) {
+  const out: [bigint, bigint][] = [];
+  const clipped = ranges
+    .map(([f, t]): [bigint, bigint] => [f < lo ? lo : f, t > hi ? hi : t])
+    .filter(([f, t]) => f <= t)
+    .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  for (const [f, t] of clipped) {
+    const last = out.at(-1);
+    if (last && f <= last[1] + 1n) {
+      if (t > last[1]) last[1] = t;
+    } else out.push([f, t]);
+  }
+  return out;
+}
+
+/**
+ * The first page: the latest HISTORY_RECENT blocks, and the blocks around each moment the vault keeps a time for
+ * (a Drill's creation, the last check-in, the alarm, the release). A moment is placed at one block a second back from
+ * the latest block, then moved by what one eth_getBlock there says, so the page costs a dozen calls where a window of
+ * HISTORY_BLOCKS costs 100 eth_getLogs. The later pages (historyWindow) read every block below `fromBlock`, never below
+ * the vault's creation once this page found it.
+ */
+export async function historyFirst(
+  atro: HistoryClient,
+  vault: Address,
+  m: HistoryMoments,
+  floor: bigint,
+): Promise<HistoryPage> {
+  const head = await atro.publicClient.getBlock();
+  const to = head.number;
+  const recent = to - HISTORY_RECENT + 1n;
+  const fromBlock = recent > floor ? recent : floor;
+  const times = new Map([[to, head.timestamp]]);
+  const moments: [bigint | null, bigint][] = [
+    [m.created, 0n],
+    [m.lastAlive, 0n],
+    [m.alarmAt, 0n],
+    [m.releasedAt, AFTER_RELEASE],
+  ];
+  const around: [bigint, bigint][] = [];
+  await Promise.all(
+    moments.map(async ([t, after], i) => {
+      // A moment read already: a vault whose owner has not checked in since its creation.
+      if (t === null || moments.findIndex(([u]) => u === t) < i) return;
+      let b = blockAt(head, t);
+      // The latest blocks are read whole, and the estimate is close enough there for the factory's blocks below.
+      if (b < fromBlock) {
+        try {
+          const got = await atro.publicClient.getBlock({ blockNumber: b });
+          times.set(b, got.timestamp);
+          b += t - got.timestamp;
+        } catch {
+          // The estimate stands: while the chain keeps its pace, the blocks around it still hold the moment.
+        }
+      }
+      around[i] = [b - AROUND, b + AROUND - 1n + after];
+    }),
+  );
+  // One range after the other: the public RPCs refuse a burst of more than about 10 calls.
+  const events: VaultEvent[] = [];
+  for (const [f, t] of [[fromBlock, to], ...joinRanges(around.filter(Boolean), floor, fromBlock - 1n)]) {
+    events.push(...(await atro.vault(vault).events({ fromBlock: f, toBlock: t })));
+  }
+  // The factory's VaultCreated around the earliest moment (a Drill's creation, else the last check-in): found when the
+  // owner has not checked in since the creation. Then the creation is the floor, and a failed read only leaves it out.
+  let created: Hex | null = null;
+  let start = floor;
+  const topic = `0x${vault.slice(2).toLowerCase().padStart(64, '0')}`;
+  try {
+    for (const [f, t] of joinRanges([around[0] ?? around[1]], floor, to)) {
+      const log = (
+        await atro.publicClient.getLogs({ address: atro.deployment.factory, fromBlock: f, toBlock: t })
+      ).find((l) => l.topics[2]?.toLowerCase() === topic);
+      if (log) [created, start] = [log.transactionHash, log.blockNumber];
+    }
+  } catch {
+    // The creation stays a check-in, and the factory's block the floor.
+  }
+  const txs = historyTxs(events).map((x): HistoryTx => {
+    const first = x.rows[0];
+    if (x.hash === created && first?.kind === 'checkIn') {
+      return { ...x, rows: [{ logIndex: first.logIndex, kind: 'created' }, ...x.rows.slice(1)] };
+    }
+    // A vault releases once, at releasedAt.
+    return x.at === null && x.rows.some((r) => r.kind === 'release') ? { ...x, at: m.releasedAt } : x;
+  });
+  return { txs: await withTimes(atro, txs, times), fromBlock, toBlock: to, more: fromBlock > start, floor: start };
+}
+
+/** The pages as one history, newest first: a transaction two pages read (a moment, then its window) shows once. */
+export function historyOf(pages: readonly HistoryPage[]): HistoryTx[] {
+  const seen = new Map<string, HistoryTx>();
+  for (const p of pages) for (const x of p.txs) if (!seen.has(x.hash)) seen.set(x.hash, x);
+  return [...seen.values()].sort(newestFirst);
 }
 
 /**

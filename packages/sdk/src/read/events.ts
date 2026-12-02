@@ -88,10 +88,10 @@ export async function getEventsChunked(
 export async function readEvents(
   ctx: ReadContext,
   vault: Address,
-  o: { fromBlock?: bigint; toBlock?: bigint } = {},
+  o: { fromBlock?: bigint; toBlock?: bigint; onProgress?: (done: number, total: number) => void } = {},
 ): Promise<VaultEvent[]> {
   const toBlock = o.toBlock ?? (await ctx.client.getBlockNumber());
   const recent = toBlock - DEFAULT_EVENTS_WINDOW;
   const fromBlock = o.fromBlock ?? (recent > ctx.deployment.factoryBlock ? recent : ctx.deployment.factoryBlock);
-  return getEventsChunked(ctx, { address: vault, abi: vaultAbi, fromBlock, toBlock });
+  return getEventsChunked(ctx, { address: vault, abi: vaultAbi, fromBlock, toBlock, onProgress: o.onProgress });
 }

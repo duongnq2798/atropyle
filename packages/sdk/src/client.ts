@@ -82,7 +82,12 @@ export interface VaultHandle {
   config(): Promise<VaultConfig>;
   roleOf(account: string): Promise<Role[]>;
   timeline(o?: { now?: bigint }): Promise<Timeline>;
-  events(o?: { fromBlock?: bigint; toBlock?: bigint }): Promise<VaultEvent[]>;
+  /** `onProgress` counts the eth_getLogs ranges (deployment.logsBlockRange blocks each) as they land. */
+  events(o?: {
+    fromBlock?: bigint;
+    toBlock?: bigint;
+    onProgress?: (done: number, total: number) => void;
+  }): Promise<VaultEvent[]>;
   /** Predicted effect of `action` signed by `o.as`, plus a simulation of the call (spec §5.2). */
   whatIf(action: VaultAction, o: { as: string; at?: bigint }): Promise<WhatIfReport>;
   /** Calldata, simulation and typed summaries for `action`, as one or more transactions `o.as` must sign. */

@@ -3,10 +3,14 @@ import { defineMessages } from '@/i18n/core';
 export const messages = defineMessages(
   {
     title: 'What happened',
-    intro: 'Everything this vault recorded on X Layer, newest first. Each page reads {blocks} blocks.',
+    intro:
+      'Everything this vault recorded on X Layer, newest first. The first page reads the latest blocks and the blocks around each moment the vault keeps a time for; each further page reads {blocks} earlier blocks.',
     load: 'Show recent history',
     loading: 'Reading the chain…',
     more: 'Show earlier',
+    readFrom: 'Every block from {block} on is read.',
+    progress: '{done} of {total} block ranges read',
+    created: 'The vault was created',
     empty: 'Nothing happened in this vault in these blocks.',
     end: 'This is where the record starts.',
     block: 'block {block}',
@@ -35,9 +39,13 @@ export const messages = defineMessages(
   },
   {
     title: 'Những gì đã xảy\u00a0ra',
-    intro: 'Mọi thứ vault này đã ghi trên X Layer, mới nhất trước. Mỗi trang đọc {blocks} block.',
+    intro:
+      'Mọi thứ vault này đã ghi trên X Layer, mới nhất trước. Trang đầu đọc các block mới nhất và các block quanh mỗi mốc mà vault lưu thời\u00a0điểm; mỗi trang sau đọc thêm {blocks} block trước\u00a0đó.',
     load: 'Xem lịch\u00a0sử gần\u00a0đây',
     loading: 'Đang đọc chain…',
+    readFrom: 'Đã đọc mọi block từ block {block} trở đi.',
+    progress: 'Đã đọc {done}/{total} đoạn block',
+    created: 'Vault đã được tạo',
     more: 'Xem trước\u00a0đó',
     empty: 'Không có gì xảy ra với vault này trong các block này.',
     end: 'Lịch sử của vault bắt đầu từ đây.',

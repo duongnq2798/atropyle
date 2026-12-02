@@ -319,7 +319,7 @@ function VaultScreen({ vault }: { vault: Addr }) {
       )}
       <VaultPlan snap={data.snap} view={view} explorer={explorer} />
       <AssetsList view={view} explorer={explorer} />
-      <HistoryThread flows={flows} sdk={sdk} vault={view.vault} />
+      <HistoryThread flows={flows} sdk={sdk} vault={view.vault} status={data.snap.status} />
     </div>
   );
 }

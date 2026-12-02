@@ -20,7 +20,7 @@ import { getDeployment } from '../../src/deployments/index';
 import { AtropyleError } from '../../src/errors';
 import type { Asset } from '../../src/index';
 import { createReadContext } from '../../src/read/context';
-import { blockRanges, decodeLogs, getEventsChunked } from '../../src/read/events';
+import { blockRanges, decodeLogs, getEventsChunked, readEvents } from '../../src/read/events';
 import { netlistSource } from '../../src/read/netlists';
 import { heldBy, readSnapshot } from '../../src/read/snapshot';
 import { readTokenInfo } from '../../src/read/tokens';
@@ -344,6 +344,23 @@ describe('getEventsChunked after a failed range', () => {
     // The first 8 were in flight; the failure of the callback stopped every worker from taking another.
     expect(started).toEqual([0n, 1n, 2n, 3n, 4n, 5n, 6n, 7n]);
     expect(onProgress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the events of a vault', () => {
+  it('count their ranges as they land, for a page that shows how far a long read is', async () => {
+    const getLogs = vi.fn(async () => []);
+    const ctx = createReadContext({ ...getDeployment('local'), logsBlockRange: 10 }, {
+      getLogs,
+    } as unknown as PublicClient);
+    const onProgress = vi.fn();
+    await readEvents(ctx, getDeployment('local').factory, { fromBlock: 0n, toBlock: 29n, onProgress });
+    expect(getLogs).toHaveBeenCalledTimes(3);
+    expect(onProgress.mock.calls.map(([done, total]) => [done, total])).toEqual([
+      [1, 3],
+      [2, 3],
+      [3, 3],
+    ]);
   });
 });
 
