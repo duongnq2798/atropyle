@@ -137,7 +137,7 @@ node packages/cli/dist/bin.js inspect-tapeout 1.2.396.tape
 
 It prints who holds the circuit NFT, its container and the container's `owner()`, the site's files (size and SHA-256), whether the name is live and paid, and the container's balances. Every read is pinned to one block and must agree across both RPC operators, as in `verify`; file paths and token names are chain text, printed apart as data. The MCP tool `atropyle_inspect_tapeout_asset` returns the same as JSON, and `readTapeoutAsset` in `@atropyle/sdk/tapeout` does it from code. All three are newer than the 0.1.0 packages on npm, so use a checkout ([`packages/cli/README.md`](packages/cli/README.md#inspect-tapeout)).
 
-<!-- TODO(maintainer): once docs/deployments.md "DeWEB site" step 8 confirms the publish on chain, and step 4 the showcase vault, add one line here with the site's .tape name, its gateway URL and the vault that covers its circuit NFT, from deployments/deweb.json. -->
+Atropyle's own site is passed on this way. Its on-chain copy is circuit #4 on `ATRO`, [`4.2.440.tape`](https://4-2-440.tapekit.org/) (in the OKX App browser: [`4-2-440-open.tapekit.org`](https://4-2-440-open.tapekit.org/)), and the showcase vault [`0x1E21…dF56`](https://atropyle.xyz/vault/#0x1E2138d3b1Aa617669AF47139824A8ed2e6EdF56) will hand that circuit NFT to an heir if the maintainer goes silent. Until then the NFT stays in the maintainer's wallet; the vault holds an approval for it. `inspect-tapeout 4.2.440.tape` reads all of it from the chain ([`docs/deployments.md`](docs/deployments.md#deweb-site)).
 
 ## Deployed contracts
 
