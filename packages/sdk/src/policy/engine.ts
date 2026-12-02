@@ -80,10 +80,15 @@ export async function fetchPolicyProgram(
   policyId: bigint,
   src: NetlistSource,
 ): Promise<FetchedPolicy | null> {
-  const root = await src.netlist(policyId);
+  // The policy and its shape are read together, in one round trip. The REF targets are then read one at a time: with
+  // the deployed policy (two REFs) that is three rounds in all, no more than the vault page's own reads take beside it
+  // (block number, state, tokens; src/chain/impl/vault.ts of the web app), so reading them at once would make no page
+  // faster and would cost bytes in a site at its size budget. (A comment here, not in the JSDoc: the build keeps JSDoc
+  // in dist, and the SDK has a size budget of its own, packages/sdk/.size-limit.json.)
+  // The devnet's mock CPU, the one without a netlist, answers circuitInfo too (contracts/test/mocks/PolicyModel.sol).
+  const [root, info] = await Promise.all([src.netlist(policyId), src.info(policyId)]);
   if (root.length === 0) return null;
   const cpuKey = cpu.toLowerCase();
-  const info = await src.info(policyId);
   const netlists = new Map<bigint, Uint8Array>([[policyId, root]]);
   const shapes = new Map<bigint, { nIn: number; nOut: number }>();
   const queue: Uint8Array[] = [root];

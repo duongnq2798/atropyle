@@ -239,16 +239,33 @@ describe('failures of the RPC are not answers from the contract', () => {
     for (const [, failure, code] of FAILURES) await expect(read(failure)).rejects.toMatchObject({ code });
   });
 
-  it('readSnapshot reports an address without code as NOT_VAULT before reading anything else', async () => {
-    let calls = 0;
+  it('readSnapshot reports an address without code as NOT_VAULT, whatever its state reads answer', async () => {
+    // The state is read in the same round trip as the code (a sequential round costs seconds on a slow public RPC),
+    // and the missing code still decides: the reason given is the code, never a failed state read.
+    for (const answer of [() => '0x', FAILURES[0][1]]) {
+      const c = clientOf((method) => {
+        if (method === 'eth_getBlockByNumber') return BLOCK;
+        if (method === 'eth_getCode') return '0x';
+        return answer();
+      });
+      await expect(readSnapshot(createReadContext(local, c), VAULT, 5n)).rejects.toMatchObject({
+        code: 'NOT_VAULT',
+        message: expect.stringContaining('has no contract code'),
+      });
+    }
+  });
+
+  it('readSnapshot reads the state without waiting for the code', async () => {
+    // The code never answers: a state read that waited for it would never be asked.
+    const asked: string[] = [];
     const c = clientOf((method) => {
+      asked.push(method);
       if (method === 'eth_getBlockByNumber') return BLOCK;
-      if (method === 'eth_getCode') return '0x';
-      calls++;
+      if (method === 'eth_getCode') return new Promise(() => {});
       return '0x';
     });
-    await expect(readSnapshot(createReadContext(local, c), VAULT, 5n)).rejects.toMatchObject({ code: 'NOT_VAULT' });
-    expect(calls).toBe(0);
+    void readSnapshot(createReadContext(local, c), VAULT, 5n).catch(() => {});
+    await vi.waitFor(() => expect(asked.filter((m) => m === 'eth_call')).toHaveLength(12));
   });
 });
 

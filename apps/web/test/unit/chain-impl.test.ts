@@ -1,4 +1,5 @@
 import { timelineOf } from '@atropyle/sdk';
+import { HttpRequestError } from 'viem';
 import { describe, expect, it, vi } from 'vitest';
 import type { Sdk } from '../../src/chain/impl/sdk';
 import { loadVault, rolesIn } from '../../src/chain/impl/vault';
@@ -14,20 +15,52 @@ describe('chain impl', () => {
     const snap = fixtureSnapshot();
     const engine = { netlist: 'policy' };
     let clock = 42;
-    const registered = vi.fn(async () => true);
-    // The engine's netlist arrives later than the snapshot; the chain clock starts at the snapshot.
-    const engineFor = vi.fn(async () => {
-      clock = 99;
-      return engine;
+    const block = snap.status.blockNumber;
+    // The snapshot and the registration are asked together, before either answers: one round trip, not two.
+    const asked: string[] = [];
+    let release = () => {};
+    const both = new Promise<void>((resolve) => {
+      release = resolve;
     });
+    const answer = (what: string) => {
+      asked.push(what);
+      if (asked.length === 2) release();
+      return both;
+    };
+    const snapshot = vi.fn(async () => {
+      await answer('snapshot');
+      return snap;
+    });
+    const registered = vi.fn(async () => {
+      await answer('registered');
+      return true;
+    });
+    // The engine's netlist arrives later than the snapshot; the chain clock starts at the snapshot.
+    const later = () =>
+      new Promise((resolve) =>
+        setTimeout(() => {
+          clock = 99;
+          resolve(engine);
+        }, 0),
+      );
+    const engineOwn = vi.fn(later);
+    const engineFor = vi.fn(later);
     const sdk = {
-      atro: { vault: () => ({ snapshot: async () => snap, registered }), engineFor },
+      atro: {
+        vault: () => ({ snapshot, registered }),
+        engine: engineOwn,
+        engineFor,
+        publicClient: { getBlockNumber: async () => block },
+      },
       deployment: fixtureDeployment(),
     } as unknown as Sdk;
     const loaded = await loadVault(sdk, PEOPLE.vault, () => clock);
-    expect(registered).toHaveBeenCalledWith({ blockNumber: snap.status.blockNumber });
+    expect(snapshot).toHaveBeenCalledWith({ blockNumber: block });
+    expect(registered).toHaveBeenCalledWith({ blockNumber: block });
+    // The deployment's own policy is fetched from the start, beside the vault's reads.
+    expect(engineOwn.mock.invocationCallOrder[0]).toBeLessThan(snapshot.mock.invocationCallOrder[0]);
+    // The vault's own binding is read only after the factory's word.
     expect(engineFor).toHaveBeenCalledWith(snap.binding.cpu, snap.binding.policyId);
-    // The factory's word comes first: only a vault it created has its policy read.
     expect(registered.mock.invocationCallOrder[0]).toBeLessThan(engineFor.mock.invocationCallOrder[0]);
     expect(timelineOf).toHaveBeenCalledWith(engine, snap);
     expect(loaded).toEqual({ snap, timeline: fixtureTimeline(), registered: true, fetchedAtMs: 42 });
@@ -41,12 +74,37 @@ describe('chain impl', () => {
       throw Object.assign(new Error('not a policy'), { code: 'POLICY_MISMATCH' });
     });
     const sdk = {
-      atro: { vault: () => ({ snapshot: async () => snap, registered }), engineFor },
+      atro: {
+        vault: () => ({ snapshot: async () => snap, registered }),
+        // The deployment's own policy, read for any vault (the page needs it for every vault of the factory).
+        engine: async () => ({ netlist: 'policy' }),
+        engineFor,
+        publicClient: { getBlockNumber: async () => snap.status.blockNumber },
+      },
       deployment: fixtureDeployment(),
     } as unknown as Sdk;
     const loaded = await loadVault(sdk, PEOPLE.vault, () => 7);
     expect(engineFor).not.toHaveBeenCalled();
     expect(loaded).toEqual({ snap, registered: false, timeline: null, fetchedAtMs: 7 });
+  });
+
+  it('fails with the block read, not with a failed prefetch of the engine', async () => {
+    const down = new HttpRequestError({ url: 'https://rpc.example', status: 503 });
+    const sdk = {
+      atro: {
+        vault: () => ({}),
+        engine: async () => {
+          throw new Error('flaky');
+        },
+        publicClient: {
+          getBlockNumber: async () => {
+            throw down;
+          },
+        },
+      },
+      deployment: fixtureDeployment(),
+    } as unknown as Sdk;
+    await expect(loadVault(sdk, PEOPLE.vault)).rejects.toBe(down);
   });
 
   it('finds the roles of an account and none for a stranger or garbage', () => {
