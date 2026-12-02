@@ -1,0 +1,29 @@
+{
+  "name": "@atropyle/film",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Loom: the cold open and the chain sequence of the Atropyle film, rendered with Remotion from the real circuit and the real chain record. Never part of the web bundle.",
+  "type": "module",
+  "scripts": {
+    "proof-run": "tsx scripts/proof-run.ts",
+    "tokens": "tsx scripts/tokens.ts",
+    "studio": "remotion studio src/index.ts",
+    "render": "tsx scripts/render.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@atropyle/circuits": "0.1.0",
+    "@remotion/bundler": "4.0.545",
+    "@remotion/cli": "4.0.545",
+    "@remotion/renderer": "4.0.545",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.545",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

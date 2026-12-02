@@ -1,5 +1,10 @@
 # Atropyle
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+  <img src="docs/assets/hero-light.svg" alt="Atropyle. Not a promise. A circuit. The real policy circuit, 196 NAND gates and 3 latches in 39 layers, weaving in until its release pin opens." width="100%">
+</picture>
+
 [atropyle.xyz](https://atropyle.xyz/) · [Run the proof](https://atropyle.xyz/proof/) · [@atropyle on X](https://x.com/atropyle) · [简体中文](README.zh-CN.md)
 
 **The chain never finds out that you died.**

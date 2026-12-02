@@ -16,7 +16,8 @@
     "lighthouse": "tsx scripts/lighthouse.ts",
     "geometry": "tsx scripts/geometry.ts",
     "ask:smoke": "tsx scripts/ask-smoke.ts",
-    "og:image": "tsx scripts/og-image.ts"
+    "og:image": "tsx scripts/og-image.ts",
+    "readme:hero": "tsx scripts/readme-hero.ts"
   },
   "dependencies": {
     "@atropyle/sdk": "0.1.0",
@@ -46,11 +47,13 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
+    "@types/fontkit": "2.0.8",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "axe-core": "4.14.1",
     "chrome-launcher": "1.2.3",
+    "fontkit": "2.0.4",
     "happy-dom": "21.0.4",
     "lighthouse": "13.6.0",
     "puppeteer-core": "25.18.1",
@@ -58,6 +61,7 @@
     "tailwindcss": "4.3.5",
     "tsx": "4.20.6",
     "typescript": "5.9.3",
-    "vitest": "3.2.7"
+    "vitest": "3.2.7",
+    "wawoff2": "2.0.1"
   }
 }

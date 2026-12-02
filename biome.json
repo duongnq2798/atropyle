@@ -40,7 +40,8 @@
       "!apps/backend/src/email/templates.gen.ts",
       "!apps/backend/test/__snapshots__",
       "!apps/backend/.preview",
-      "!supabase/functions"
+      "!supabase/functions",
+      "!apps/film/out"
     ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
