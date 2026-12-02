@@ -72,6 +72,14 @@ describe('next.config.mjs', () => {
       expect(await showcaseWith({ ...SITE, showcaseVault: null })).toBe('');
     });
 
+    it('keeps the real deployments/deweb.json out of an e2e build, but not a fixture', async () => {
+      vi.stubEnv('NEXT_PUBLIC_TARGET', 'deweb');
+      vi.stubEnv('ATROPYLE_E2E', '1');
+      vi.stubEnv('ATROPYLE_DEWEB_JSON', '');
+      expect((await load())().env.NEXT_PUBLIC_SHOWCASE).toBe('');
+      expect(JSON.parse(await showcaseWith(SITE)).vault).toBe(SITE.showcaseVault);
+    });
+
     it('stops the build on a malformed showcase', async () => {
       for (const bad of [
         { showcaseVault: '0x12' },

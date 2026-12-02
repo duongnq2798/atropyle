@@ -1,7 +1,7 @@
 import type { VaultSnapshot } from '@atropyle/sdk';
 import { DEWEB_XLAYER } from '@atropyle/sdk/tapeout';
 import { render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HAS_SHOWCASE, type Showcase } from '@/config/showcase';
 import { Footer } from '@/shell/footer';
 import { DEWEB, type ShowcaseCheck, type ShowcaseReader } from '@/succession/confirm';
@@ -140,6 +140,20 @@ describe('confirmShowcase', () => {
 });
 
 describe('the footer line and the /proof/ section', () => {
+  // The slot waits until its place nears the viewport; this observer says at once that it does.
+  class OnScreen {
+    constructor(private readonly report: IntersectionObserverCallback) {}
+    observe(target: Element): void {
+      this.report([{ isIntersecting: true, target } as IntersectionObserverEntry], this as never);
+    }
+    unobserve(): void {}
+    disconnect(): void {}
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
   it('configured and confirmed: the footer names the circuit, the vault and the ERC-6551 rule', async () => {
     const { wrapper } = makeWrapper();
     render(<Succession showcase={SHOWCASE} place="footer" check={async () => CONFIRMED} />, { wrapper });
@@ -197,7 +211,8 @@ describe('the footer line and the /proof/ section', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('the slot loads its chunk when idle and shows the line once the chain read confirms it', async () => {
+  it('the slot loads its chunk near the viewport when idle and shows the line once the chain read confirms it', async () => {
+    vi.stubGlobal('IntersectionObserver', OnScreen);
     confirmMock.mockResolvedValueOnce(CONFIRMED);
     const { wrapper } = makeWrapper();
     render(<SuccessionSlot place="footer" showcase={SHOWCASE} />, { wrapper });
@@ -207,6 +222,8 @@ describe('the footer line and the /proof/ section', () => {
   }, 30_000);
 
   it('the slot shows nothing when the chain read does not confirm it', async () => {
+    vi.stubGlobal('IntersectionObserver', OnScreen);
+    confirmMock.mockClear();
     confirmMock.mockResolvedValueOnce(MISSED);
     const { wrapper } = makeWrapper();
     const { container } = render(<SuccessionSlot place="proof" showcase={SHOWCASE} />, { wrapper });
