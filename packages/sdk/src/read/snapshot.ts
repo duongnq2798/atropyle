@@ -73,17 +73,19 @@ export async function readSnapshot(ctx: ReadContext, vault: Address, blockNumber
   const c = ctx.client;
   const t0 = Date.now();
   const bn = blockNumber ?? (await c.getBlockNumber());
-  const [block, code] = await Promise.all([
+  // One round trip for the block, the code and the vault's state: on a slow public RPC each sequential round costs
+  // up to seconds, and the vault page waits on all of them. The state reads of an address without code answer
+  // nothing; the code check still decides first.
+  const [block, code, state] = await Promise.all([
     c.getBlock({ blockNumber: bn }),
     c.getCode({ address: vault, blockNumber: bn }),
+    readVaultState(c, vault, bn).catch((e: unknown) => ({ e })),
   ]);
   if (!code || code === '0x') {
     throw new AtropyleError('NOT_VAULT', { message: `${vault} has no contract code.`, details: { vault } });
   }
-  let raw: Awaited<ReturnType<typeof readVaultState>>;
-  try {
-    raw = await readVaultState(c, vault, bn);
-  } catch (e) {
+  if ('e' in state) {
+    const { e } = state;
     // Only the contract's own answer (a revert, no data, undecodable data) means "not a vault"; a failing RPC does not.
     if (!isContractAnswer(e)) throw decodeError(e);
     throw new AtropyleError('NOT_VAULT', {
@@ -92,7 +94,7 @@ export async function readSnapshot(ctx: ReadContext, vault: Address, blockNumber
       details: { vault },
     });
   }
-  const [owner, drill, k, recoveryEnabled, heirs, guardians, assets, timing, st, factory, cpu, policyId] = raw;
+  const [owner, drill, k, recoveryEnabled, heirs, guardians, assets, timing, st, factory, cpu, policyId] = state;
   const config: VaultConfig = {
     owner,
     drill,

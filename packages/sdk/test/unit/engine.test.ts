@@ -63,6 +63,41 @@ describe('policy engines', () => {
     }
   });
 
+  it('asks for the shape with the policy, in one round trip', async () => {
+    const d = deployedNetlists(CPU, [7n, 9n]);
+    const map = new Map([
+      [11n, d.policy],
+      [7n, d.kofn5],
+      [9n, d.ge4],
+    ]);
+    // The policy and its shape resolve only once both have been asked: asked one after the other, neither would.
+    const asked: string[] = [];
+    let waiting: (() => void)[] = [];
+    const round = (size: number) =>
+      new Promise<void>((resolve) => {
+        waiting.push(resolve);
+        if (waiting.length === size) {
+          for (const r of waiting) r();
+          waiting = [];
+        }
+      });
+    const fetched = await fetchPolicyProgram(CPU, 11n, {
+      netlist: async (id) => {
+        asked.push(`netlist ${id}`);
+        if (id === 11n) await round(2);
+        return map.get(id) ?? new Uint8Array();
+      },
+      info: async () => {
+        asked.push('info');
+        await round(2);
+        return { nIn: 23, nOut: 3 };
+      },
+    });
+    expect(fetched?.netlists.size).toBe(3);
+    expect(asked.slice(0, 2).sort()).toEqual(['info', 'netlist 11']);
+    expect(asked.slice(2).sort()).toEqual(['netlist 7', 'netlist 9']);
+  });
+
   it('returns null for an empty netlist (devnet mock CPU)', async () => {
     expect(await fetchPolicyProgram(CPU, 1n, source(new Map()))).toBeNull();
   });

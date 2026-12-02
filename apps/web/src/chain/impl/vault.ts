@@ -14,18 +14,26 @@ export type LoadedVault =
 export type RegisteredVault = Extract<LoadedVault, { registered: true }>;
 
 /**
- * One snapshot, then the registration check at that snapshot's block, then (for a registered vault only) the policy
- * engine the vault is bound to. Sequential on purpose: the engine is cached after the first read, so the cost is one
- * round trip on a vault's first load.
+ * The block, then the snapshot and the registration check at that block together, then (for a registered vault only)
+ * the policy engine the vault is bound to. The page waits on every sequential round trip, and a public RPC can take
+ * seconds for one, so the rounds are as few as the data allows: the engine of the deployment's own policy (the one
+ * every vault of its factory is bound to) is fetched from the start, beside the vault's reads, and is cached by the
+ * client. A vault bound to another policy has it read only once the factory has vouched for the vault.
  */
 export async function loadVault(sdk: Sdk, vault: Address, nowMs: () => number = Date.now): Promise<LoadedVault> {
-  const handle = sdk.atro.vault(vault);
-  const snap = await handle.snapshot();
+  const { atro } = sdk;
+  // The same cached engine as engineFor(deployment.cpu, deployment.policyId). A failure here is not this read's: the
+  // engineFor below asks again (the client forgets a failed fetch).
+  atro.engine().catch(() => {});
+  const handle = atro.vault(vault);
+  // A failure here is a viem error, not an AtropyleError: it is retried like one (no permanent code), and ErrorBox
+  // describes it through the SDK's decoder (tx/impl/describe.ts).
+  const blockNumber = await atro.publicClient.getBlockNumber();
+  const [snap, registered] = await Promise.all([handle.snapshot({ blockNumber }), handle.registered({ blockNumber })]);
   // Chain time ticks from the moment the snapshot arrived, not from when the engine's netlist did.
   const fetchedAtMs = nowMs();
-  const registered = await handle.registered({ blockNumber: snap.status.blockNumber });
   if (!registered) return { snap, registered: false, timeline: null, fetchedAtMs };
-  const engine = await sdk.atro.engineFor(snap.binding.cpu, snap.binding.policyId);
+  const engine = await atro.engineFor(snap.binding.cpu, snap.binding.policyId);
   return { snap, registered: true, timeline: timelineOf(engine, snap), fetchedAtMs };
 }
 
