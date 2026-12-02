@@ -13,7 +13,9 @@ export interface VaultEvent {
 
 /** About one day of X Layer blocks (one block per second). */
 export const DEFAULT_EVENTS_WINDOW = 86_400n;
-const CONCURRENCY = 8;
+// The public X Layer RPCs serve about 4 getLogs a second (measured 2 Dec 2026): 100 ranges took 22 to 26 s with 1 to
+// 8 in flight, and with 8 one range still failed past every retry. Two in flight lose no time and stay under the limit.
+const CONCURRENCY = 2;
 
 export function decodeLogs(abi: Abi, logs: Log[], eventName?: string): VaultEvent[] {
   const out: VaultEvent[] = [];

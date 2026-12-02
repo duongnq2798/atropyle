@@ -313,8 +313,8 @@ describe('getEventsChunked after a failed range', () => {
     const started: bigint[] = [];
     const ctx = ctxWith((a) => {
       started.push(a.fromBlock);
-      // Block 2 fails at once; the others answer later, after the failure was seen.
-      return a.fromBlock === 2n
+      // Block 1 fails at once; the others answer later, after the failure was seen.
+      return a.fromBlock === 1n
         ? Promise.reject(new Error('range failed'))
         : new Promise((resolve) => setTimeout(() => resolve([]), 10));
     });
@@ -323,8 +323,8 @@ describe('getEventsChunked after a failed range', () => {
       'range failed',
     );
     await new Promise((resolve) => setTimeout(resolve, 60));
-    // Only the first 8 ranges (the cap) were requested; none of the other 32 after the failure.
-    expect(started).toEqual([0n, 1n, 2n, 3n, 4n, 5n, 6n, 7n]);
+    // Only the first 2 ranges (the cap) were requested; none of the other 38 after the failure.
+    expect(started).toEqual([0n, 1n]);
     expect(onProgress).not.toHaveBeenCalled();
   });
 
@@ -341,8 +341,8 @@ describe('getEventsChunked after a failed range', () => {
       'callback failed',
     );
     await new Promise((resolve) => setTimeout(resolve, 60));
-    // The first 8 were in flight; the failure of the callback stopped every worker from taking another.
-    expect(started).toEqual([0n, 1n, 2n, 3n, 4n, 5n, 6n, 7n]);
+    // The first 2 were in flight; the failure of the callback stopped every worker from taking another.
+    expect(started).toEqual([0n, 1n]);
     expect(onProgress).toHaveBeenCalledTimes(1);
   });
 });
