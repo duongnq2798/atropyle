@@ -206,5 +206,26 @@ for (const target of ['vercel', 'deweb'] as const) {
       for (const page of pages.map(name).filter((p) => p !== 'proof/index.html'))
         expect(holders(page).map(name), page).toEqual([]);
     });
+
+    // WOW Pick 5: the site's own succession (src/succession/view.tsx, the test id of its footer line). The vercel build
+    // has a showcase vault (test/build/paths.ts): its view, its chain check and the showcase itself are a lazy chunk
+    // that no page loads first. The deweb build has none: the slot is a stub (slot-off.tsx) and no file carries any of it.
+    it(target === 'vercel' ? 'loads the succession line in no first load' : 'carries no succession line', () => {
+      const markers = [/["'`]succession-line["'`]/, /0x1E2138d3b1Aa617669AF47139824A8ed2e6EdF56/i];
+      for (const marker of markers) {
+        expect(
+          scripts.some((f) => marker.test(readFileSync(f, 'utf8'))),
+          `${marker} in out/_next/static`,
+        ).toBe(target === 'vercel');
+      }
+      for (const page of pages) {
+        for (const file of firstLoad(out, page)) {
+          const code = readFileSync(file, 'utf8');
+          for (const marker of markers)
+            expect(marker.test(code), `${name(page)} loads ${name(file)}: ${marker}`).toBe(false);
+        }
+        expect(/0x1E2138d3b1Aa617669AF47139824A8ed2e6EdF56/i.test(readFileSync(page, 'utf8')), name(page)).toBe(false);
+      }
+    });
   });
 }

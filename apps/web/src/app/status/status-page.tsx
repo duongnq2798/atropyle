@@ -9,7 +9,7 @@ import { CHAIN_ID } from '@/chain/hooks';
 import { useChainSettings } from '@/chain/provider';
 import { useSdk } from '@/chain/use-sdk';
 import { type StatsState, useStats } from '@/chain/use-stats';
-import { ENV, IS_VERCEL } from '@/config/env';
+import { ENV } from '@/config/env';
 import { Stamp } from '@/home/scene';
 import type { Params } from '@/i18n/core';
 import { useLang, useT } from '@/i18n/provider';
@@ -31,6 +31,7 @@ import { checkKey, expectedCheckCount } from './checks';
 import { type CounterId, counterTiles, coverageOf, tileText } from './counters-view';
 import { backendTone, contractsTone, formatAge, type HealthRow, type HealthTone, healthRows } from './health';
 import type { RpcProbe } from './impl/diagnostics';
+import { mainStatus } from './main-status';
 import { STATUS_MAX_VAULTS, useCounters, useDiagnosticsImpl, useIntegrity, useProbes } from './queries';
 import { rpcUrlsOf } from './rpc-urls';
 
@@ -576,20 +577,6 @@ export function HealthSkeleton() {
   );
 }
 
-/**
- * The DeWEB build has no backend (spec §2): the index, the keeper's health and the email alerts exist only on the main
- * site, whose own /status/ this links when the deployment names it (`webUrl`). A plain link, so this costs the site's
- * script budget almost nothing.
- */
-function mainStatus(webUrl: string | null | undefined): URL | null {
-  try {
-    const u = new URL('status/', webUrl ?? '');
-    return u.protocol === 'https:' || u.protocol === 'http:' ? u : null;
-  } catch {
-    return null;
-  }
-}
-
 export function StatusPage() {
   const t = useT(status);
   const { lang } = useLang();
@@ -634,7 +621,12 @@ export function StatusPage() {
     { id: 'nodes', tone: nodesTone },
     {
       id: 'backend',
-      tone: backendTone({ hosted: IS_VERCEL, rows, failed: health.isError, idle: health.fetchStatus === 'idle' }),
+      tone: backendTone({
+        hosted: process.env.NEXT_PUBLIC_TARGET === 'vercel',
+        rows,
+        failed: health.isError,
+        idle: health.fetchStatus === 'idle',
+      }),
     },
   ];
 
@@ -656,8 +648,9 @@ export function StatusPage() {
       : null;
 
   let backend: ReactNode;
-  const main = IS_VERCEL ? null : mainStatus(s?.deployment.webUrl);
-  if (!IS_VERCEL) {
+  // The literal, not IS_VERCEL: the minifier folds it, so each build carries only its own branch.
+  if (process.env.NEXT_PUBLIC_TARGET !== 'vercel') {
+    const main = mainStatus(s?.deployment.webUrl);
     backend = (
       <p data-testid="status-backend-off">
         {t('backendOff')}{' '}

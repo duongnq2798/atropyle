@@ -11,7 +11,7 @@ export const messages = defineMessages(
     selfLine: 'This site is circuit #{id} on ATRO.',
     copyLine: 'Its on-chain copy is circuit #{id} on ATRO.',
     vaultLine:
-      'Atropyle vault {vault} hands its NFT to an heir if the maintainer goes silent; whoever holds the circuit NFT controls the container (ERC-6551).',
+      "Atropyle vault {vault} will hand this circuit's NFT to an heir if the maintainer goes silent; whoever holds the circuit NFT controls the container (ERC-6551).",
     verify: 'Verify',
     title: "This site's own succession",
     custody: "Until then the NFT stays in the maintainer's wallet: the vault holds an approval for it, not the NFT.",
@@ -24,7 +24,7 @@ export const messages = defineMessages(
     selfLine: 'Site này là circuit #{id} trên ATRO.',
     copyLine: 'Bản on-chain của site này là circuit #{id} trên ATRO.',
     vaultLine:
-      'Vault Atropyle {vault} trao NFT của nó cho người thừa kế nếu người duy trì im lặng; ai giữ NFT của circuit thì điều khiển container (ERC-6551).',
+      'Vault Atropyle {vault} sẽ trao NFT của circuit này cho người thừa kế nếu người duy trì im lặng; ai giữ NFT của circuit thì điều khiển container (ERC-6551).',
     verify: 'Kiểm chứng',
     title: 'Sự kế thừa của chính site này',
     custody:

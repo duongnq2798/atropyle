@@ -14,27 +14,8 @@ export interface Showcase {
   container: string;
   /** The canonical DeWEB name, `<id>.2.<cpu index>.tape`. */
   name: string;
-  /** The Atropyle vault that hands the NFT to an heir. */
+  /** The Atropyle vault that will hand the NFT to an heir. */
   vault: string;
-}
-
-/**
- * The build's showcase, or null when there is none or it is malformed. next.config.mjs writes it from a
- * deployments/deweb.json that scripts/deweb-site.ts validated, so this only refuses what the page could not show.
- */
-export function parseShowcase(raw: string | undefined): Showcase | null {
-  try {
-    const s = JSON.parse(raw ?? '') as Showcase;
-    const ok =
-      Number.isSafeInteger(s.chainId) &&
-      [s.cpu, s.container, s.vault].every((a) => /^0x[0-9a-fA-F]{40}$/.test(a)) &&
-      /^[1-9]\d*$/.test(`${s.tokenId}`) &&
-      typeof s.tokenId === 'string' &&
-      /^[\d.]+\.tape$/.test(s.name);
-    return ok ? s : null;
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -43,4 +24,5 @@ export function parseShowcase(raw: string | undefined): Showcase | null {
  */
 export const HAS_SHOWCASE: boolean = process.env.NEXT_PUBLIC_SHOWCASE !== '' && !!process.env.NEXT_PUBLIC_SHOWCASE;
 
-export const SHOWCASE: Showcase | null = HAS_SHOWCASE ? parseShowcase(process.env.NEXT_PUBLIC_SHOWCASE) : null;
+/** The build's showcase, which next.config.mjs checked when it wrote it. */
+export const SHOWCASE: Showcase | null = HAS_SHOWCASE ? JSON.parse(process.env.NEXT_PUBLIC_SHOWCASE ?? '') : null;

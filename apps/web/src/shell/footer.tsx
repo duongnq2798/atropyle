@@ -1,6 +1,6 @@
 'use client';
 
-import { ENV, IS_VERCEL } from '@/config/env';
+import { ENV } from '@/config/env';
 import { useT } from '@/i18n/provider';
 import { LICENSE_URL, REPO_URL, X_URL, XLAYER_URL } from '@/lib/links';
 import { messages as shell } from '@/messages/shell.messages';
@@ -22,7 +22,13 @@ export function Footer() {
   const u = useT(ui);
   return (
     <footer className="site-footer border-line border-t">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-12 sm:px-6">
+      {/* WOW Pick 5: a build with a showcase vault keeps room below the last row for the succession line, which hangs
+          there out of the flow (src/succession/view.tsx). A short page's footer sits at the bottom of the screen; the
+          line appears after a chain read, so in the flow it would lift the footer, and below it it would lengthen the
+          page and bring a desktop scrollbar that narrows it. In the room it moves nothing (CLS 0). */}
+      <div
+        className={`mx-auto flex max-w-6xl flex-col gap-10 px-4 pt-12 sm:px-6 ${process.env.NEXT_PUBLIC_SHOWCASE ? 'pb-44 sm:pb-32' : 'pb-12'}`}
+      >
         <div className="flex flex-col gap-8 md:flex-row md:justify-between">
           <div className="flex max-w-md flex-col items-start gap-3">
             <Wordmark />
@@ -82,15 +88,15 @@ export function Footer() {
             </ul>
           </nav>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-line border-t pt-6 text-caption text-ink-muted">
+        <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2 border-line border-t pt-6 text-caption text-ink-muted">
           <span className="font-mono">{u('footerVersion', { version: ENV.version })}</span>
           <span>{t('noTrackers')}</span>
-          {IS_VERCEL ? null : (
+          {/* The literal, not IS_VERCEL: the minifier folds it out of the vercel build. */}
+          {process.env.NEXT_PUBLIC_TARGET === 'vercel' ? null : (
             <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-ink">{u('onchainBadge')}</span>
           )}
+          {process.env.NEXT_PUBLIC_SHOWCASE ? <SuccessionSlot place="footer" /> : null}
         </div>
-        {/* WOW Pick 5: last in the footer, so nothing moves when it appears after its chain read (CLS 0). */}
-        {process.env.NEXT_PUBLIC_SHOWCASE ? <SuccessionSlot place="footer" /> : null}
       </div>
     </footer>
   );

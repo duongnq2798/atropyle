@@ -6,11 +6,14 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 const TARGETS = ['vercel', 'deweb'];
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
+const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
+
 /**
  * The site's own succession (WOW Pick 5): the anchor circuit and its showcase vault from deployments/deweb.json
  * (scripts/deweb-site.ts), as one JSON string, or '' when there is no showcase vault yet. ATROPYLE_DEWEB_JSON points a
- * test build at a fixture; scripts/lib/site-build.ts removes it from every site build. The page still names the vault
- * only after a chain read confirms it (src/succession), so a stale file shows nothing rather than something false.
+ * test build at a fixture; scripts/lib/site-build.ts removes it from every site build. Checked here, at build time, so
+ * the page's chunk only parses it, and a malformed file stops the build. The page still names the vault only after a
+ * chain read confirms it (src/succession), so a stale file shows nothing rather than something false.
  */
 function showcaseOf() {
   const file = process.env.ATROPYLE_DEWEB_JSON?.trim() || resolve(ROOT, 'deployments', 'deweb.json');
@@ -18,6 +21,14 @@ function showcaseOf() {
   const d = JSON.parse(readFileSync(file, 'utf8'));
   if (!d || typeof d !== 'object' || !d.showcaseVault) return '';
   const { chainId, cpu, tokenId, container, name, showcaseVault: vault } = d;
+  const ok =
+    Number.isSafeInteger(chainId) &&
+    [cpu, container, vault].every((a) => typeof a === 'string' && ADDRESS.test(a)) &&
+    typeof tokenId === 'string' &&
+    /^[1-9]\d*$/.test(tokenId) &&
+    typeof name === 'string' &&
+    /^[1-9]\d*\.\d+\.\d+\.tape$/.test(name);
+  if (!ok) throw new Error(`${file}: the showcase is malformed; write it with npm run deweb:site`);
   return JSON.stringify({ chainId, cpu, tokenId, container, name, vault });
 }
 

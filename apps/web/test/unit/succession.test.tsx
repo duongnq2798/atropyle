@@ -1,9 +1,10 @@
 import type { VaultSnapshot } from '@atropyle/sdk';
+import { DEWEB_XLAYER } from '@atropyle/sdk/tapeout';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { HAS_SHOWCASE, parseShowcase, type Showcase } from '@/config/showcase';
+import { HAS_SHOWCASE, type Showcase } from '@/config/showcase';
 import { Footer } from '@/shell/footer';
-import type { ShowcaseCheck, ShowcaseReader } from '@/succession/confirm';
+import { DEWEB, type ShowcaseCheck, type ShowcaseReader } from '@/succession/confirm';
 import { SuccessionSlot } from '@/succession/slot';
 import { Succession, shortAddress } from '@/succession/view';
 import { makeWrapper } from '../helpers/render';
@@ -63,6 +64,7 @@ function reader(o: Partial<ShowcaseReader> & { snap?: VaultSnapshot } = {}): Sho
     chainId: 196,
     registered: async () => true,
     snapshot: async () => o.snap ?? snapshotOf({}),
+    published: async () => true,
     ...o,
   };
 }
@@ -74,24 +76,11 @@ describe('the build config of the showcase', () => {
   it('is off in this test build, which has no showcase vault (not configured)', () => {
     expect(HAS_SHOWCASE).toBe(false);
   });
-
-  it('reads a complete showcase and nothing half-written', () => {
-    expect(parseShowcase(JSON.stringify(SHOWCASE))).toEqual(SHOWCASE);
-    expect(parseShowcase('')).toBeNull();
-    expect(parseShowcase(undefined)).toBeNull();
-    expect(parseShowcase('{')).toBeNull();
-    expect(parseShowcase(JSON.stringify({ ...SHOWCASE, vault: '0x12' }))).toBeNull();
-    expect(parseShowcase(JSON.stringify({ ...SHOWCASE, tokenId: 4 }))).toBeNull();
-    expect(parseShowcase(JSON.stringify({ ...SHOWCASE, name: 'atropyle.tape' }))).toBeNull();
-    expect(parseShowcase(JSON.stringify({ ...SHOWCASE, chainId: '196' }))).toBeNull();
-    expect(parseShowcase('null')).toBeNull();
-  });
 });
 
 describe('confirmShowcase', () => {
   it('confirms a registered live vault that can move the circuit NFT', async () => {
-    const r = await confirmShowcase(reader(), SHOWCASE);
-    expect(r.confirmed).toBe(true);
+    for (const self of [true, false]) expect((await confirmShowcase(reader(), SHOWCASE, self)).confirmed).toBe(true);
   });
 
   it.each([
@@ -113,13 +102,40 @@ describe('confirmShowcase', () => {
       }),
     ],
   ])('says nothing when the chain answers %s', async (miss, r) => {
-    expect(await confirmShowcase(r, SHOWCASE)).toEqual({ confirmed: false, miss });
+    for (const self of [true, false])
+      expect(await confirmShowcase(r, SHOWCASE, self)).toEqual({ confirmed: false, miss });
   });
 
   it('keeps grace and recovery: the vault still hands the NFT on', async () => {
     for (const state of ['grace', 'recovery']) {
-      expect((await confirmShowcase(reader({ snap: snapshotOf({ state }) }), SHOWCASE)).confirmed).toBe(true);
+      expect((await confirmShowcase(reader({ snap: snapshotOf({ state }) }), SHOWCASE, false)).confirmed).toBe(true);
     }
+  });
+
+  it('the main site names its on-chain copy only once the copy is published and its name is live', async () => {
+    const published = vi.fn(async () => false);
+    expect(await confirmShowcase(reader({ published }), SHOWCASE, false)).toEqual({
+      confirmed: false,
+      miss: 'notPublished',
+    });
+    expect(published).toHaveBeenCalledWith(SHOWCASE);
+    const failing = reader({
+      published: async () => {
+        throw new Error('rpc down');
+      },
+    });
+    expect(await confirmShowcase(failing, SHOWCASE, false)).toEqual({ confirmed: false, miss: 'unreadable' });
+  });
+
+  it('the DeWEB copy is served from the container itself, so it does not read the copy', async () => {
+    const published = vi.fn(async () => false);
+    expect((await confirmShowcase(reader({ published }), SHOWCASE, true)).confirmed).toBe(true);
+    expect(published).not.toHaveBeenCalled();
+  });
+
+  it('reads the copy from the same DeWEB contracts as the SDK', () => {
+    expect(DEWEB.registry).toBe(DEWEB_XLAYER.registry);
+    expect(DEWEB.binding).toBe(DEWEB_XLAYER.binding);
   });
 });
 
@@ -131,11 +147,12 @@ describe('the footer line and the /proof/ section', () => {
     // NEXT_PUBLIC_TARGET is deweb in the unit tests: the page is the circuit's own site.
     expect(line).toHaveTextContent('This site is circuit #4 on ATRO.');
     expect(line).toHaveTextContent('whoever holds the circuit NFT controls the container (ERC-6551)');
-    expect(screen.getByRole('link', { name: shortAddress(SHOWCASE.vault) })).toHaveAttribute(
-      'href',
-      `/vault/#${SHOWCASE.vault}`,
-    );
-    expect(screen.getByRole('link', { name: 'Verify' })).toHaveAttribute('href', `/verify/#${SHOWCASE.vault}`);
+    expect(line).toHaveTextContent(`Atropyle vault ${shortAddress(SHOWCASE.vault)} will hand this circuit's NFT`);
+    // One link: Verify opens the vault's page.
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Verify' })).toHaveAttribute('href', `/vault/#${SHOWCASE.vault}`);
+    // Out of the flow, in the room below the footer's last row (CLS 0 on short pages).
+    expect(line.parentElement).toHaveClass('absolute');
   });
 
   it('configured and confirmed: /proof/ has the section with its closing line', async () => {
@@ -184,15 +201,16 @@ describe('the footer line and the /proof/ section', () => {
     confirmMock.mockResolvedValueOnce(CONFIRMED);
     const { wrapper } = makeWrapper();
     render(<SuccessionSlot place="footer" showcase={SHOWCASE} />, { wrapper });
-    expect(await screen.findByTestId('succession-line')).toHaveTextContent('circuit #4');
+    // The first import of the view's chunk compiles it: about 4 s alone, more under the load of the whole suite.
+    expect(await screen.findByTestId('succession-line', {}, { timeout: 20_000 })).toHaveTextContent('circuit #4');
     expect(confirmMock).toHaveBeenCalledTimes(1);
-  });
+  }, 30_000);
 
   it('the slot shows nothing when the chain read does not confirm it', async () => {
     confirmMock.mockResolvedValueOnce(MISSED);
     const { wrapper } = makeWrapper();
     const { container } = render(<SuccessionSlot place="proof" showcase={SHOWCASE} />, { wrapper });
-    await waitFor(() => expect(confirmMock).toHaveBeenCalled());
+    await waitFor(() => expect(confirmMock).toHaveBeenCalled(), { timeout: 20_000 });
     await new Promise((r) => setTimeout(r, 20));
     expect(container).toBeEmptyDOMElement();
   });
@@ -201,8 +219,13 @@ describe('the footer line and the /proof/ section', () => {
     confirmMock.mockClear();
     const { wrapper } = makeWrapper();
     const { container } = render(<SuccessionSlot place="footer" showcase={null} />, { wrapper });
-    render(<Footer />, { wrapper });
+    const footer = render(<Footer />, { wrapper });
     await new Promise((r) => setTimeout(r, 50));
+    // The footer's last row is the positioned parent of the line in a build that has a showcase vault; this build has
+    // none, so the footer keeps its usual padding and no room for the line (shell/footer.tsx).
+    expect(footer.container.querySelector('footer > div > div:last-child')).toHaveClass('relative');
+    expect(footer.container.querySelector('footer > div')).toHaveClass('pb-12');
+    expect(footer.container.querySelector('footer > div')).not.toHaveClass('pb-44');
     expect(container).toBeEmptyDOMElement();
     expect(screen.queryByTestId('succession-line')).toBeNull();
     expect(confirmMock).not.toHaveBeenCalled();
