@@ -15,6 +15,7 @@ import {
   UntrustedBlockSchema,
   VerifyOutputSchema,
   WarningSchema,
+  WatchVaultOutputSchema,
 } from '@atropyle/mcp/ops';
 import * as z from 'zod/v4';
 
@@ -63,6 +64,7 @@ export type PlanInitOutput = z.output<typeof PlanInitOutputSchema>;
 /** One published JSON Schema per command: packages/cli/schemas/<name>.json, plus error.json (decision 16). */
 export const CLI_SCHEMAS: Record<string, z.ZodType> = {
   status: GetVaultOutputSchema,
+  watch: WatchVaultOutputSchema,
   vaults: ListVaultsOutputSchema,
   simulate: SimulateOutputSchema,
   'plan-init': PlanInitOutputSchema,

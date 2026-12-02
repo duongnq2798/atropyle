@@ -129,6 +129,39 @@ export const InspectTapeoutInputSchema = z.object({
     .optional()
     .describe("ERC-20 balances of the container to read besides the deployment's fee tokens"),
 });
+/** Most MCP clients end a request after 60 s, so the default stays under it. */
+export const WATCH_DEFAULT_TIMEOUT = 50;
+export const WATCH_MAX_TIMEOUT = 600;
+export const WATCH_DEFAULT_INTERVAL = 5;
+export const WatchVaultInputSchema = z.object({
+  vault: addr('Vault'),
+  timeout: z
+    .number()
+    .int()
+    .min(1)
+    .max(WATCH_MAX_TIMEOUT)
+    .optional()
+    .describe(
+      `Seconds to wait at most, 1 to ${WATCH_MAX_TIMEOUT}. Default ${WATCH_DEFAULT_TIMEOUT}: many clients end a request after 60 s`,
+    ),
+  interval: z
+    .number()
+    .int()
+    .min(2)
+    .max(60)
+    .optional()
+    .describe(
+      `Seconds between two polls, 2 to 60. Default ${WATCH_DEFAULT_INTERVAL}. A poll costs one or two RPC calls`,
+    ),
+  fromBlock: z
+    .union([z.string().regex(/^\d{1,20}$/), z.number().int().min(0)])
+    .optional()
+    .describe(
+      'Report events from this block on: pass `resume.fromBlock` of the previous watch so nothing between two calls is missed. Default: the block after the latest',
+    ),
+});
+export type WatchVaultInput = z.output<typeof WatchVaultInputSchema>;
+
 export const PrepareCreateVaultInputSchema = z.object({
   plan: PlanInputSchema,
   owner: addr('Owner, who signs; defaults to plan.owner').optional(),

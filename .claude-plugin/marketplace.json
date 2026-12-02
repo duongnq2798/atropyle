@@ -8,7 +8,7 @@
     {
       "name": "atropyle",
       "source": "./",
-      "description": "Plan, simulate, verify and prepare Atropyle vaults on X Layer. Two Agent Skills and an MCP server that never signs."
+      "description": "Plan, simulate, verify and prepare Atropyle vaults on X Layer. Three Agent Skills (owner, guardian and heir) and an MCP server that never signs."
     }
   ]
 }

@@ -24,10 +24,10 @@ async function connect(extra: string[]) {
 }
 
 describe('atropyle mcp', () => {
-  it('serves the 9 tools on stdio, reads the devnet, and keeps stdout for MCP only', async () => {
+  it('serves the 10 tools on stdio, reads the devnet, and keeps stdout for MCP only', async () => {
     const { client, errors } = await connect([]);
     try {
-      expect((await client.listTools()).tools).toHaveLength(9);
+      expect((await client.listTools()).tools).toHaveLength(10);
       const r = await client.callTool({ name: 'atropyle_get_vault', arguments: { vault: devnet().vaults.guarded } });
       expect(r.isError ?? false).toBe(false);
       expect((r.structuredContent as { status: { state: string } }).status.state).toBe('active');
@@ -41,7 +41,7 @@ describe('atropyle mcp', () => {
   it('starts anyway when the --rpc does not answer, and prints a note without the URL', async () => {
     const { client, errors, stderr } = await connect(['--rpc', 'http://127.0.0.1:1']);
     try {
-      expect((await client.listTools()).tools).toHaveLength(9);
+      expect((await client.listTools()).tools).toHaveLength(10);
       expect(errors).toEqual([]);
       expect(stderr()).toContain('atropyle-mcp: the RPC did not answer; starting anyway');
       expect(stderr()).not.toContain('127.0.0.1:1');

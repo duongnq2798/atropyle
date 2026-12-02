@@ -139,6 +139,30 @@ It prints who holds the circuit NFT, its container and the container's `owner()`
 
 Atropyle's own site is passed on this way. Its on-chain copy is circuit #4 on `ATRO`, [`4.2.440.tape`](https://4-2-440.tapekit.org/) (in the OKX App browser: [`4-2-440-open.tapekit.org`](https://4-2-440-open.tapekit.org/)), and the showcase vault [`0x1E21…dF56`](https://atropyle.xyz/vault/#0x1E2138d3b1Aa617669AF47139824A8ed2e6EdF56) will hand that circuit NFT to an heir if the maintainer goes silent. Until then the NFT stays in the maintainer's wallet; the vault holds an approval for it. `inspect-tapeout 4.2.440.tape` reads all of it from the chain ([`docs/deployments.md`](docs/deployments.md#deweb-site)).
 
+## Agents that never sign
+
+An heir should not have to refresh a web page for months to learn that a parent is gone. An agent can wait for them, and it never needs their key to do it.
+
+Three agents can share one estate, each with its own Agent Skill and the same MCP server:
+
+| Agent        | Skill                                                         | What it does                                                                                                                                        |
+| ------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The owner's  | [`atropyle-estate-planning`](skills/atropyle-estate-planning) | Plans heirs, guardians and timing, runs a Drill first, then prepares the vault and every check-in                                                   |
+| A guardian's | [`atropyle-guardian`](skills/atropyle-guardian)               | Runs `verify --vault` before anything else, then prepares an attestation or a recovery vote only after the guardian confirms by phone or in person  |
+| An heir's    | [`atropyle-heir`](skills/atropyle-heir)                       | Watches the vault, verifies it, explains the release with the circuit's own inputs, then prepares `distribute`, which anyone may call, for the heir |
+
+None of them holds a key. The MCP server and the CLI have no code that signs or sends: every write ends as an unsigned transaction with a signing link, and the person signs in their own wallet.
+
+The heir's agent waits with `atropyle_watch_vault` (CLI: `atropyle watch`). It polls the latest block every few seconds and reads only the new blocks' logs, so a wait costs one or two RPC calls a poll; deadlines come from the vault's timeline and cost none. It returns on the vault's next event, on a deadline that passes, or at a timeout of up to 10 minutes. Each state change comes with its transaction, ready for `atropyle_explain_decision`, and `resume.fromBlock` lets the next watch start exactly where the last one stopped.
+
+[`packages/mcp/test/integration/watch.test.ts`](packages/mcp/test/integration/watch.test.ts) runs this story on a local devnet in CI: the owner creates a Drill and checks in, and the heir's watch sees the check-in, the alarm deadline passing with no transaction, the alarm and the release. `atropyle_explain_decision` then confirms the release four ways, and `atropyle_prepare_action` prepares `distribute` for the heir. Transactions in that test come only from unlocked anvil accounts.
+
+`watch`, `atropyle_watch_vault` and the heir skill are newer than the 0.1.0 packages on npm. Until the next release, run them from this repository, after the build steps under [Development](#development):
+
+```bash
+node packages/cli/dist/bin.js watch <vault> --timeout 5m
+```
+
 ## Deployed contracts
 
 X Layer mainnet, chain 196, from [`deployments/xlayer.json`](deployments/xlayer.json). Deployed on 22 November 2026 between blocks 76566929 and 76567053 (08:26 to 08:28 UTC); the transactions are in [`docs/deployments.md`](docs/deployments.md).
@@ -164,17 +188,18 @@ Circuits on `ATRO`: `KofN5` is id 1, `Ge4` is id 2 and `AtropylePolicy v1` is id
 
 ## Packages
 
-| Package                                                       | What it is                                                                                                                                          |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@atropyle/circuits`](circuits)                              | The policy circuit, a 32-lane bitsliced simulator, the reference model and the exhaustive P1-P8 check (`verifyPolicy`)                              |
-| [`@atropyle/sdk`](packages/sdk)                               | TypeScript SDK: read a vault at one block, predict its timeline with the on-chain netlist, prepare and simulate transactions, verify                |
-| [`@atropyle/mcp`](packages/mcp)                               | MCP server (stdio) with nine tools: reads, simulations, verify, decision traces, TapeOut assets and unsigned transactions. It never signs           |
-| [`atropyle`](packages/cli)                                    | The CLI: `verify`, `explain-tx`, `inspect-tapeout`, `status`, `vaults`, `simulate`, `plan`, `prepare`, `doctor` and `mcp`, with `--json` for agents |
-| [`atropyle-estate-planning`](skills/atropyle-estate-planning) | Agent Skill: plan heirs, guardians and timing, run a Drill, create a vault and check in                                                             |
-| [`atropyle-guardian`](skills/atropyle-guardian)               | Agent Skill: verify a vault, then attest, vote for recovery or claim                                                                                |
-| [Claude Code plugin](.claude-plugin)                          | Both skills and the MCP server                                                                                                                      |
+| Package                                                       | What it is                                                                                                                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`@atropyle/circuits`](circuits)                              | The policy circuit, a 32-lane bitsliced simulator, the reference model and the exhaustive P1-P8 check (`verifyPolicy`)                                       |
+| [`@atropyle/sdk`](packages/sdk)                               | TypeScript SDK: read a vault at one block, predict its timeline with the on-chain netlist, prepare and simulate transactions, verify                         |
+| [`@atropyle/mcp`](packages/mcp)                               | MCP server (stdio) with ten tools: reads, a vault watch, simulations, verify, decision traces, TapeOut assets and unsigned transactions. It never signs      |
+| [`atropyle`](packages/cli)                                    | The CLI: `verify`, `explain-tx`, `inspect-tapeout`, `status`, `watch`, `vaults`, `simulate`, `plan`, `prepare`, `doctor` and `mcp`, with `--json` for agents |
+| [`atropyle-estate-planning`](skills/atropyle-estate-planning) | Agent Skill: plan heirs, guardians and timing, run a Drill, create a vault and check in                                                                      |
+| [`atropyle-guardian`](skills/atropyle-guardian)               | Agent Skill: verify a vault, then attest, vote for recovery or claim                                                                                         |
+| [`atropyle-heir`](skills/atropyle-heir)                       | Agent Skill: watch a vault, verify it, explain the release and prepare `distribute`                                                                          |
+| [Claude Code plugin](.claude-plugin)                          | The three skills and the MCP server                                                                                                                          |
 
-None of them asks for a private key: they prepare transactions, and you sign in your own wallet. The four packages are on npm at version 0.1.0: [`@atropyle/circuits`](https://www.npmjs.com/package/@atropyle/circuits), [`@atropyle/sdk`](https://www.npmjs.com/package/@atropyle/sdk), [`@atropyle/mcp`](https://www.npmjs.com/package/@atropyle/mcp) and [`atropyle`](https://www.npmjs.com/package/atropyle). The two skills and the Claude Code plugin, at 0.1.0 too, install from this repository.
+None of them asks for a private key: they prepare transactions, and you sign in your own wallet. The four packages are on npm at version 0.1.0: [`@atropyle/circuits`](https://www.npmjs.com/package/@atropyle/circuits), [`@atropyle/sdk`](https://www.npmjs.com/package/@atropyle/sdk), [`@atropyle/mcp`](https://www.npmjs.com/package/@atropyle/mcp) and [`atropyle`](https://www.npmjs.com/package/atropyle). The three skills and the Claude Code plugin, at 0.1.0 too, install from this repository.
 
 ```bash
 npm install @atropyle/sdk viem                         # the SDK, in your project
@@ -252,7 +277,7 @@ The deployer, the treasury, the keeper and the Drill owner are team wallets, lis
 | `packages/sdk/`   | `@atropyle/sdk`: read, simulate, verify and prepare                                                                                                               |
 | `packages/mcp/`   | `@atropyle/mcp`: the MCP server (stdio) and the shared operations (`@atropyle/mcp/ops`)                                                                           |
 | `packages/cli/`   | `atropyle`: the CLI                                                                                                                                               |
-| `skills/`         | Agent Skills `atropyle-estate-planning` and `atropyle-guardian`                                                                                                   |
+| `skills/`         | Agent Skills `atropyle-estate-planning`, `atropyle-guardian` and `atropyle-heir`                                                                                  |
 | `.claude-plugin/` | Claude Code marketplace and plugin                                                                                                                                |
 | `examples/`       | `agent-mcp-client`: an MCP client that never signs, and client configs. `node-quickstart`: the SDK in about 40 lines                                              |
 | `apps/web/`       | The web app (Next.js 16 static export, targets `vercel` and `deweb`), built by Plans 7A, 7B and 7C. Vercel serves it at https://atropyle.xyz (root `vercel.json`) |

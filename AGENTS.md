@@ -13,7 +13,7 @@ Atropyle is an inheritance and wallet recovery vault on X Layer (chain 196). A c
 | `packages/sdk/`   | `@atropyle/sdk`: read, simulate, verify and prepare                                                                                                               |
 | `packages/mcp/`   | `@atropyle/mcp`: the MCP server (stdio) and the shared operations (`@atropyle/mcp/ops`)                                                                           |
 | `packages/cli/`   | `atropyle`: the CLI                                                                                                                                               |
-| `skills/`         | Agent Skills `atropyle-estate-planning` and `atropyle-guardian`                                                                                                   |
+| `skills/`         | Agent Skills `atropyle-estate-planning`, `atropyle-guardian` and `atropyle-heir`                                                                                  |
 | `.claude-plugin/` | Claude Code marketplace and plugin                                                                                                                                |
 | `examples/`       | `agent-mcp-client`: an MCP client that never signs, and client configs. `node-quickstart`: the SDK in about 40 lines                                              |
 | `apps/web/`       | The web app (Next.js 16 static export, targets `vercel` and `deweb`), built by Plans 7A, 7B and 7C. Vercel serves it at https://atropyle.xyz (root `vercel.json`) |

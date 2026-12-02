@@ -30,6 +30,9 @@ import {
   throttleProgress,
   type VerifyInput,
   verify,
+  type WatchHooks,
+  type WatchVaultInput,
+  watchVault,
 } from './ops/index';
 import { registerPrompts } from './prompts';
 import { registerResources } from './resources';
@@ -44,10 +47,11 @@ export interface AtropyleMcpOptions {
 
 type Run = (args: Record<string, unknown>, ctx: unknown) => Promise<{ summary: string }>;
 
-/** The parts of the SDK's request context that progress needs. Checked by the progress test. */
+/** The parts of the SDK's request context that progress and cancellation need. Checked by the progress tests. */
 interface ProgressContext {
   mcpReq?: {
     _meta?: { progressToken?: string | number };
+    signal?: AbortSignal;
     notify(n: {
       method: 'notifications/progress';
       params: { progressToken: string | number; progress: number; total: number; message: string };
@@ -55,19 +59,32 @@ interface ProgressContext {
   };
 }
 
-function progressOf(ctx: unknown): ProgressFn | undefined {
+/** Sends notifications/progress when the client gave a progressToken; undefined otherwise. */
+function notifierOf(ctx: unknown): ((progress: number, total: number, message: string) => void) | undefined {
   const req = (ctx as ProgressContext | undefined)?.mcpReq;
   const token = req?._meta?.progressToken;
   if (!req || token === undefined) return undefined;
-  return throttleProgress((progress, total) => {
+  return (progress, total, message) => {
     req
-      .notify({
-        method: 'notifications/progress',
-        params: { progressToken: token, progress, total, message: 'Checking policy combinations' },
-      })
-      // Progress is best effort: a client that went away must not fail the proof.
+      .notify({ method: 'notifications/progress', params: { progressToken: token, progress, total, message } })
+      // Progress is best effort: a client that went away must not fail the work.
       .catch(() => {});
-  });
+  };
+}
+
+function progressOf(ctx: unknown): ProgressFn | undefined {
+  const notify = notifierOf(ctx);
+  return notify && throttleProgress((progress, total) => notify(progress, total, 'Checking policy combinations'));
+}
+
+/** The countdown of a watch, once per poll, and the client's cancellation. */
+function watchHooksOf(ctx: unknown): WatchHooks {
+  const notify = notifierOf(ctx);
+  const signal = (ctx as ProgressContext | undefined)?.mcpReq?.signal;
+  return {
+    ...(notify ? { onTick: (t) => notify(t.elapsed, t.timeout, t.message) } : {}),
+    ...(signal ? { signal } : {}),
+  };
 }
 
 function textResult(out: { summary: string }, isError: boolean): CallToolResult {
@@ -93,6 +110,7 @@ export function buildMcpServer(atro: AtropyleClient, o: AtropyleMcpOptions): Mcp
     atropyle_check_plan: (a) => checkPlan(atro, a as CheckPlanInput),
     atropyle_verify: (a, ctx) => verify(atro, a as VerifyInput, { onProgress: progressOf(ctx) }),
     atropyle_explain_decision: (a) => explainDecision(atro, a as ExplainDecisionInput),
+    atropyle_watch_vault: (a, ctx) => watchVault(atro, a as WatchVaultInput, watchHooksOf(ctx)),
     atropyle_inspect_tapeout_asset: (a) =>
       inspectTapeoutAsset(atro, a as InspectTapeoutInput, { transports: o.sdk.verifyTransports }),
     // webUrl is not in the tool schemas; passing undefined keeps it out even if a schema change lets it through.
@@ -101,8 +119,10 @@ export function buildMcpServer(atro: AtropyleClient, o: AtropyleMcpOptions): Mcp
     atropyle_prepare_action: (a) => prepareAction(atro, { ...(a as PrepareActionInput), webUrl: undefined }),
   };
   const remote = o.remote;
+  // A hosted request does not run the 2^26 proof, nor hold a connection open for minutes.
+  const localOnly = new Set(['atropyle_verify', 'atropyle_watch_vault']);
   const tools: { def: ToolDefinition; run: Run }[] = TOOL_DEFINITIONS.filter(
-    (d) => !(remote && d.name === 'atropyle_verify'),
+    (d) => !(remote && localOnly.has(d.name)),
   ).map((def) => {
     const run = runs[def.name];
     if (!run) throw new Error(`No runner for tool ${def.name}`);

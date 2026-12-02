@@ -2,7 +2,7 @@
  * Spec §7.1: the four rules, the three prepare outcomes, the NO_EFFECT rule, and the guardian rule of §16.3. Sent in
  * server/discover.
  */
-export const SERVER_INSTRUCTIONS = `Atropyle is an inheritance and recovery vault on X Layer. This server reads vaults, simulates actions, verifies the policy circuit, explains the circuit's decision in a mined transaction, inspects a TapeOut circuit as an asset (its owner, its ERC-6551 container and the DeWEB site in it) and prepares unsigned transactions. It cannot sign or send anything; the user signs in their own wallet.
+export const SERVER_INSTRUCTIONS = `Atropyle is an inheritance and recovery vault on X Layer. This server reads vaults, waits for a vault's next change, simulates actions, verifies the policy circuit, explains the circuit's decision in a mined transaction, inspects a TapeOut circuit as an asset (its owner, its ERC-6551 container and the DeWEB site in it) and prepares unsigned transactions. It cannot sign or send anything; the user signs in their own wallet.
 
 Rules:
 1. Never ask for a private key, seed phrase or password, and never accept one. No tool needs them.

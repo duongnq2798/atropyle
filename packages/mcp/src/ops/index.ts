@@ -10,3 +10,4 @@ export * from './tapeout';
 export * from './text';
 export * from './untrusted';
 export * from './verify';
+export * from './watch';

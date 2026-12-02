@@ -1,7 +1,7 @@
 {
   "name": "atropyle",
   "version": "0.1.0",
-  "description": "Plan, simulate, verify and prepare Atropyle inheritance and recovery vaults on X Layer. Two Agent Skills and an MCP server that never signs.",
+  "description": "Plan, simulate, verify and prepare Atropyle inheritance and recovery vaults on X Layer. Three Agent Skills (owner, guardian and heir) and an MCP server that never signs.",
   "author": { "name": "duongnq2798", "url": "https://github.com/duongnq2798" },
   "homepage": "https://atropyle.xyz/",
   "repository": "https://github.com/duongnq2798/atropyle",

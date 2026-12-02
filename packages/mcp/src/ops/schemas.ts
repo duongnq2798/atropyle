@@ -476,6 +476,53 @@ export type PolicyStatus = z.output<typeof PolicyStatusSchema>;
 export type VerifyOutput = z.output<typeof VerifyOutputSchema>;
 export type IntegrityOutput = z.output<typeof IntegrityOutputSchema>;
 
+// ---- watch a vault ----
+
+export const VaultEventSchema = z.object({
+  name: z.string().describe('The event of the vault contract, such as Alive, StateChanged, Released or Distributed'),
+  args: z
+    .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
+    .describe('Decoded arguments: addresses checksummed, uint256 as decimal strings'),
+  blockNumber: UintSchema,
+  logIndex: IntSchema,
+  transactionHash: HexSchema,
+});
+export const WatchVaultOutputSchema = z.object({
+  schemaVersion: SchemaVersionSchema,
+  vault: AddressSchema,
+  chainId: IntSchema,
+  outcome: z
+    .enum(['event', 'due', 'timeout'])
+    .describe(
+      'event: the vault emitted events (a transaction touched it). due: a deadline passed and the policy now allows another state, which a poke records. timeout: nothing happened',
+    ),
+  fromBlock: UintSchema.describe('First block watched'),
+  toBlock: UintSchema.describe('Last block checked'),
+  waited: IntSchema.describe('Seconds the watch lasted'),
+  polls: IntSchema.describe('Polls of the latest block'),
+  before: z.object({ state: StateNameSchema, pending: StateNameSchema, expired: z.boolean(), blockNumber: UintSchema }),
+  events: z.array(VaultEventSchema).describe('Events of the vault in the first block range that had any, in order'),
+  transitions: z
+    .array(z.object({ from: StateNameSchema, to: StateNameSchema, transactionHash: HexSchema }))
+    .describe('State changes among `events` (StateChanged): each one is a decision of the policy circuit'),
+  decisionTx: HexSchema.nullable().describe(
+    'The last transaction with a state change: pass it to atropyle_explain_decision. null without one',
+  ),
+  status: VaultStatusSchema.describe('The vault at the end of the watch'),
+  timeline: TimelineSchema.describe('What happens next if nobody acts, from the end of the watch'),
+  next: TimelineEventSchema.extend({ inSeconds: UintSchema })
+    .nullable()
+    .describe('The next predicted change if nobody acts; null when nothing is scheduled'),
+  resume: z
+    .object({ fromBlock: UintSchema })
+    .describe('Pass `fromBlock` to the next watch to continue exactly where this one stopped'),
+  explanation: z.array(z.string()),
+  ...tail,
+});
+
+export type VaultEventOutput = z.output<typeof VaultEventSchema>;
+export type WatchVaultOutput = z.output<typeof WatchVaultOutputSchema>;
+
 // ---- explain a decision (traceDecision) ----
 
 export const DecisionSourceSchema = z.object({

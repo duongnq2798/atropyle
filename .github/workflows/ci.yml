@@ -185,7 +185,7 @@ jobs:
         run: npm run schemas -w packages/cli -- --check && npm run server-json:check -w packages/mcp
       - name: MCP integration and stdio tests
         run: npm run test:integration -w packages/mcp && npm run test:e2e -w packages/mcp
-      - name: CLI e2e, including every command of both skills
+      - name: CLI e2e, including every command of the three skills
         run: npm run test:e2e -w packages/cli
       - name: MCP Inspector smoke
         run: npm run inspector:smoke -w packages/mcp
@@ -194,12 +194,14 @@ jobs:
           pip install skills-ref==0.1.1
           agentskills validate skills/atropyle-estate-planning
           agentskills validate skills/atropyle-guardian
-      - name: The skills CLI finds both skills
+          agentskills validate skills/atropyle-heir
+      - name: The skills CLI finds all three skills
         run: |
           npx -y skills@1.9.0 add ./ --list > "$RUNNER_TEMP/skills.txt"
           cat "$RUNNER_TEMP/skills.txt"
           grep -q atropyle-estate-planning "$RUNNER_TEMP/skills.txt"
           grep -q atropyle-guardian "$RUNNER_TEMP/skills.txt"
+          grep -q atropyle-heir "$RUNNER_TEMP/skills.txt"
       # Without --strict: strict mode fails on the warning that CLAUDE.md at the plugin root is not loaded, and the plugin ships that file on purpose.
       - name: Claude Code plugin manifest
         run: npx -y @anthropic-ai/claude-code@2.1.327 plugin validate .
