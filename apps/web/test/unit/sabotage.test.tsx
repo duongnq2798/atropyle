@@ -410,9 +410,15 @@ describe('the Sabotage section of /proof/', () => {
     renderWithProviders(<SabotageSection />);
     expect(screen.getByTestId('sabotage')).toHaveAttribute('data-lab', 'idle');
     show(screen.getByTestId('sabotage'), true);
-    await waitFor(() => expect(screen.getByTestId('sabotage')).toHaveAttribute('data-lab', 'ready'), {
-      timeout: 10_000,
-    });
+    // The section reads `ready` in the render that has the lab; the worker starts in an effect after that commit, so
+    // the test waits for both instead of reading the worker list the moment the attribute appears.
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('sabotage')).toHaveAttribute('data-lab', 'ready');
+        expect(created).toHaveLength(1);
+      },
+      { timeout: 10_000 },
+    );
     expect(created).toHaveLength(1);
     expect(created[0].posted).toEqual([]);
   }, 30_000);
