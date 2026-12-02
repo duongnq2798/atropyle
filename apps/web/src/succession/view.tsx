@@ -81,13 +81,16 @@ export function SuccessionLine({
 }) {
   const t = useT(messages);
   const [before, after] = t('vaultLine').split('{vault}');
+  const [rule, end] = after.split('{erc}');
   return (
     <p data-testid="succession-line" className={className}>
       {t(self ? 'selfLine' : 'copyLine', { id: showcase.tokenId })} {before}
       <span translate="no" className="font-mono">
         {shortAddress(showcase.vault)}
       </span>
-      {after}{' '}
+      {rule}
+      <span className="whitespace-nowrap">(ERC-6551)</span>
+      {end}{' '}
       <NavLink href={vaultHref(showcase.vault)} prefetch={false} className={LINK}>
         {t('verify')}
       </NavLink>
