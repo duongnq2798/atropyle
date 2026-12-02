@@ -16,7 +16,11 @@ const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
  * chain read confirms it (src/succession), so a stale file shows nothing rather than something false.
  */
 function showcaseOf() {
-  const file = process.env.ATROPYLE_DEWEB_JSON?.trim() || resolve(ROOT, 'deployments', 'deweb.json');
+  const fixture = process.env.ATROPYLE_DEWEB_JSON?.trim();
+  // An e2e build (ATROPYLE_E2E=1) runs on a devnet under a CSP that allows no mainnet RPC: it never reads the real
+  // deployments/deweb.json, only a fixture that a test names.
+  if (!fixture && process.env.ATROPYLE_E2E === '1') return '';
+  const file = fixture || resolve(ROOT, 'deployments', 'deweb.json');
   if (!existsSync(file)) return '';
   const d = JSON.parse(readFileSync(file, 'utf8'));
   if (!d || typeof d !== 'object' || !d.showcaseVault) return '';
