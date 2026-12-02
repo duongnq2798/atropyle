@@ -17,8 +17,10 @@ const ROUTE_LIMIT = '240 kB';
 // WOW Pick 5 keeps 930 kB: the site's own succession is a lazy chunk of about 2.7 kB (the footer line, the /proof/
 // section, both languages and the chain check), in a build that has a showcase vault only. The vercel build of
 // `npm run test:build` has one (test/build/paths.ts), as production will once deployments/deweb.json is committed,
-// so CI measures that case: 929.95 kB on 2 Dec 2026.
-const TOTAL_LIMIT = '930 kB';
+// so CI measures that case: 929.95 kB on 2 Dec 2026. Then it raised it to 932 kB: on `/` the SDK may load only after
+// the reader's intent (R18.18), so the slot waits until its place nears the viewport (src/succession/slot.tsx), which
+// brought the site to 930.09 kB once the showcase vault went live on chain; 932 kB leaves about 1.9 kB of headroom.
+const TOTAL_LIMIT = '932 kB';
 
 /**
  * The build to measure, relative to apps/web: out/ by default. CI also measures the vercel build of
