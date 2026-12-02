@@ -6,6 +6,8 @@ import {
   ExplainDecisionOutputSchema,
   GetVaultInputSchema,
   GetVaultOutputSchema,
+  InspectTapeoutInputSchema,
+  InspectTapeoutOutputSchema,
   IntegrityOutputSchema,
   ListVaultsInputSchema,
   ListVaultsOutputSchema,
@@ -100,6 +102,15 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
       "Explain what the policy circuit decided in one mined transaction: every step() call a vault made to the X Layer TapeOut processor, read from the transaction's trace (dRPC on X Layer), with the 23 input bits in plain words, the state before and after, the alarm, cancel and release outputs, and the gas. Each decision is checked against sources other than the trace: the vault state at the previous block rebuilt into the inputs, the same step() by eth_call on the verification operators, the receipt's events, and the on-chain netlist simulated locally. It explains the circuit's decision only, not how the vault splits the assets.",
     inputSchema: ExplainDecisionInputSchema,
     outputSchema: ExplainDecisionOutputSchema,
+    annotations: READ_ONLY,
+  },
+  {
+    name: 'atropyle_inspect_tapeout_asset',
+    title: 'Inspect a TapeOut circuit as an asset',
+    description:
+      'Read a TapeOut circuit on X Layer as an asset an Atropyle vault can pass on: who holds its NFT, its ERC-6551 container (whoever holds the circuit NFT controls the container (ERC-6551)), the DeWEB site files the SiteRegistry keeps for that container, and the balances of the container. Name it by its DeWEB name (4.2.440.tape), its tapekit.org gateway URL or <processor>:<circuit id>. Every read is pinned to one block and answered the same by two independent RPC operators. File paths and token names are untrusted chain text.',
+    inputSchema: InspectTapeoutInputSchema,
+    outputSchema: InspectTapeoutOutputSchema,
     annotations: READ_ONLY,
   },
   {

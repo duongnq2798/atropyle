@@ -9,7 +9,7 @@ import { CHAIN_ID } from '@/chain/hooks';
 import { useChainSettings } from '@/chain/provider';
 import { useSdk } from '@/chain/use-sdk';
 import { type StatsState, useStats } from '@/chain/use-stats';
-import { ENV, IS_VERCEL } from '@/config/env';
+import { ENV } from '@/config/env';
 import { Stamp } from '@/home/scene';
 import type { Params } from '@/i18n/core';
 import { useLang, useT } from '@/i18n/provider';
@@ -31,6 +31,7 @@ import { checkKey, expectedCheckCount } from './checks';
 import { type CounterId, counterTiles, coverageOf, tileText } from './counters-view';
 import { backendTone, contractsTone, formatAge, type HealthRow, type HealthTone, healthRows } from './health';
 import type { RpcProbe } from './impl/diagnostics';
+import { mainStatus } from './main-status';
 import { STATUS_MAX_VAULTS, useCounters, useDiagnosticsImpl, useIntegrity, useProbes } from './queries';
 import { rpcUrlsOf } from './rpc-urls';
 
@@ -620,7 +621,12 @@ export function StatusPage() {
     { id: 'nodes', tone: nodesTone },
     {
       id: 'backend',
-      tone: backendTone({ hosted: IS_VERCEL, rows, failed: health.isError, idle: health.fetchStatus === 'idle' }),
+      tone: backendTone({
+        hosted: process.env.NEXT_PUBLIC_TARGET === 'vercel',
+        rows,
+        failed: health.isError,
+        idle: health.fetchStatus === 'idle',
+      }),
     },
   ];
 
@@ -642,8 +648,24 @@ export function StatusPage() {
       : null;
 
   let backend: ReactNode;
-  if (!IS_VERCEL) backend = <p data-testid="status-backend-off">{t('backendOff')}</p>;
-  else if (rows) backend = <HealthList rows={rows} />;
+  // The literal, not IS_VERCEL: the minifier folds it, so each build carries only its own branch.
+  if (process.env.NEXT_PUBLIC_TARGET !== 'vercel') {
+    const main = mainStatus(s?.deployment.webUrl);
+    backend = (
+      <p data-testid="status-backend-off">
+        {t('backendOff')}{' '}
+        {main ? (
+          <a
+            data-testid="status-backend-link"
+            href={main.href}
+            className="font-medium text-ink underline decoration-line-strong underline-offset-4"
+          >
+            {t('backendLink', { host: main.host })}
+          </a>
+        ) : null}
+      </p>
+    );
+  } else if (rows) backend = <HealthList rows={rows} />;
   else if (health.isError) backend = <ErrorBox error={health.error} onRetry={() => void health.refetch()} />;
   else if (health.fetchStatus === 'idle') backend = <p data-testid="status-backend-none">{t('backendNone')}</p>;
   else backend = <HealthSkeleton />;

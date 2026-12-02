@@ -141,6 +141,31 @@ d.verdict; // 'confirmed' when all four checks below are ok
 
 Each check is `ok`, `mismatch` (with the fields that differ in `differs`) or `skipped` (with the reason in `note`). It explains the state transition of the vault, not how the assets were then split. `describeInputs(word)` and `decisionFlags(word)` in `@atropyle/sdk/verify` give the same fields and derived signals for any input word.
 
+## Inspect a TapeOut circuit
+
+A circuit taped out on TapeOut is an ERC-721 of its processor, and it owns an ERC-6551 container that can hold tokens and a DeWEB site. Whoever holds the circuit NFT controls the container (ERC-6551). A vault covers the circuit like any other ERC-721 asset, so read what it carries first:
+
+```ts
+import { chainOf, getDeployment, readTransport } from '@atropyle/sdk';
+import { readTapeoutAsset } from '@atropyle/sdk/tapeout';
+import { quorumTransport } from '@atropyle/sdk/verify';
+import { createPublicClient } from 'viem';
+
+const d = getDeployment('xlayer');
+const operators = d.quorumRpcUrls.map((group) => readTransport(group));
+const client = createPublicClient({
+  chain: chainOf(d),
+  transport: quorumTransport(operators),
+  ccipRead: false,
+  cacheTime: 0,
+});
+const asset = await readTapeoutAsset(client, d, '1.2.396.tape', operators.length); // or a gateway URL, or { processor, circuitId }
+asset.nft.owner; // the holder of the circuit NFT
+asset.container; // the ERC-6551 address, its owner() and whether token() names this circuit
+```
+
+The result also holds the site's files from the DeWEB SiteRegistry (size, SHA-256, chunk count), the name's binding (live, paid until) and the container's native and ERC-20 balances. Every read is pinned to one block. File paths, content types and token names are chain text, typed `Untrusted`. It reads on X Layer only. This entry is newer than 0.1.0 on npm.
+
 ## Run a keeper
 
 ```ts
@@ -166,6 +191,7 @@ const report = await keeperTick(atro, feed.cursor.vaults, { wallet }); // omit w
 | `@atropyle/sdk/plan`    | plan rules, presets, templates                                                | no            |
 | `@atropyle/sdk/handoff` | sign links, `cast`, EIP-5792, OKX formats                                     | no            |
 | `@atropyle/sdk/verify`  | quorum transport, policy proof, integrity, vault verification, decision trace | yes           |
+| `@atropyle/sdk/tapeout` | a TapeOut circuit as an asset: its holder, ERC-6551 container, DeWEB site     | yes           |
 
 ## Errors
 

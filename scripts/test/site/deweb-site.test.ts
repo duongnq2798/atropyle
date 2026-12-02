@@ -38,6 +38,7 @@ test('deployments/deweb.json round-trips and is validated', () => {
     container: LIVE_CONTAINER,
     name: '1.2.396.tape',
     gatewayUrl: 'https://1-2-396.tapekit.org/',
+    showcaseVault: null,
   });
   writeSite(file, s);
   expect(readSite(file)).toEqual(s);
@@ -51,4 +52,14 @@ test('deployments/deweb.json round-trips and is validated', () => {
     'gatewayUrl must be https://1-2-396.tapekit.org/',
   );
   expect(() => parseSite(null)).toThrow('deweb.json must be an object');
+});
+
+test('the showcase vault is nullable, absent in an older file, and checksummed', () => {
+  const s = makeSite({ cpu: LIVE_CPU, cpuIndex: 396, tokenId: 1n, container: LIVE_CONTAINER });
+  const { showcaseVault: _, ...older } = s;
+  expect(parseSite(older).showcaseVault).toBeNull();
+  const vault = '0x1e2138d3b1aa617669af47139824a8ed2e6edf56';
+  expect(parseSite({ ...s, showcaseVault: vault }).showcaseVault).toBe(getAddress(vault));
+  expect(() => parseSite({ ...s, showcaseVault: '0x1234' })).toThrow('showcaseVault is not an address');
+  expect(() => parseSite({ ...s, showcaseVault: 7 })).toThrow('showcaseVault is not an address');
 });

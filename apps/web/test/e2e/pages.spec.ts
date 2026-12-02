@@ -50,6 +50,9 @@ test('/status/ shows the chain counters first, then the checks, and its diagnost
   await expect(page.getByTestId('glance-contracts')).toHaveAttribute('data-tone', 'ok');
   await expect(page.getByTestId('glance-backend')).toHaveAttribute('data-tone', 'off');
   await expect(page.getByTestId('status-backend-off')).toBeVisible();
+  // The link to the main site's own /status/ needs the deployment's webUrl; this build has none (global-setup.ts),
+  // so the page names no host rather than guess one.
+  await expect(page.getByTestId('status-backend-link')).toHaveCount(0);
   await expect(page.getByTestId('status-crosscheck')).not.toBeChecked();
 
   await connectWallet(page);

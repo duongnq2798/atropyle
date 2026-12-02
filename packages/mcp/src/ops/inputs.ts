@@ -108,6 +108,27 @@ export const ExplainDecisionInputSchema = z.object({
     .regex(/^0x[0-9a-fA-F]{64}$/)
     .describe('Hash of a mined transaction that called a vault: 0x and 64 hex digits'),
 });
+export const InspectTapeoutInputSchema = z.object({
+  ref: z
+    .string()
+    .min(1)
+    .max(200)
+    .describe(
+      'The TapeOut circuit: a DeWEB name such as 4.2.440.tape, a gateway URL such as https://4-2-440.tapekit.org/, or <processor>:<circuit id>',
+    ),
+  maxFiles: z
+    .number()
+    .int()
+    .min(0)
+    .max(500)
+    .optional()
+    .describe('Site files whose details are read; the others are counted. Default 100'),
+  tokens: z
+    .array(addr('ERC-20 token'))
+    .max(20)
+    .optional()
+    .describe("ERC-20 balances of the container to read besides the deployment's fee tokens"),
+});
 export const PrepareCreateVaultInputSchema = z.object({
   plan: PlanInputSchema,
   owner: addr('Owner, who signs; defaults to plan.owner').optional(),
@@ -138,6 +159,7 @@ export type SimulateInput = z.output<typeof SimulateInputSchema>;
 export type CheckPlanInput = z.output<typeof CheckPlanInputSchema>;
 export type VerifyInput = z.output<typeof VerifyInputSchema>;
 export type ExplainDecisionInput = z.output<typeof ExplainDecisionInputSchema>;
+export type InspectTapeoutInput = z.output<typeof InspectTapeoutInputSchema>;
 export type PrepareCreateVaultInput = z.output<typeof PrepareCreateVaultInputSchema>;
 export type PrepareActionInput = z.output<typeof PrepareActionInputSchema>;
 

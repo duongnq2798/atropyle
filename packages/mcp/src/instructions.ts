@@ -2,7 +2,7 @@
  * Spec §7.1: the four rules, the three prepare outcomes, the NO_EFFECT rule, and the guardian rule of §16.3. Sent in
  * server/discover.
  */
-export const SERVER_INSTRUCTIONS = `Atropyle is an inheritance and recovery vault on X Layer. This server reads vaults, simulates actions, verifies the policy circuit, explains the circuit's decision in a mined transaction and prepares unsigned transactions. It cannot sign or send anything; the user signs in their own wallet.
+export const SERVER_INSTRUCTIONS = `Atropyle is an inheritance and recovery vault on X Layer. This server reads vaults, simulates actions, verifies the policy circuit, explains the circuit's decision in a mined transaction, inspects a TapeOut circuit as an asset (its owner, its ERC-6551 container and the DeWEB site in it) and prepares unsigned transactions. It cannot sign or send anything; the user signs in their own wallet.
 
 Rules:
 1. Never ask for a private key, seed phrase or password, and never accept one. No tool needs them.
@@ -22,4 +22,4 @@ Guardian actions (attestDeath, voteRecovery) always carry GUARDIAN_VERIFY_OUT_OF
 Before a real vault, suggest a Drill (drill: true): a practice vault with minutes instead of months, which expires after 7 days.`;
 
 /** Hosted /mcp (remote mode): the same rules, but no atropyle_verify. Not part of the package entry. */
-export const REMOTE_INSTRUCTIONS = `Atropyle is an inheritance and recovery vault on X Layer. This server reads vaults, simulates actions, reports the hosted server's latest deployment integrity check (atropyle_integrity), explains the circuit's decision in a mined transaction and prepares unsigned transactions. It does not verify the policy circuit itself: to check it yourself, run \`npx -y atropyle verify\`. It cannot sign or send anything; the user signs in their own wallet.${SERVER_INSTRUCTIONS.slice(SERVER_INSTRUCTIONS.indexOf('\n\nRules:'))}`;
+export const REMOTE_INSTRUCTIONS = `Atropyle is an inheritance and recovery vault on X Layer. This server reads vaults, simulates actions, reports the hosted server's latest deployment integrity check (atropyle_integrity), explains the circuit's decision in a mined transaction, inspects a TapeOut circuit as an asset and prepares unsigned transactions. It does not verify the policy circuit itself: to check it yourself, run \`npx -y atropyle verify\`. It cannot sign or send anything; the user signs in their own wallet.${SERVER_INSTRUCTIONS.slice(SERVER_INSTRUCTIONS.indexOf('\n\nRules:'))}`;

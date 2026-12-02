@@ -588,3 +588,76 @@ export const ExplainDecisionOutputSchema = z.object({
 });
 
 export type ExplainDecisionOutput = z.output<typeof ExplainDecisionOutputSchema>;
+
+// ---- inspect a TapeOut circuit as an asset (readTapeoutAsset) ----
+
+export const InspectTapeoutOutputSchema = z.object({
+  schemaVersion: SchemaVersionSchema,
+  chainId: IntSchema,
+  blockNumber: UintSchema.describe('Every read is pinned to this block'),
+  rpcs: IntSchema.describe('Independent RPC operators that each gave every answer, the same'),
+  operators: z
+    .array(z.array(z.string()))
+    .describe('Host names of the operators, one group each. URLs are never printed'),
+  ref: z.object({
+    input: z.string().describe('What was asked, as given'),
+    kind: z.enum(['name', 'gateway', 'pair']),
+    circuitId: UintSchema,
+    processorIndex: IntSchema.nullable(),
+    processor: AddressSchema.nullable(),
+  }),
+  processor: AddressSchema.describe('The TapeOut processor; the circuit NFTs are its ERC-721 tokens'),
+  processorIndex: IntSchema.nullable().describe("The processor's index in the TapeOut factory; null for a pair"),
+  circuitId: UintSchema,
+  name: z.string().nullable().describe('The canonical DeWEB name, <id>.2.<processor index>.tape; null for a pair'),
+  gatewayUrl: z.string().nullable().describe('The tapekit.org gateway URL of that name; null for a pair'),
+  nft: z.object({
+    owner: AddressSchema.describe('ownerOf(circuit id): who controls the container'),
+    name: MovedSchema,
+    symbol: MovedSchema,
+  }),
+  container: z.object({
+    address: AddressSchema.describe("The circuit's ERC-6551 account (the DeWEB opener's accountOf)"),
+    deployed: z.boolean(),
+    owner: AddressSchema.nullable().describe("The account's owner(), the NFT's holder; null until deployed"),
+    tokenMatches: z
+      .boolean()
+      .nullable()
+      .describe('token() names this chain, processor and circuit; null until deployed'),
+  }),
+  site: z.object({
+    opened: z.boolean().describe('The DeWEB SiteRegistry keeps files for this container'),
+    live: z.boolean().describe('DomainBinding: the container has a paid, live binding'),
+    nameLive: z.boolean().nullable().describe('DomainBinding: the canonical name is live for it; null for a pair'),
+    paidUntil: UintSchema.describe('Unix seconds; 0 when never paid'),
+    fallbackPath: MovedSchema,
+    fileCount: IntSchema,
+    files: z.array(
+      z.object({
+        path: MovedSchema,
+        size: IntSchema.describe('Bytes'),
+        contentType: MovedSchema,
+        sha256: HexSchema,
+        updatedAt: IntSchema.describe('Unix seconds'),
+        chunkCount: IntSchema,
+      }),
+    ),
+    truncated: z.boolean().describe('More files than maxFiles: the others are only counted'),
+  }),
+  balances: z.object({
+    native: UintSchema.describe('Native OKB of the container, in wei'),
+    tokens: z.array(
+      z.object({
+        token: AddressSchema,
+        symbol: MovedSchema,
+        decimals: IntSchema.nullable(),
+        balance: UintSchema.describe('In base units'),
+      }),
+    ),
+  }),
+  control: z.string().describe('What holding the circuit NFT means: control of the container (ERC-6551)'),
+  explanation: z.array(z.string()),
+  ...tail,
+});
+
+export type InspectTapeoutOutput = z.output<typeof InspectTapeoutOutputSchema>;

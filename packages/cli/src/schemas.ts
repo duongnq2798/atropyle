@@ -3,6 +3,7 @@ import {
   ErrorJsonSchema,
   ExplainDecisionOutputSchema,
   GetVaultOutputSchema,
+  InspectTapeoutOutputSchema,
   IntegrityReportSchema,
   ListVaultsOutputSchema,
   PlanConfigSchema,
@@ -69,5 +70,6 @@ export const CLI_SCHEMAS: Record<string, z.ZodType> = {
   prepare: PrepareOutputSchema,
   verify: VerifyOutputSchema,
   'explain-tx': ExplainDecisionOutputSchema,
+  'inspect-tapeout': InspectTapeoutOutputSchema,
   doctor: DoctorOutputSchema,
 };

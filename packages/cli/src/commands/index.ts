@@ -2,6 +2,7 @@ import type { Command } from 'commander';
 import type { Ctx } from '../context';
 import { registerDoctor } from './doctor';
 import { registerExplainTx } from './explain-tx';
+import { registerInspectTapeout } from './inspect-tapeout';
 import { registerMcp } from './mcp';
 import { registerPlan } from './plan';
 import { registerPrepare } from './prepare';
@@ -14,6 +15,7 @@ import { registerVerify } from './verify';
 export function registerCommands(program: Command, ctx: Ctx): void {
   registerVerify(program, ctx);
   registerExplainTx(program, ctx);
+  registerInspectTapeout(program, ctx);
   registerStatus(program, ctx);
   registerVaults(program, ctx);
   registerSimulate(program, ctx);

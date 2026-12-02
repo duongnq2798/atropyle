@@ -18,6 +18,7 @@ import { messages } from '@/messages/proof.messages';
 import { messages as sabotageMessages } from '@/messages/sabotage-shell.messages';
 import { usePrefersReducedMotion } from '@/motion/provider';
 import { DURATION, EASE_OUT_EXPO, sec } from '@/motion/tokens';
+import { SuccessionSlot } from '@/succession/slot';
 import { type GlyphName, StateGlyph } from '@/thread/glyphs';
 import { ErrorBox } from '@/tx/error-box';
 import { Address } from '@/ui/address';
@@ -658,6 +659,8 @@ export function ProofView({ run }: { run: ProofRun }) {
       <SabotageSection />
       <Terminal />
       <Limits />
+      {/* WOW Pick 5: last, so nothing on the page moves when it appears after its chain read. */}
+      {process.env.NEXT_PUBLIC_SHOWCASE ? <SuccessionSlot place="proof" /> : null}
     </article>
   );
 }

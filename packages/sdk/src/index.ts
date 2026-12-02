@@ -140,6 +140,14 @@ export type { FeeOption, FeeQuote } from './read/fees';
 export type { CreatedVault, ScanCursor, ScanOptions, ScanResult } from './read/scan';
 export { rolesOf } from './read/snapshot';
 export type { Stats, StatsCursor } from './read/stats';
+export type {
+  InspectTapeoutOptions,
+  ParsedTapeoutRef,
+  TapeoutAsset,
+  TapeoutAssetRef,
+  TapeoutBalance,
+  TapeoutFile,
+} from './read/tapeout-asset';
 export type { AssetStatus, TokenInfo, VaultBinding, VaultSnapshot, VaultStatus } from './read/types';
 export type { VaultRef } from './read/vaults';
 export type { SendOptions, SendPhase, SendResult, SentStep } from './send';

@@ -11,6 +11,7 @@ import { messages as sabotageShell } from '../../src/messages/sabotage-shell.mes
 import { messages as sign } from '../../src/messages/sign.messages';
 import { messages as standing } from '../../src/messages/standing.messages';
 import { messages as subscribe } from '../../src/messages/subscribe.messages';
+import { messages as succession } from '../../src/messages/succession.messages';
 import { messages as vault } from '../../src/messages/vault.messages';
 import { messages as verify } from '../../src/messages/verify.messages';
 import { messages as verifyPage } from '../../src/messages/verify-page.messages';
@@ -40,6 +41,7 @@ const FILES: readonly (readonly [string, Dict])[] = [
   ['xray-shell', xrayShell],
   ['sabotage', sabotage],
   ['sabotage-shell', sabotageShell],
+  ['succession', succession],
 ];
 
 /** Headings that read as a sentence (a verdict in the display voice), beyond the short labels found by their shape. */
@@ -50,6 +52,8 @@ const SENTENCE_HEADINGS: Readonly<Record<string, readonly string[]>> = {
   // WOW Pick 3: the verdict of a break (its stories are checked by sabotage.test.ts).
   sabotage: ['redundantTitle'],
   'sabotage-shell': ['title', 'eyebrow'],
+  // WOW Pick 5: the closing line of /proof/'s succession section is set in the display voice.
+  succession: ['closing'],
 };
 
 /**

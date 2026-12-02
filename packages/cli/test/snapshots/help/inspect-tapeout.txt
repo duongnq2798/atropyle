@@ -1,0 +1,28 @@
+Usage: atropyle inspect-tapeout [options] <ref>
+
+a TapeOut circuit as an asset: who holds its NFT, its ERC-6551 container, the
+DeWEB site files in it and its balances, read through two RPC operators
+
+Arguments:
+  ref                  a DeWEB name (4.2.440.tape), a tapekit.org gateway URL,
+                       or <processor>:<circuit id>
+
+Options:
+  --files <n>          site files whose details are read (0 to 500); the others
+                       are counted (default: "100")
+  --token <addr>       an ERC-20 balance to read besides the deployment's fee
+                       tokens; repeat for each
+  --verify-rpc <url>   an RPC operator; repeat for each; replaces the deployment
+                       list
+  -h, --help           display help for command
+
+Global Options:
+  -V, --version        output the version number
+  --chain <name>       chain, default xlayer (X Layer mainnet; env:
+                       ATROPYLE_CHAIN) (choices: "xlayer", "local")
+  --rpc <url>          read RPC of that chain (env: ATROPYLE_RPC)
+  --deployment <file>  deployment JSON; wins over --chain (env:
+                       ATROPYLE_DEPLOYMENT)
+  --json               print exactly one JSON object (schemaVersion 1)
+  --no-color           print without colors
+  --verbose            log every RPC request to stderr

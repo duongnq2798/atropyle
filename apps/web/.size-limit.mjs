@@ -14,6 +14,10 @@ const ROUTE_LIMIT = '240 kB';
 // the run of a break grows the proof worker and its circuits chunk by about 4.5 kB (mutate, faultPath, storyOf and
 // mutantDiff), and the frame and controls add 4.6 kB to the first load of /proof/ only; `/` gains nothing. The site
 // measured 907.8 kB before it, 927.0 kB after.
+// WOW Pick 5 keeps 930 kB: the site's own succession is a lazy chunk of about 2.7 kB (the footer line, the /proof/
+// section, both languages and the chain check), in a build that has a showcase vault only. The vercel build of
+// `npm run test:build` has one (test/build/paths.ts), as production will once deployments/deweb.json is committed,
+// so CI measures that case: 929.95 kB on 2 Dec 2026.
 const TOTAL_LIMIT = '930 kB';
 
 /**

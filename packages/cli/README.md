@@ -15,19 +15,20 @@ npx -y atropyle@0.1.0 verify
 
 ## Commands
 
-| Command                                                        | What it does                                                                                        |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `atropyle verify [--vault <addr>]`                             | Proves P1-P8 over all 2^26 inputs from independent RPCs; with `--vault`, checks that vault too      |
-| `atropyle explain-tx <hash>`                                   | What the policy circuit decided in a mined transaction, checked against the chain four ways         |
-| `atropyle status <vault> [--as <addr>]`                        | State, deadlines, countdown, timeline, coverage and the roles of `--as`                             |
-| `atropyle vaults <account>`                                    | Vaults where an account is owner, heir or guardian                                                  |
-| `atropyle simulate <vault> <action> --as <addr> [--at <time>]` | What an action would do, now or later                                                               |
-| `atropyle simulate --plan <file> [--as <owner>] [--drill]`     | The timeline of a vault that does not exist yet                                                     |
-| `atropyle plan init`                                           | Writes `atropyle.plan.json` from flags; in a terminal without `--heir`, asks one question at a time |
-| `atropyle plan check <file>`                                   | Validates a plan, checks its tokens on chain and shows the current fee                              |
-| `atropyle prepare <action> <target> --as <addr>`               | Prepares and simulates, then hands over: `--format link\|cast\|calls\|okx\|json`                    |
-| `atropyle doctor`                                              | Node.js version, every RPC, chain ID, latency and deployment integrity                              |
-| `atropyle mcp`                                                 | The MCP server on stdio, for AI agents                                                              |
+| Command                                                        | What it does                                                                                                   |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `atropyle verify [--vault <addr>]`                             | Proves P1-P8 over all 2^26 inputs from independent RPCs; with `--vault`, checks that vault too                 |
+| `atropyle explain-tx <hash>`                                   | What the policy circuit decided in a mined transaction, checked against the chain four ways                    |
+| `atropyle inspect-tapeout <ref>`                               | A TapeOut circuit as an asset: its holder, its ERC-6551 container, the DeWEB site files in it and its balances |
+| `atropyle status <vault> [--as <addr>]`                        | State, deadlines, countdown, timeline, coverage and the roles of `--as`                                        |
+| `atropyle vaults <account>`                                    | Vaults where an account is owner, heir or guardian                                                             |
+| `atropyle simulate <vault> <action> --as <addr> [--at <time>]` | What an action would do, now or later                                                                          |
+| `atropyle simulate --plan <file> [--as <owner>] [--drill]`     | The timeline of a vault that does not exist yet                                                                |
+| `atropyle plan init`                                           | Writes `atropyle.plan.json` from flags; in a terminal without `--heir`, asks one question at a time            |
+| `atropyle plan check <file>`                                   | Validates a plan, checks its tokens on chain and shows the current fee                                         |
+| `atropyle prepare <action> <target> --as <addr>`               | Prepares and simulates, then hands over: `--format link\|cast\|calls\|okx\|json`                               |
+| `atropyle doctor`                                              | Node.js version, every RPC, chain ID, latency and deployment integrity                                         |
+| `atropyle mcp`                                                 | The MCP server on stdio, for AI agents                                                                         |
 
 Actions: `create-vault` (target: a plan file), `check-in`, `set-heirs`, `set-guardians`, `set-timing`, `set-assets`, `attest-death`, `vote-recovery`, `poke`, `distribute`, `revoke-all` (target: a vault address). Run `atropyle <command> --help` for every flag.
 
@@ -73,6 +74,18 @@ On X Layer the trace comes from `xlayer.drpc.org`, because `rpc.xlayer.tech` doe
 - `--verify-rpc <url>` names an `eth_call` operator; repeat it for each one. It replaces the deployment's list.
 
 It exits 0 when no check disagrees with the trace, and 3 when one does. A hash that is not mined exits 2, and an RPC without `debug_traceTransaction` exits 4 with `RPC_UNAVAILABLE`.
+
+## inspect-tapeout
+
+`atropyle inspect-tapeout <ref>` reads a TapeOut circuit as an asset that an Atropyle vault can pass on. Name it by its DeWEB name (`4.2.440.tape`), its gateway URL (`https://4-2-440.tapekit.org/`) or `<processor>:<circuit id>`. It prints who holds the circuit NFT, its ERC-6551 container and the container's `owner()`, the files that the DeWEB SiteRegistry keeps for that container (size and SHA-256; paths and content types are chain text, printed in the block at the end), whether the name is live and paid, and the container's native and ERC-20 balances. Whoever holds the circuit NFT controls the container (ERC-6551), and so the site in it.
+
+Every read is pinned to one block and sent to both verification operators, which must give the same answer, as `verify` does.
+
+- `--files <n>` reads the details of the first `n` files (default 100, at most 500) and counts the rest.
+- `--token <addr>` adds an ERC-20 balance to read besides the deployment's fee tokens; repeat it for each.
+- `--verify-rpc <url>` names an operator; repeat it for each one. It replaces the deployment's list.
+
+It reads on X Layer only. It exits 0 when every operator agrees, 2 when the name or the circuit does not exist, and 4 when the operators disagree or one does not answer.
 
 ## prepare
 

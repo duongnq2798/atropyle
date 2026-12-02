@@ -533,11 +533,11 @@ test('walletSender takes an address, never an account that would sign here', () 
 
 test('checkCommand and publishCommand are the forge script lines the user runs from contracts/', () => {
   expect(checkCommand('contracts/deweb-calls/site.json', 'https://rpc.xlayer.tech')).toBe(
-    "DEWEB_CALLS=deweb-calls/site.json forge script script/07_DewebPublish.s.sol --sig 'show()' --rpc-url 'https://rpc.xlayer.tech'",
+    "DEWEB_CALLS=deweb-calls/site.json forge script script/07_DewebPublish.s.sol --evm-version cancun --sig 'show()' --rpc-url 'https://rpc.xlayer.tech'",
   );
   const hash: Hex = `0x${'cd'.repeat(32)}`;
   expect(publishCommand('contracts/deweb-calls/site.json', 'https://rpc.xlayer.tech', hash)).toBe(
-    `DEWEB_CALLS=deweb-calls/site.json DEWEB_KECCAK=${hash} forge script script/07_DewebPublish.s.sol --rpc-url 'https://rpc.xlayer.tech' --account atropyle-deployer --broadcast --slow`,
+    `DEWEB_CALLS=deweb-calls/site.json DEWEB_KECCAK=${hash} forge script script/07_DewebPublish.s.sol --evm-version cancun --rpc-url 'https://rpc.xlayer.tech' --account atropyle-deployer --broadcast --slow`,
   );
   // The RPC URL is one quoted argument in Git Bash, whatever it holds.
   expect(publishCommand('contracts/deweb-calls/a.json', "https://x.test/?a=1&b=it's;rm", hash)).toContain(

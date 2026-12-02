@@ -1,7 +1,7 @@
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP_DIR, buildApp, OUT_DIR } from '../../scripts/lib/run-next';
-import { API_SENTINEL, BUILD_OUT, DOTENV_DEPLOYMENT, DOTENV_SENTINEL, outOf } from './paths';
+import { API_SENTINEL, BUILD_OUT, DOTENV_DEPLOYMENT, DOTENV_SENTINEL, outOf, showcaseOf } from './paths';
 
 /** The file Next reads first in a production build; a developer's copy is the likeliest leak into deweb. */
 const DOTENV = join(APP_DIR, '.env.production.local');
@@ -25,7 +25,13 @@ export default async function setup(): Promise<void> {
   try {
     for (const target of ['vercel', 'deweb'] as const) {
       // Typed: spreading process.env next to other keys drops its index signature, and `delete` needs it.
-      const env: NodeJS.ProcessEnv = { ...process.env, NEXT_PUBLIC_TARGET: target, NEXT_PUBLIC_API_URL: API_SENTINEL };
+      // The vercel build with a showcase vault, the deweb build without one (paths.ts, showcaseOf).
+      const env: NodeJS.ProcessEnv = {
+        ...process.env,
+        NEXT_PUBLIC_TARGET: target,
+        NEXT_PUBLIC_API_URL: API_SENTINEL,
+        ATROPYLE_DEWEB_JSON: showcaseOf(target),
+      };
       delete env.ATROPYLE_E2E;
       const r = await buildApp({ env, quiet: true });
       if (r.code !== 0) throw new Error(`next build (${target}) failed:\n${r.output}`);
