@@ -29,16 +29,16 @@ The other transactions of the five stages (BEM approvals, transistor mints) are 
 
 ## DeWEB site
 
-The web app will go on DeWEB, in the container of a circuit anchored on the `ATRO` processor itself, and an Atropyle vault of the deployer will cover that circuit NFT, so the site will pass to an heir like any other asset. Machine-readable copy: [`deployments/deweb.json`](../deployments/deweb.json), written by `npm run deweb:site` (read-only chain reads). Nothing has been taped out, published or created on mainnet for it yet: every "—" cell below waits for steps 3 to 7.
+The web app is on DeWEB, in the container of a circuit anchored on the `ATRO` processor itself, and an Atropyle vault of the deployer covers that circuit NFT, so the site passes to an heir like any other asset. Machine-readable copy: [`deployments/deweb.json`](../deployments/deweb.json), written by `npm run deweb:site` (read-only chain reads). Published on 2 December 2026: 233 files in 342 transactions, checked at block 77422563 through two RPC operators that agree.
 
 | Component | Value | Transaction |
 |---|---|---|
-| Anchor circuit `0x00000002000002` (NAND, 1 gate) | id — | — |
-| Container (opened through the opener `0x536adD8F30f03b69f6fbF29d425A816A0dC50106`) | — | — |
-| Showcase vault (owner the deployer, covers the anchor circuit NFT) | — | — |
-| Canonical name (bound for 120 months, `value = 0`) | — | — |
-| Gateway URL (checks itself in the browser) | — | |
-| Gateway URL, compatibility mode (`-open`, the gateway checks on your behalf) | — | |
+| Anchor circuit `0x00000002000002` (NAND, 1 gate) | id 4 | [`tapeout`](https://www.oklink.com/xlayer/tx/0xf65590c6b9deca53a0daa0c032f79a40c4ff7e0a7e737bebd58bd99002a77008) |
+| Container (opened through the opener `0x536adD8F30f03b69f6fbF29d425A816A0dC50106`) | [`0x1460022b6cAC7BEd428eD6E460c2c4cAF8dea383`](https://www.oklink.com/xlayer/address/0x1460022b6cAC7BEd428eD6E460c2c4cAF8dea383) | [`open`](https://www.oklink.com/xlayer/tx/0xae8d5914e95d6b892c6833c87ce26d2765fb47187b79fff0dccdf4a1ae1f4c54) |
+| Showcase vault (owner the deployer, covers the anchor circuit NFT) | [`0x1E2138d3b1Aa617669AF47139824A8ed2e6EdF56`](https://www.oklink.com/xlayer/address/0x1E2138d3b1Aa617669AF47139824A8ed2e6EdF56) | [`createVault`](https://www.oklink.com/xlayer/tx/0x152d28c8a8278c3cc4b7a52b883ea9f8ebafd0cfcf98cfcd5d222d138b741850) |
+| Canonical name (bound for 120 months, `value = 0`) | `4.2.440.tape` | [`bind`](https://www.oklink.com/xlayer/tx/0x186fb3059e749a1ad4af34a302861e658188dfbc306fa5449f9730537e6456d2) |
+| Gateway URL (checks itself in the browser) | https://4-2-440.tapekit.org/ | |
+| Gateway URL, compatibility mode (`-open`, the gateway checks on your behalf) | https://4-2-440-open.tapekit.org/ | |
 | SiteRegistry | `0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6` | |
 | DomainBinding | `0x68809Fd2fb343aA57D0aeB7f33Defe477c9666f9` | |
 
