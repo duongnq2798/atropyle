@@ -29,7 +29,7 @@ The other transactions of the five stages (BEM approvals, transistor mints) are 
 
 ## DeWEB site
 
-The web app goes on DeWEB, in the container of a circuit anchored on the `ATRO` processor itself, and an Atropyle vault of the deployer covers that circuit NFT, so the site passes to an heir like any other asset. Machine-readable copy: [`deployments/deweb.json`](../deployments/deweb.json), written by `npm run deweb:site` (read-only chain reads). Nothing has been taped out, published or created on mainnet for it yet: every "—" cell below waits for steps 3 to 7.
+The web app will go on DeWEB, in the container of a circuit anchored on the `ATRO` processor itself, and an Atropyle vault of the deployer will cover that circuit NFT, so the site will pass to an heir like any other asset. Machine-readable copy: [`deployments/deweb.json`](../deployments/deweb.json), written by `npm run deweb:site` (read-only chain reads). Nothing has been taped out, published or created on mainnet for it yet: every "—" cell below waits for steps 3 to 7.
 
 | Component | Value | Transaction |
 |---|---|---|
@@ -160,7 +160,13 @@ npm run deweb:publish -- --dry-run --rpc $FORK --site site-dist/deweb-fork.json
 
 Expected: `deweb:site` writes `name` = `<n>.2.440.tape`; `bind` has `status 1 (success)`; `isLive` = `true`; `fallbackPath` = `"404.html"`; the dry run prints `Nothing to publish: the chain already has this site.`
 
-The showcase vault rehearses on the same fork with the commands of step 4, sent with `--unlocked` instead of the keystore. The deployer needs 1.99 USDT0 on the fork first: impersonate a wallet that holds USDT0 (the treasury, for example) and send it with `cast send $USDT0 "transfer(address,uint256)" $DEPLOYER 1990000 --from <holder> --unlocked --rpc-url $FORK`.
+The showcase vault rehearses on the same fork with the commands of step 4, with three changes, so that nothing reads or sends to mainnet:
+
+- `plan check` and `prepare` take `--rpc $FORK` (otherwise they read mainnet, where the fork's circuit does not exist, and `prepare` shows `TOKEN_NOT_HELD` with only two commands);
+- each `cast send` that `prepare` prints carries `--rpc-url https://rpc.xlayer.tech` (the deployment's RPC, whatever `--rpc` was): replace it with `--rpc-url $FORK`;
+- add `--unlocked` instead of `--account atropyle-deployer`.
+
+The deployer needs 1.99 USDT0 on the fork first: impersonate a wallet that holds USDT0 (the treasury, for example) and send it with `cast send $USDT0 "transfer(address,uint256)" $DEPLOYER 1990000 --from <holder> --unlocked --rpc-url $FORK`.
 
 Cleanup: press Ctrl+C in the terminal that runs anvil (only the anvil of this step; an anvil started with `timeout` ends by itself), then delete the leftovers in the other terminal:
 
@@ -291,7 +297,9 @@ If `prepare` shows `TOKEN_NOT_HELD` and only two commands, the deployer does not
 ```bash
 export RPC=https://rpc.xlayer.tech VAULT=0x1E2138d3b1Aa617669AF47139824A8ed2e6EdF56 DEWEB_TOKEN_ID=<n>
 export FACTORY=$(node -p "require('./deployments/xlayer.json').factory")
+cast receipt <USDT0 approve hash> status --rpc-url $RPC
 cast receipt <createVault hash> status --rpc-url $RPC
+cast receipt <ATRO approve hash> status --rpc-url $RPC
 cast call $FACTORY "isVault(address)(bool)" $VAULT --rpc-url $RPC
 cast call $VAULT "drill()(bool)" --rpc-url $RPC
 cast call $VAULT "coverage()(uint256[])" --rpc-url $RPC
@@ -333,12 +341,7 @@ Expected:
 - `site:build` prints `… ready for deweb (web only)` while there is no `apps/docs`. If the docs exist but are not clean, the command stops; run it again with `--no-docs` (the docs wait for Plan 6). With `showcaseVault` set, the build carries the footer line and the `/proof/` section; both read the vault after the page is idle and show only when that read confirms it.
 - The dry run prints every file as `new`, a total fee line and a recommended top-up line (estimate ×3). Claude sends this OKB amount to the user; the deployer must still hold that amount before step 6. On 1 December 2026 the site needed 341 transactions, about 1.07 billion gas (0.0214 OKB at 0.02 gwei).
 
-Fill in the cells of the table above from `deployments/deweb.json` (id, container, name, the two URLs; the `-open` URL is `https://<DEWEB_TOKEN_ID>-2-440-open.tapekit.org/`) and the tape-out and `open` transaction hashes. The name's transaction cell is filled in at step 7. Then:
-
-```bash
-git add deployments/deweb.json deployments/xlayer.json packages/sdk/src/deployments/xlayer.ts docs/deployments.md
-git commit -m "feat(web): record the DeWEB site identity and its showcase vault"
-```
+**Do not commit these files yet.** The DeWEB build of step 6 reads `deployments/deweb.json` from the working tree, so it needs no commit. The main site builds from `main`, and with `showcaseVault` in `deployments/deweb.json` its footer and `/proof/` name the site's on-chain copy. They show it only when the chain also confirms the copy (files in the container and the name live), so an early commit shows nothing false, but the files go to `main` together, after step 8 has confirmed the publish and the bind.
 
 #### 6. [USER, with CLAUDE] Publish the site
 
@@ -400,7 +403,14 @@ Expected:
 - `inspect-tapeout` shows the deployer as the holder of the circuit NFT and as the container's `owner()`, the site's files, and the name live; both operators agree.
 - `curl` prints a `200` status line with the headers `x-tape-status: ok`, `x-tape-name: <DEWEB_NAME>`, `x-tape-container: <DEWEB_CONTAINER>`.
 
-Only when all four hold, fill in the `bind` hash in the table and replace the remaining "—" cells; if one item is wrong, keep "—" and tell the user. Then commit `docs/deployments.md`.
+Only when all four hold, fill in the cells of the table above from `deployments/deweb.json` (id, container, name, the two URLs; the `-open` URL is `https://<DEWEB_TOKEN_ID>-2-440-open.tapekit.org/`) and the hashes of the tape-out, `open`, `createVault` and `bind` transactions, then commit the files of step 5 with the table:
+
+```bash
+git add deployments/deweb.json deployments/xlayer.json packages/sdk/src/deployments/xlayer.ts docs/deployments.md
+git commit -m "feat(web): record the DeWEB site identity and its showcase vault"
+```
+
+If one item is wrong, keep "—", commit nothing, and tell the user. Once this commit is on `main` and Vercel has built it, the footer of https://atropyle.xyz says "Its on-chain copy is circuit #<n> on ATRO. Atropyle vault 0x1E21…dF56 will hand this circuit's NFT to an heir if the maintainer goes silent; …".
 
 #### 9. [USER] Check in a real browser
 
@@ -410,7 +420,7 @@ Open `gatewayUrl` in Chrome with OKX Wallet, then:
 2. Press "Connect wallet": OKX Wallet shows in the list (the extension can inject under the site's CSP). If no wallet shows, note the CSP error message in the DevTools Console.
 3. Open `/.tape/status` on the same host: it has the "100% on-chain" badge, and the external and off-chain lists are both empty.
 4. Open `/vault/#<vault address>` (a real vault address, for example the showcase vault of step 4): the page reads data from the chain.
-5. A few seconds after a page has loaded, its footer says "This site is circuit #<n> on ATRO. Atropyle vault 0x1E21…dF56 hands its NFT to an heir if the maintainer goes silent; whoever holds the circuit NFT controls the container (ERC-6551). Verify.", and "Verify" opens `/vault/` of the showcase vault. `/proof/` ends with the section "This site's own succession".
+5. A few seconds after a page has loaded, its footer says "This site is circuit #<n> on ATRO. Atropyle vault 0x1E21…dF56 will hand this circuit's NFT to an heir if the maintainer goes silent; whoever holds the circuit NFT controls the container (ERC-6551). Verify", and "Verify" opens `/vault/` of the showcase vault, with its thread and the circuit among its assets. `/proof/` ends with the section "This site's own succession".
 6. In the DevTools Console, run `await window.okxwallet.request({ method: 'wallet_getCapabilities', params: [(await window.okxwallet.request({ method: 'eth_requestAccounts' }))[0], ['0xc4']] })` and send the result to Claude (an open question about EIP-5792 on chain 196).
 7. Open the `-open` URL in the OKX App browser on a phone: the page shows and the App's wallet connects.
 8. Open `/prof/` on the same host: the 404 page shows (fallback `404.html`) and suggests `/proof/`.
