@@ -17,6 +17,7 @@ const STDIO_TOOLS = [
   'atropyle_check_plan',
   'atropyle_verify',
   'atropyle_explain_decision',
+  'atropyle_watch_vault',
   'atropyle_inspect_tapeout_asset',
   'atropyle_prepare_create_vault',
   'atropyle_prepare_action',
@@ -99,7 +100,7 @@ describe('MCP server', () => {
     }
   });
 
-  it('lists the 9 tools, each read-only with an input and an output schema', async () => {
+  it('lists the 10 tools, each read-only with an input and an output schema', async () => {
     c = await connect(server());
     const { tools } = await c.client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([...STDIO_TOOLS].sort());
@@ -154,7 +155,7 @@ describe('MCP server', () => {
     }
   });
 
-  it('remote mode swaps atropyle_verify for atropyle_integrity', async () => {
+  it('remote mode swaps atropyle_verify for atropyle_integrity and has no atropyle_watch_vault', async () => {
     const report = {
       ok: true,
       chainId: 196,
@@ -170,6 +171,7 @@ describe('MCP server', () => {
     const names = (await c.client.listTools()).tools.map((t) => t.name);
     expect(names).toHaveLength(9);
     expect(names).not.toContain('atropyle_verify');
+    expect(names).not.toContain('atropyle_watch_vault');
     expect(names).toContain('atropyle_integrity');
     const r = await c.client.callTool({ name: 'atropyle_integrity', arguments: {} });
     expect(r.structuredContent).toMatchObject({

@@ -15,7 +15,7 @@ export function argsOf(command: string): string {
   return command.slice(CLI.length + 1);
 }
 
-export const SKILL_NAMES = ['atropyle-estate-planning', 'atropyle-guardian'] as const;
+export const SKILL_NAMES = ['atropyle-estate-planning', 'atropyle-guardian', 'atropyle-heir'] as const;
 export const PLACEHOLDERS = [
   '<OWNER>',
   '<HEIR_1>',
@@ -27,6 +27,7 @@ export const PLACEHOLDERS = [
   '<GRACE_VAULT>',
   '<TOKEN>',
   '<PLAN_FILE>',
+  '<DECISION_TX>',
 ] as const;
 
 /** SKILL.md first, then references/*.md in name order. */

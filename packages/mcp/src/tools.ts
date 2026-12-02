@@ -18,6 +18,8 @@ import {
   SimulateOutputSchema,
   VerifyInputSchema,
   VerifyOutputSchema,
+  WatchVaultInputSchema,
+  WatchVaultOutputSchema,
 } from './ops/index';
 
 export interface ToolAnnotations {
@@ -103,6 +105,15 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     inputSchema: ExplainDecisionInputSchema,
     outputSchema: ExplainDecisionOutputSchema,
     annotations: READ_ONLY,
+  },
+  {
+    name: 'atropyle_watch_vault',
+    title: 'Watch a vault',
+    description:
+      "Wait until something happens to one Atropyle vault: its next event (a check-in, a vote, an alarm, a release, a distribution), a deadline that passes so the policy allows the next state, or the timeout (default 50 s, at most 600 s). Polls the latest block every few seconds and reads only the new blocks' logs. Returns the events, every state change with the transaction to pass to atropyle_explain_decision, the vault after the watch, and the next predicted deadline if nobody acts. To keep watching, call it again with `fromBlock` set to `resume.fromBlock`. Reports a countdown as progress when the client asks for it.",
+    inputSchema: WatchVaultInputSchema,
+    outputSchema: WatchVaultOutputSchema,
+    annotations: { ...READ_ONLY, idempotentHint: false },
   },
   {
     name: 'atropyle_inspect_tapeout_asset',

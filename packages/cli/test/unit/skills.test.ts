@@ -102,13 +102,14 @@ describe('fences and command counts', () => {
     const count = (skill: string) => skillFiles(skill).flatMap((f) => commandsOf(read(f))).length;
     expect(count('atropyle-estate-planning')).toBe(10);
     expect(count('atropyle-guardian')).toBe(11);
+    expect(count('atropyle-heir')).toBe(7);
   });
 });
 
 describe('skill content', () => {
   const all = (skill: string) => skillFiles(skill).map(read).join('\n');
 
-  it('states the zero-key rule and the guardian checks', () => {
+  it('states the zero-key rule, the guardian checks and the heir steps', () => {
     for (const skill of SKILL_NAMES) expect(all(skill)).toContain('Never ask for a private key or seed phrase');
     const guardian = all('atropyle-guardian');
     for (const phrase of [
@@ -119,6 +120,19 @@ describe('skill content', () => {
       'windowEndsAt',
     ]) {
       expect(guardian).toContain(phrase);
+    }
+    const heir = all('atropyle-heir');
+    for (const phrase of [
+      'verify --vault',
+      'watch <VAULT>',
+      'resume.fromBlock',
+      'explain-tx <DECISION_TX>',
+      'prepare distribute',
+      'NO_EFFECT',
+      'releasedRecover',
+      'is not an inheritance',
+    ]) {
+      expect(heir).toContain(phrase);
     }
     const planning = all('atropyle-estate-planning');
     for (const phrase of ['allowance', 'contractHeirs', 'guardian who is also an heir', 'Drill expires']) {

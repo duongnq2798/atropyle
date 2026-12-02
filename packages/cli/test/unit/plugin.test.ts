@@ -47,7 +47,7 @@ describe('Claude Code plugin', () => {
     expect(text('.claude-plugin/plugin.json')).not.toMatch(/\b(api[_-]?key|private[_-]?key|secret|token|password)\b/i);
   });
 
-  it('ships both skills and no project-wide .mcp.json', () => {
+  it('ships every skill and no project-wide .mcp.json', () => {
     for (const skill of SKILL_NAMES) expect(existsSync(join(ROOT, 'skills', skill, 'SKILL.md')), skill).toBe(true);
     expect(existsSync(join(ROOT, '.mcp.json'))).toBe(false);
   });

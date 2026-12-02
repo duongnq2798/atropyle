@@ -34,6 +34,10 @@ Commands:
                                        read through two RPC operators
   status [options] <vault>             state, deadlines, timeline, coverage and
                                        the roles of --as in a vault
+  watch [options] <vault>              wait for a vault's next event, or a
+                                       deadline that passes, until the timeout;
+                                       then print what happened and the next
+                                       deadline
   vaults <account>                     vaults where an account is owner, heir or
                                        guardian
   simulate [options] [vault] [action]  what an action would do now or later

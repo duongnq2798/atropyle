@@ -9,6 +9,7 @@ import {
   type PrepareOutput,
   type SimulateOutput,
   type VerifyOutput,
+  type WatchVaultOutput,
 } from '@atropyle/mcp/ops';
 import { formatDuration } from '@atropyle/sdk';
 import { formatUnits } from 'viem';
@@ -63,6 +64,36 @@ export function formatStatus(o: GetVaultOutput, s: Style): string {
     );
   });
   lines.push('Timeline if nobody acts', ...timelineLines(o.timeline));
+  lines.push(...warningLines(o.warnings, s), '', o.summary, ...untrustedLines(o.untrusted), '');
+  return lines.join('\n');
+}
+
+const argText = (args: Record<string, string | number | boolean>): string =>
+  Object.entries(args)
+    .map(([k, v]) => `${k}=${v}`)
+    .join(' ');
+
+export function formatWatch(o: WatchVaultOutput, s: Style): string {
+  const st = o.status;
+  const head =
+    o.outcome === 'event'
+      ? s.bold(`Vault ${o.vault}: ${o.events.length} new event${o.events.length === 1 ? '' : 's'}`)
+      : o.outcome === 'due'
+        ? s.yellow(s.bold(`Vault ${o.vault}: a deadline passed`))
+        : s.bold(`Vault ${o.vault}: nothing happened in ${o.waited}s`);
+  const lines = [
+    `${head}  ${s.dim(`chain ${o.chainId}, blocks ${o.fromBlock} to ${o.toBlock}`)}`,
+    ...o.events.map(
+      (e) => `  block ${e.blockNumber}  ${e.name.padEnd(15)} ${argText(e.args)}  ${s.dim(`tx ${e.transactionHash}`)}`,
+    ),
+    ...o.transitions.map((t) => `  decision ${t.from} -> ${t.to}`),
+    `State      ${o.before.state} -> ${s.bold(st.state)}${st.pending !== st.state ? ` (due: ${st.pending})` : ''}`,
+  ];
+  if (o.next !== null) {
+    lines.push(`Next       ${o.next.kind} at ${when(o.next.at)} (in ${formatDuration(BigInt(o.next.inSeconds))})`);
+  }
+  if (o.decisionTx !== null) lines.push(`Explain    atropyle explain-tx ${o.decisionTx}`);
+  lines.push(`Resume     --from-block ${o.resume.fromBlock}`);
   lines.push(...warningLines(o.warnings, s), '', o.summary, ...untrustedLines(o.untrusted), '');
   return lines.join('\n');
 }

@@ -21,6 +21,7 @@ npx -y atropyle@0.1.0 verify
 | `atropyle explain-tx <hash>`                                   | What the policy circuit decided in a mined transaction, checked against the chain four ways                    |
 | `atropyle inspect-tapeout <ref>`                               | A TapeOut circuit as an asset: its holder, its ERC-6551 container, the DeWEB site files in it and its balances |
 | `atropyle status <vault> [--as <addr>]`                        | State, deadlines, countdown, timeline, coverage and the roles of `--as`                                        |
+| `atropyle watch <vault> [--timeout <d>] [--from-block <n>]`    | Waits for the vault's next event, or a deadline that passes, then prints it and the next deadline              |
 | `atropyle vaults <account>`                                    | Vaults where an account is owner, heir or guardian                                                             |
 | `atropyle simulate <vault> <action> --as <addr> [--at <time>]` | What an action would do, now or later                                                                          |
 | `atropyle simulate --plan <file> [--as <owner>] [--drill]`     | The timeline of a vault that does not exist yet                                                                |
@@ -86,6 +87,16 @@ Every read is pinned to one block and sent to both verification operators, which
 - `--verify-rpc <url>` names an operator; repeat it for each one. It replaces the deployment's list.
 
 It reads on X Layer only. It exits 0 when every operator agrees, 2 when the name or the circuit does not exist, and 4 when the operators disagree or one does not answer.
+
+## watch
+
+`atropyle watch <vault>` waits until something happens to a vault, then prints one result. It reads the vault once, then polls the latest block every `--interval` (5s by default, 2s at least) and reads the logs of the new blocks only. The deadlines come from the vault's timeline, so waiting for one costs no RPC call. `outcome` in the JSON says what ended the wait:
+
+- `event`: a transaction touched the vault. The events are listed, and each state change the policy circuit decided comes with the transaction to pass to `explain-tx`.
+- `due`: a deadline passed and the policy now allows the next state, which a `poke` records.
+- `timeout`: nothing happened before `--timeout` (50s by default, 10m at most). `next` is the next predicted change if nobody acts.
+
+Run it again with `--from-block` set to `resume.fromBlock` to continue where the last run stopped. It exits 0 in all three cases. In a terminal it shows a countdown on stderr. `watch` is newer than the 0.1.0 release on npm: until the next release, run it from this repository with `node packages/cli/dist/bin.js watch <vault>`.
 
 ## prepare
 
