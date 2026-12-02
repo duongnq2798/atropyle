@@ -160,7 +160,7 @@ describe('the footer line and the /proof/ section', () => {
     const line = await screen.findByTestId('succession-line');
     // NEXT_PUBLIC_TARGET is deweb in the unit tests: the page is the circuit's own site.
     expect(line).toHaveTextContent('This site is circuit #4 on ATRO.');
-    expect(line).toHaveTextContent('whoever holds the circuit NFT controls the container (ERC-6551)');
+    expect(line).toHaveTextContent('whoever holds the circuit NFT controls the container (ERC-⁠6551)');
     expect(line).toHaveTextContent(`Atropyle vault ${shortAddress(SHOWCASE.vault)} will hand this circuit's NFT`);
     // One link: Verify opens the vault's page.
     expect(screen.getAllByRole('link')).toHaveLength(1);
@@ -174,7 +174,7 @@ describe('the footer line and the /proof/ section', () => {
     render(<Succession showcase={SHOWCASE} place="proof" check={async () => CONFIRMED} />, { wrapper });
     expect(await screen.findByRole('heading', { name: "This site's own succession" })).toBeInTheDocument();
     const section = screen.getByTestId('proof-succession');
-    expect(section).toHaveTextContent('whoever holds the circuit NFT controls the container (ERC-6551)');
+    expect(section).toHaveTextContent('whoever holds the circuit NFT controls the container (ERC-⁠6551)');
     expect(section).toHaveTextContent('the vault holds an approval for it, not the NFT');
     expect(section).toHaveTextContent(SHOWCASE.container);
     expect(section).toHaveTextContent('4.2.440.tape');
