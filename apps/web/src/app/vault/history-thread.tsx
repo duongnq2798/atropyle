@@ -1,5 +1,6 @@
 'use client';
 
+import type { VaultStatus } from '@atropyle/sdk';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -35,6 +36,7 @@ const CONFIG_KEY = {
 } as const satisfies Record<ConfigPart, HistoryKey>;
 
 const KNOT: Record<HistoryKind, string> = {
+  created: 'bg-alive',
   checkIn: 'bg-alive',
   config: 'bg-line-strong',
   attest: 'bg-grace',
@@ -51,6 +53,8 @@ const LINE = 'flex flex-wrap items-center gap-2';
 function RowBody({ row }: { row: HistoryRow }) {
   const t = useT(messages);
   switch (row.kind) {
+    case 'created':
+      return <p>{t('created')}</p>;
     case 'checkIn':
       return <p>{t('checkIn')}</p>;
     case 'config':
@@ -158,26 +162,46 @@ export function HistoryEntry({ tx, index, explorer }: { tx: HistoryTx; index: nu
 }
 
 /**
- * Spec §5.3: the vault's transactions on a thread of their own (the header draws no check-in knots), read on demand,
- * one window of HISTORY_BLOCKS at a time (Quyết định 8). A refresh of the page resets this query (useVaultRefresh).
+ * Spec §5.3: the vault's transactions on a thread of their own (the header draws no check-in knots), read on demand:
+ * first the latest blocks and the moments the vault keeps a time for, then one window of HISTORY_BLOCKS at a time
+ * (Quyết định 8). A refresh of the page resets this query (useVaultRefresh).
  */
-export function HistoryThread({ flows, sdk, vault }: { flows: FlowsImpl; sdk: Sdk; vault: Addr }) {
+export function HistoryThread({
+  flows,
+  sdk,
+  vault,
+  status,
+}: {
+  flows: FlowsImpl;
+  sdk: Sdk;
+  vault: Addr;
+  status: VaultStatus;
+}) {
   const t = useT(messages);
   const [open, setOpen] = useState(false);
+  const [progress, setProgress] = useState<[number, number] | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const explorer = sdk.deployment.explorerUrl;
   const q = useInfiniteQuery({
     queryKey: chainKeys.history(CHAIN_ID, vault),
-    queryFn: ({ pageParam }) =>
-      flows.historyWindow(sdk.atro, vault, pageParam === null ? null : BigInt(pageParam), sdk.deployment.factoryBlock),
-    initialPageParam: null as string | null,
-    getNextPageParam: (last) => (last.more ? String(last.fromBlock - 1n) : undefined),
+    queryFn: ({ pageParam: p }) => {
+      setProgress(null);
+      return p === null
+        ? flows.historyFirst(sdk.atro, vault, flows.historyMoments(status), sdk.deployment.factoryBlock)
+        : flows.historyWindow(sdk.atro, vault, BigInt(p[0]), BigInt(p[1]), (done, total) => setProgress([done, total]));
+    },
+    // [toBlock, floor] of the next window, as strings: a page param is kept as is.
+    initialPageParam: null as [string, string] | null,
+    getNextPageParam: (last): [string, string] | undefined =>
+      last.more ? [String(last.fromBlock - 1n), String(last.floor)] : undefined,
     enabled: open,
     // Entries hold bigints; a window read once never changes (a refresh resets the whole query instead).
     structuralSharing: false,
     staleTime: Number.POSITIVE_INFINITY,
   });
-  const txs = q.data?.pages.flatMap((p) => p.txs) ?? [];
+  const pages = q.data?.pages ?? [];
+  const txs = flows.historyOf(pages);
+  const last = pages.at(-1);
   return (
     <section
       aria-labelledby="vault-history-title"
@@ -230,16 +254,27 @@ export function HistoryThread({ flows, sdk, vault }: { flows: FlowsImpl; sdk: Sd
           {q.isFetchNextPageError ? (
             <ErrorBox error={q.error} onRetry={() => void q.fetchNextPage()} testId="vault-history-more-error" />
           ) : null}
-          {q.hasNextPage ? (
-            <Button
-              variant="ghost"
-              className="self-start"
-              data-testid="vault-history-more"
-              loading={q.isFetchingNextPage}
-              onClick={() => void q.fetchNextPage()}
-            >
-              {t('more')}
-            </Button>
+          {q.hasNextPage && last ? (
+            <div className="flex flex-col gap-2">
+              <p data-testid="vault-history-read" className="text-caption text-ink-muted">
+                {t('readFrom', { block: formatAmount(last.fromBlock, 0) })}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Button
+                  variant="ghost"
+                  data-testid="vault-history-more"
+                  loading={q.isFetchingNextPage}
+                  onClick={() => void q.fetchNextPage()}
+                >
+                  {t('more')}
+                </Button>
+                {q.isFetchingNextPage && progress ? (
+                  <span data-testid="vault-history-progress" className="voice-ledger text-caption text-ink-muted">
+                    {t('progress', { done: progress[0], total: progress[1] })}
+                  </span>
+                ) : null}
+              </div>
+            </div>
           ) : (
             <p data-testid="vault-history-end" className="text-caption text-ink-muted">
               {t('end')}
