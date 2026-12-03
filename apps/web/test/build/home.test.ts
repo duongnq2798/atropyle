@@ -64,6 +64,14 @@ const T7A_GZIP = 6_000;
  */
 const T7B_GZIP = 6_600;
 /**
+ * The plain-home pass: the three numbers under the hero, the two endings of a wallet after the stage, the trust band's
+ * "For engineers" (with the netlist keccak in full, hex) and the plain words of the hero and the record, in both
+ * languages and twice (the DOM and Next's payload), less the hero's facts and the record's addresses now short.
+ * Measured on 3 Dec 2026 against the same builds from main (cb6418b): +3,683 B gzip on vercel (35,151 to 38,834),
+ * +3,558 B on deweb (34,412 to 37,970). A build over it trims words or markup, never this number.
+ */
+const PLAIN_GZIP = 3_800;
+/**
  * The committed witness, read as unknown: `{}` (src/home/witness.ts, "no record") builds too, and the page then has
  * no scene and no hero link. Both builds read X Layer mainnet, the witness's own chain.
  */
@@ -122,7 +130,7 @@ for (const target of ['vercel', 'deweb'] as const) {
           `T7a and T7b +${gz - MERGE_GZIP[target] - T6_GZIP}); ` +
           `the weave's two copies ${apart} B apart (gzip reaches 32 768 B back)`,
       );
-      expect(gz).toBeLessThanOrEqual(MERGE_GZIP[target] + T6_GZIP + T7A_GZIP + T7B_GZIP);
+      expect(gz).toBeLessThanOrEqual(MERGE_GZIP[target] + T6_GZIP + T7A_GZIP + T7B_GZIP + PLAIN_GZIP);
     });
 
     it('asks the circuit without JavaScript: three native radios, three answers, the wires split by value', () => {
