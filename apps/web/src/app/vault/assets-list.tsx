@@ -12,20 +12,22 @@ import { UntrustedText } from '@/ui/untrusted-text';
 
 type P = (key: keyof typeof plain.en, params?: Params) => string;
 
-/** Where the asset goes, in words: to the heir an NFT names, by the shares for a token, or as the vault now stands. */
+/**
+ * Where the asset goes, in words: to the heir an NFT names, or by the shares for a token; once released, that anyone
+ * can deliver it. An expired Drill moves nothing, and its standing sentence says so: nothing more here.
+ */
 function whereTo(a: AssetView, view: VaultView, heirs: number, p: P): string {
   const heir = p('heirN', { n: a.heir + 1 });
   const one = a.kind !== 'erc20' || heirs === 1;
-  if (view.expired) return p('stays');
-  if (view.state === 'releasedRecover') return p('waitRecover');
-  if (view.released) return one ? p('waitHeir', { heir }) : p('waitHeirs');
+  if (view.expired) return '';
+  if (view.released) return p('wait');
   return one ? p('toHeir', { heir }) : p('toHeirs');
 }
 
 /**
  * Each asset in plain sentences: what it is, whether the owner still holds it, and who it goes to. The vault holds
- * none of them, only the owner's approval to move them at the release; the contract address, the token id and the
- * allowance coverage are for engineers, a click away. A circuit NFT of the deployment's TapeOut processor is named
+ * none of them, only the owner's approval to move them at the release; the contract address and the heir's address
+ * are for engineers, a click away, and a partial allowance is said in words. A circuit NFT of the deployment's TapeOut processor is named
  * for what it is: whoever holds it controls its ERC-6551 container, and so the site in it.
  */
 export function AssetsList({
@@ -51,7 +53,7 @@ export function AssetsList({
       <p className="max-w-3xl text-body text-ink-muted">{p('lead')}</p>
       {view.lowCoverage.length > 0 ? (
         <Banner tone="warn" testId="coverage-low">
-          {t('coverageLow')}
+          {p('coverageLow')}
         </Banner>
       ) : null}
       {view.assets.length === 0 ? (
@@ -61,6 +63,7 @@ export function AssetsList({
           {view.assets.map((a) => {
             const circuit =
               a.kind === 'erc721' && processor !== null && a.token.toLowerCase() === processor.toLowerCase();
+            const where = whereTo(a, view, heirs, p);
             return (
               <li
                 key={a.index}
@@ -88,7 +91,7 @@ export function AssetsList({
                 </p>
                 <p data-testid={`asset-${a.index}-plain`} className="text-body text-ink">
                   {a.held === 0n ? (
-                    p(view.released ? 'gone' : 'notHeld')
+                    p('notHeld')
                   ) : (
                     <>
                       {a.kind === 'erc20' ? (
@@ -105,8 +108,8 @@ export function AssetsList({
                         </>
                       ) : (
                         p('holdsIt')
-                      )}{' '}
-                      {whereTo(a, view, heirs, p)}
+                      )}
+                      {where ? ` ${where}` : null}
                     </>
                   )}
                 </p>
@@ -118,18 +121,13 @@ export function AssetsList({
                     {p('engineers')}
                   </summary>
                   <div className="mt-2 flex flex-col gap-1">
-                    <p>{p('contract')}</p>
                     <Address address={a.token} explorer={explorer} size="sm" className="self-start" />
-                    {a.kind !== 'erc20' ? (
-                      <p className="voice-ledger">{p('tokenId', { id: a.id.toString() })}</p>
-                    ) : null}
                     {a.recipient ? (
                       <>
                         <p>{p('heirN', { n: a.heir + 1 })}</p>
                         <Address address={a.recipient} size="sm" className="self-start" />
                       </>
                     ) : null}
-                    {a.percent === null ? null : <p>{p('coverage', { percent: a.percent })}</p>}
                   </div>
                 </details>
               </li>
@@ -137,7 +135,7 @@ export function AssetsList({
           })}
         </ul>
       )}
-      <p className="text-caption text-ink-muted">{t('untrustedNote')}</p>
+      <p className="text-caption text-ink-muted">{p('untrustedNote')}</p>
     </section>
   );
 }

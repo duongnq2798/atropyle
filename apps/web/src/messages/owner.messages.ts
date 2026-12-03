@@ -3,11 +3,11 @@ import { defineMessages } from '@/i18n/core';
 export const messages = defineMessages(
   {
     title: 'You own this vault',
-    lead: 'Check in before each period ends: it tells the vault “I’m still here”. Nothing below changes your plan unless you sign it in your wallet.',
+    lead: 'Check in before each period ends. Everything below changes the vault only with a transaction you sign.',
     leadClosed: 'What you can still do is below, each with a transaction you sign.',
     ritualTitle: 'Check in',
     ritualLead:
-      'Hold the button to say “I’m still here”, then sign in your wallet: that is your check-in, and it ties a knot on your thread. It resets the missed check-ins, cancels an alarm and stops a pending recovery, for a small network fee.',
+      'Hold the button to tie a knot on your thread, then sign in your wallet. A check-in resets the missed check-ins, cancels an alarm and stops a pending recovery.',
     checkIn: 'I’m still here',
     ritualTxTitle: 'Your check-in',
     ritualHint: 'Hold for a moment, or press Enter',
@@ -72,11 +72,11 @@ export const messages = defineMessages(
   },
   {
     title: 'Bạn là chủ\u00a0vault này',
-    lead: 'Hãy điểm\u00a0danh trước khi mỗi kỳ kết\u00a0thúc: đó là cách nói với vault “Tôi vẫn ở đây”. Không gì bên dưới thay đổi kế\u00a0hoạch của bạn nếu bạn chưa ký trong ví.',
+    lead: 'Hãy điểm\u00a0danh trước khi mỗi kỳ kết\u00a0thúc. Mọi thay đổi bên dưới chỉ xảy\u00a0ra bằng một giao\u00a0dịch do bạn ký.',
     leadClosed: 'Những\u00a0gì bạn vẫn làm được nằm bên dưới, mỗi việc bằng một giao\u00a0dịch do bạn ký.',
     ritualTitle: 'Điểm\u00a0danh',
     ritualLead:
-      'Giữ nút để nói “Tôi vẫn ở đây”, rồi ký trong ví: đó là một\u00a0lần điểm\u00a0danh, thắt thêm một nút trên sợi\u00a0chỉ của bạn. Nó xoá số\u00a0lần bỏ lỡ, huỷ báo\u00a0động và ngăn việc khôi\u00a0phục đang chờ, với một khoản phí mạng nhỏ.',
+      'Giữ nút để thắt một nút trên sợi\u00a0chỉ của bạn, rồi ký trong ví. Mỗi lần điểm\u00a0danh xoá số\u00a0lần bỏ lỡ, huỷ báo\u00a0động và ngăn việc khôi\u00a0phục đang chờ.',
     checkIn: 'Tôi vẫn ở\u00a0đây',
     ritualTxTitle: 'Lần điểm\u00a0danh của bạn',
     ritualHint: 'Giữ một lúc, hoặc nhấn Enter',

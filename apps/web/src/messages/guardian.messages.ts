@@ -4,7 +4,7 @@ import { defineMessages } from '@/i18n/core';
 export const messages = defineMessages(
   {
     title: 'You are a guardian of this vault',
-    lead: 'A guardian is a person the owner trusts to confirm. You act together with the other guardians, and only when it is true.',
+    lead: 'The owner trusts you to act together with the other guardians, and only when it is true.',
     warningTitle: 'Before you act',
     framed:
       'This page is shown inside another site. Open Atropyle in its own tab to attest or to vote: a page inside another one could be made to look like this one.',
@@ -41,7 +41,7 @@ export const messages = defineMessages(
   },
   {
     title: 'Bạn là người\u00a0giám\u00a0hộ của vault này',
-    lead: 'Người giám hộ là người chủ vault tin để xác nhận. Bạn hành động cùng những người giám hộ khác, và chỉ khi điều đó là thật.',
+    lead: 'Chủ vault tin bạn sẽ hành động cùng những người giám hộ khác, và chỉ khi điều đó là thật.',
     warningTitle: 'Trước khi hành\u00a0động',
     framed:
       'Trang này đang hiển thị bên trong một trang khác. Hãy mở Atropyle trong một thẻ riêng để xác nhận hoặc bỏ phiếu: một trang nằm trong trang khác có thể bị làm giả cho giống trang này.',

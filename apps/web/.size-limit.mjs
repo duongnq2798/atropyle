@@ -20,7 +20,11 @@ const ROUTE_LIMIT = '240 kB';
 // so CI measures that case: 929.95 kB on 2 Dec 2026. Then it raised it to 932 kB: on `/` the SDK may load only after
 // the reader's intent (R18.18), so the slot waits until its place nears the viewport (src/succession/slot.tsx), which
 // brought the site to 930.09 kB once the showcase vault went live on chain; 932 kB leaves about 1.9 kB of headroom.
-const TOTAL_LIMIT = '932 kB';
+// The vault page in plain words raised it to 933.5 kB: a status sentence for every state, who gets what per heir, each
+// asset in sentences (a circuit NFT named for what it is) and the Drill and keeper explained, in both languages, in
+// src/messages/vault-plain.messages.ts, which only /vault/ loads. The site measured 931.36 kB before it, 932.71 kB
+// after, on 3 Dec 2026.
+const TOTAL_LIMIT = '933.5 kB';
 
 /**
  * The build to measure, relative to apps/web: out/ by default. CI also measures the vercel build of

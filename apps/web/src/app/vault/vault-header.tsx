@@ -256,7 +256,6 @@ export function VaultPlan({ snap, view, explorer }: { snap: VaultSnapshot; view:
         </div>
         <div className="@container flex min-w-0 flex-col gap-2">
           <h3 className="text-small text-ink-muted">{t('heirs')}</h3>
-          <p className="text-small text-ink-muted">{p('heirsHelp')}</p>
           {/* Who gets what, in words: the role first, the address second, then what that heir receives. */}
           <ul className="flex flex-col gap-4">
             {c.heirs.map((h, i) => {
@@ -269,13 +268,12 @@ export function VaultPlan({ snap, view, explorer }: { snap: VaultSnapshot; view:
                   <p className="text-body font-medium text-ink">{heir}</p>
                   <Address address={h.account} size="sm" />
                   <p className="text-small text-ink">
-                    {tokens && items
-                      ? p('getsShareItems', { share, heir })
+                    {/* An NFT names its heir; every token is split by the shares. */}
+                    {!items
+                      ? p('getsShare', { share })
                       : tokens
-                        ? p('getsShare', { share })
-                        : items
-                          ? p('getsItems', { heir })
-                          : p('getsNothing')}
+                        ? p('getsShareItems', { share, heir })
+                        : p('getsItems', { heir })}
                   </p>
                 </li>
               );
@@ -304,7 +302,7 @@ export function VaultPlan({ snap, view, explorer }: { snap: VaultSnapshot; view:
       </div>
       {power ? (
         <Banner tone="warn" testId="vault-recovery-power">
-          {t(owner ? 'recoveryPowerOwner' : 'recoveryPowerOther', {
+          {p(owner ? 'recoveryPowerOwner' : 'recoveryPowerOther', {
             k: c.k,
             n: c.guardians.length,
             window: durationWords(c.timing.window, lang),
@@ -312,7 +310,7 @@ export function VaultPlan({ snap, view, explorer }: { snap: VaultSnapshot; view:
         </Banner>
       ) : null}
       <p data-testid="vault-timing" className="text-body text-ink">
-        {t('timingLine', {
+        {p('timingLine', {
           period: durationWords(c.timing.period, lang),
           threshold: c.timing.threshold,
           window: durationWords(c.timing.window, lang),

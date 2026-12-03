@@ -22,22 +22,20 @@ describe('the assets list', () => {
     const view = flows.vaultView(fixtureSnapshot(), fixtureTimeline(), PEOPLE.stranger);
     renderWithProviders(<AssetsList view={view} explorer={null} heirs={2} />);
     const section = screen.getByTestId('vault-assets');
-    expect(section.textContent).toContain('Everything below stays in the owner’s wallet.');
+    expect(section.textContent).toContain('These stay in the owner’s wallet until the plan is released.');
     expect(section.textContent).not.toMatch(/(in|inside) the vault holds|the vault holds (it|them|the)/i);
     // The token: held, split by the shares, and only half of it may move.
     const token = screen.getByTestId('asset-0-plain').textContent ?? '';
     expect(token).toContain('The owner still holds');
-    expect(token).toContain('it is split between the heirs by their shares above');
+    expect(token).toContain('If the plan is released, the heirs share it as above.');
     expect(screen.getByTestId('asset-0').textContent).toContain('only 50% of it');
-    // The NFT the owner does not hold right now: nothing of it to pass on, and no destination promised.
-    expect(screen.getByTestId('asset-1-plain').textContent).toBe(
-      'The owner does not hold it right now, so there is nothing of it to pass on.',
-    );
-    // The raw facts stay, behind "For engineers": the contract, the token id and the heir's address.
+    // The NFT the owner does not hold right now: no destination promised.
+    expect(screen.getByTestId('asset-1-plain').textContent).toBe('Not in the owner’s wallet now.');
+    // The raw facts stay, behind "For engineers": the contract and the heir's address (the id is in the name line).
     const tech = screen.getByTestId('asset-1-tech');
     expect(tech.tagName).toBe('DETAILS');
     expect(within(tech).getByText('For engineers')).toBeTruthy();
-    expect(tech.textContent).toContain('Token id 2');
+    expect(screen.getByTestId('asset-1').textContent).toContain('#2');
     expect(tech.textContent).toContain('Heir 2');
     expect(tech.querySelector(`[data-address="${PEOPLE.nft}"]`)).not.toBeNull();
     expect(tech.querySelector(`[data-address="${PEOPLE.heirB}"]`)).not.toBeNull();
@@ -65,21 +63,21 @@ describe('the assets list', () => {
     expect(screen.queryByTestId('asset-0-circuit')).toBeNull();
   });
 
-  it('once released, says each asset waits to be delivered; once expired, that it stays with the owner', () => {
+  it('once released, says anyone can deliver each asset; once expired, promises no destination', () => {
     const base = fixtureSnapshot();
     const released = { ...base, status: { ...base.status, state: 'releasedInherit' as const } };
     const r = renderWithProviders(
       <AssetsList view={flows.vaultView(released, fixtureTimeline(), null)} explorer={null} heirs={2} />,
     );
     expect(screen.getByTestId('asset-0-plain').textContent).toContain(
-      'The plan is released: it waits for anyone to deliver it to the heirs, by their shares.',
+      'The plan is released: anyone can now deliver it.',
     );
-    expect(screen.getByTestId('asset-1-plain').textContent).toBe('It is no longer in the owner’s wallet.');
+    expect(screen.getByTestId('asset-1-plain').textContent).toBe('Not in the owner’s wallet now.');
     r.unmount();
     const expired = { ...base, status: { ...base.status, expired: true } };
     renderWithProviders(<AssetsList view={flows.vaultView(expired, fixtureTimeline(), null)} explorer={null} />);
-    expect(screen.getByTestId('asset-0-plain').textContent).toContain(
-      'This Drill has ended, so it stays with the owner.',
-    );
+    const held = screen.getByTestId('asset-0-plain').textContent ?? '';
+    expect(held).toContain('The owner still holds');
+    expect(held).not.toMatch(/released|goes to|share it/);
   });
 });

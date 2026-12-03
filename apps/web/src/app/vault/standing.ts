@@ -9,7 +9,6 @@ type Kind =
   | 'Active'
   | 'Late'
   | 'Grace'
-  | 'GraceGuarded'
   | 'Due'
   | 'Recovery'
   | 'RecoveryDue'
@@ -42,11 +41,6 @@ export interface StandingInput {
    * assets were delivered.
    */
   empty: boolean;
-  /**
-   * The plan names guardians, k of whom must confirm (k at least 1): after the alarm window the heirs receive only
-   * once they do, or after 15 silent periods. The alarm sentence says so; without guardians the window alone is enough.
-   */
-  guarded?: boolean;
 }
 
 export interface Standing {
@@ -90,7 +84,6 @@ export function standingSentence({
   drill,
   delivered,
   empty,
-  guarded = false,
 }: StandingInput): Standing | null {
   if (role === null) return null;
   const date = (ts: bigint | null): string => {
@@ -116,7 +109,7 @@ export function standingSentence({
     case 'grace':
       return s.pending === 'releasedInherit'
         ? say('Due', { date: date(s.windowEndsAt) })
-        : say(guarded ? 'GraceGuarded' : 'Grace', { date: date(s.alarmAt), until: date(s.windowEndsAt) });
+        : say('Grace', { date: date(s.alarmAt), until: date(s.windowEndsAt) });
     case 'active':
       return s.pending === 'grace'
         ? say('Late', { date: date(s.lateAt), since: date(s.lastAlive) })

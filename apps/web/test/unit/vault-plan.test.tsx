@@ -30,10 +30,10 @@ describe('the plan', () => {
     const first = screen.getByTestId('vault-heir-0');
     const second = screen.getByTestId('vault-heir-1');
     expect(first.firstElementChild?.textContent).toBe('Heir 1');
-    expect(first.textContent).toContain('Gets 70% of each token balance below.');
+    expect(first.textContent).toContain('Gets 70% of each token below.');
     expect(second.firstElementChild?.textContent).toBe('Heir 2');
     // Heir 2 is named by the NFT.
-    expect(second.textContent).toContain('Gets 30% of each token balance below, and every item marked for Heir 2.');
+    expect(second.textContent).toContain('Gets 30% of each token below, and the items marked for Heir 2.');
     expect(second.querySelector(`[data-address="${PEOPLE.heirB}"]`)).not.toBeNull();
     expect(screen.getByTestId('vault-plan').textContent).toContain('Guardian 3');
   });

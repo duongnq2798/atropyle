@@ -216,49 +216,6 @@ describe('standingSentence', () => {
     }
   });
 
-  it('with guardians, the alarm sentence says the heirs receive only once enough of them confirm', () => {
-    for (const role of ['owner', 'guest'] as const) {
-      for (const lang of ['en', 'vi'] as const) {
-        const say = (guarded: boolean) => {
-          const s = standingSentence({
-            role,
-            status: { ...base, state: 'grace', pending: 'grace', ...W },
-            chainNow: 1_000n,
-            lang,
-            drill: true,
-            delivered: false,
-            empty: false,
-            guarded,
-          });
-          if (!s) throw new Error('no sentence');
-          return { key: s.key, text: translate(messages, lang, s.key, s.params) };
-        };
-        expect(say(false).key).toBe(`${role}Grace`);
-        expect(say(true).key).toBe(`${role}GraceGuarded`);
-        expect(say(true).text, 'every placeholder filled').not.toMatch(/\{\w+\}/);
-        if (lang === 'en') {
-          expect(say(true).text).toContain('once enough guardians confirm');
-          expect(say(false).text).not.toContain('guardians');
-        }
-      }
-      // Only the alarm says it: before it and after the window, guardians change no sentence.
-      for (const [, over, suffix] of CASES) {
-        if (suffix === 'Grace') continue;
-        const s = standingSentence({
-          role,
-          status: { ...base, ...over },
-          chainNow: 1_000n,
-          lang: 'en',
-          drill: true,
-          delivered: false,
-          empty: false,
-          guarded: true,
-        });
-        expect(s?.key).toBe(`${role}${suffix}`);
-      }
-    }
-  });
-
   it('opens with "Safe." while the owner keeps checking in, and never says the vault holds the assets', () => {
     for (const lang of ['en', 'vi'] as const) {
       for (const role of ['owner', 'guest'] as const) {

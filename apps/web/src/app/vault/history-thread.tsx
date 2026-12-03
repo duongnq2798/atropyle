@@ -217,13 +217,7 @@ export function HistoryThread({
       >
         {t('title')}
       </h2>
-      <p className="text-small text-ink-muted">{t('intro')}</p>
-      <details className="text-small text-ink-muted">
-        <summary className="w-fit cursor-pointer rounded-sm underline decoration-line-strong underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-thread">
-          {t('engineers')}
-        </summary>
-        <p className="mt-2">{t('introTech', { blocks: formatAmount(flows.HISTORY_BLOCKS, 0) })}</p>
-      </details>
+      <p className="text-small text-ink-muted">{t('intro', { blocks: formatAmount(flows.HISTORY_BLOCKS, 0) })}</p>
       {!open ? (
         <Button
           variant="secondary"
