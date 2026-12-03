@@ -30,6 +30,7 @@ import { UntrustedText } from '@/ui/untrusted-text';
 import type { PolicyVerification } from '@/verify/types';
 import { PROPERTY_ORDER } from '@/verify/verify-view';
 import { certificateLines, P9_CASES } from './certificate';
+import { Engineers } from './engineers';
 import { Limits } from './limits';
 import { CASES_PER_DOT, comboBitsOf, PROOF_BLOCKS, TOTAL_CASES } from './paint';
 import { ProofCanvas } from './proof-canvas';
@@ -138,6 +139,58 @@ function liveText(run: ProofRun, t: Translate, lang: Lang): string {
     default:
       return '';
   }
+}
+
+/** A number not known yet: a middle dot, a character of every self-hosted subset (as the seal's unread groups). */
+const UNKNOWN = '·';
+
+/**
+ * The page's answer in two numbers, above the Run button (plain-proof): every situation a plan can meet, and how many
+ * of them let money leave too early or go to the wrong place. Before a run it is the page's claim, and says so; while
+ * the reader's browser checks, the first number is its own count; after a run, both numbers are the reader's result.
+ * A definition list, so a screen reader hears each label before its number.
+ */
+function Claim({ run, cases }: { run: ProofRun; cases: number }) {
+  const t = useT(messages);
+  const { lang } = useLang();
+  const result = run.status === 'done' ? run.result : undefined;
+  const busy = run.status === 'loading' || run.status === 'running';
+  const failed = result && !result.ok;
+  const rows: [Key, string, string?][] = [
+    result || busy
+      ? ['claimChecked', formatCount(result ? result.combos : cases, lang)]
+      : ['claimAll', formatCount(TOTAL_CASES, lang)],
+    [
+      'claimWrong',
+      busy ? UNKNOWN : failed ? t('claimFailed') : formatCount(0, lang),
+      busy ? 'text-ink-muted' : failed ? 'text-danger' : result && 'text-alive',
+    ],
+  ];
+  return (
+    <div
+      data-testid="proof-claim"
+      data-mode={result ? 'result' : busy ? 'running' : 'claim'}
+      className="flex flex-col gap-4"
+    >
+      <dl className="flex flex-col divide-y divide-line border-line border-y">
+        {rows.map(([label, value, tone]) => (
+          <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-3">
+            <dt className="text-pretty text-ink-muted text-small sm:text-body">{t(label)}</dt>
+            <dd data-claim={label} className={cn('font-mono text-title tabular-nums sm:text-h2', tone || 'text-ink')}>
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-pretty">{t('analogy')}</p>
+      <p
+        data-testid="proof-claim-note"
+        className={cn('text-pretty text-small', failed ? 'font-medium text-danger' : 'text-ink-muted')}
+      >
+        {result ? verdictText(t, result, lang) : t(busy ? 'liveRunning' : 'claimInvite')}
+      </p>
+    </div>
+  );
 }
 
 interface RunCardProps {
@@ -297,26 +350,34 @@ function Properties({
             <li key={row} data-testid={`proof-prop-${row}`} data-state={state} className="flex gap-3 px-4 py-3.5">
               <RowMark state={state} reduced={reduced} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="text-small">
-                  <span className="mr-2 font-mono text-ink-muted tabular-nums">{row}</span>
-                  {t(row, { vectors: P9_CASES })}
+                {/* The plain rule is the row; its code (P1 … P9) is a small label beside the state, for engineers
+                    and for the certificate's words. P8 keeps the spec's sentence as secondary text. */}
+                <p className="text-small">{t(row === 'P8' ? 'P8Plain' : row, { vectors: P9_CASES })}</p>
+                {row === 'P8' ? <p className="text-caption text-ink-muted">{t('P8')}</p> : null}
+                <p className="flex items-baseline gap-3 text-caption">
+                  <span
+                    className={cn(
+                      state === 'holds'
+                        ? 'font-medium text-alive'
+                        : state === 'broken'
+                          ? 'font-medium text-danger'
+                          : 'text-ink-muted',
+                    )}
+                  >
+                    {t(STATE_TEXT[state])}
+                    {state === 'broken' && violations > 0
+                      ? ` · ${t('propViolations', { n: formatCount(violations, lang) })}`
+                      : ''}
+                  </span>
+                  <span data-code className="ml-auto font-mono text-ink-muted tabular-nums">
+                    {row}
+                  </span>
                 </p>
-                <p
-                  className={cn(
-                    'text-caption',
-                    state === 'holds'
-                      ? 'font-medium text-alive'
-                      : state === 'broken'
-                        ? 'font-medium text-danger'
-                        : 'text-ink-muted',
-                  )}
-                >
-                  {t(STATE_TEXT[state])}
-                  {state === 'broken' && violations > 0
-                    ? ` · ${t('propViolations', { n: formatCount(violations, lang) })}`
-                    : ''}
-                </p>
-                {row === 'P9' && state !== 'pending' && result?.p9 ? <P9Detail p9={result.p9} /> : null}
+                {row === 'P9' && state !== 'pending' && result?.p9 ? (
+                  <Engineers open={state === 'broken'}>
+                    <P9Detail p9={result.p9} />
+                  </Engineers>
+                ) : null}
               </div>
             </li>
           );
@@ -462,13 +523,17 @@ function Verdict({ result }: { result: PolicyVerification }) {
             </dd>
             <dt className="text-ink-muted">{t('detailRpcs')}</dt>
             <dd>{result.rpcs >= 2 ? t('rpcsMany', { n: result.rpcs }) : t('rpcsOne')}</dd>
-            <dt className="text-ink-muted">{t('detailCpu')}</dt>
-            <dd className="min-w-0">
-              <Address address={result.cpu} explorer={explorer} size="sm" />
-            </dd>
-            <dt className="text-ink-muted">{t('detailBeacon')}</dt>
-            <dd>{result.beaconFrozen === null ? t('unknown') : result.beaconFrozen ? t('yes') : t('no')}</dd>
           </dl>
+          <Engineers>
+            <dl className="grid gap-x-8 gap-y-2 text-small sm:grid-cols-[auto_minmax(0,1fr)]">
+              <dt className="text-ink-muted">{t('detailCpu')}</dt>
+              <dd className="min-w-0">
+                <Address address={result.cpu} explorer={explorer} size="sm" />
+              </dd>
+              <dt className="text-ink-muted">{t('detailBeacon')}</dt>
+              <dd>{result.beaconFrozen === null ? t('unknown') : result.beaconFrozen ? t('yes') : t('no')}</dd>
+            </dl>
+          </Engineers>
           {issues.length > 0 ? (
             <div className="flex flex-col gap-2">
               <h3 className="font-display text-title">{t('issuesTitle')}</h3>
@@ -595,10 +660,10 @@ export function ProofView({ run }: { run: ProofRun }) {
       {/* From lg the stage sits closer to the title, so less of it starts under a laptop's fold; the chapters after it
           keep the page's rhythm. */}
       <div className="flex flex-col gap-16 sm:gap-20 lg:gap-14">
-        <header className="flex max-w-3xl flex-col gap-4">
+        <header className="flex max-w-3xl flex-col gap-4 lg:max-w-4xl">
           <p className="font-mono text-caption text-thread uppercase tracking-[0.14em]">{t('eyebrow')}</p>
           <h1 className="font-display text-h1">{t('title')}</h1>
-          <p className="text-ink-muted text-lead">{t('lead', { total, vectors: P9_CASES })}</p>
+          <Claim run={run} cases={cases} />
           {/* WOW Pick 3: the way down to Sabotage, for a reader who came to try to break it. */}
           <a data-testid="sabotage-link" href="#sabotage" className={cn(LINK, 'self-start text-small')}>
             {s('link')}

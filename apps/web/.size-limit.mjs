@@ -20,7 +20,11 @@ const ROUTE_LIMIT = '240 kB';
 // so CI measures that case: 929.95 kB on 2 Dec 2026. Then it raised it to 932 kB: on `/` the SDK may load only after
 // the reader's intent (R18.18), so the slot waits until its place nears the viewport (src/succession/slot.tsx), which
 // brought the site to 930.09 kB once the showcase vault went live on chain; 932 kB leaves about 1.9 kB of headroom.
-const TOTAL_LIMIT = '932 kB';
+// Plain proof raised it to 933 kB: /proof/ leads with its answer in two numbers, folds the seal and the processor's
+// words under "For engineers", and gives Sabotage a one-press random break, in both languages: about 1.5 kB, all in
+// the first load of /proof/ and its messages (a build of main and of the branch, same settings: +1.52 kB). By the same
+// comparison main itself comes to about 931.35 kB in this build on 3 Dec 2026, not 930.09 kB.
+const TOTAL_LIMIT = '933 kB';
 
 /**
  * The build to measure, relative to apps/web: out/ by default. CI also measures the vercel build of

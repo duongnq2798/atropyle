@@ -10,6 +10,7 @@ import { formatCount } from '@/lib/count';
 import { messages } from '@/messages/proof.messages';
 import { Address } from '@/ui/address';
 import type { PolicyVerification } from '@/verify/types';
+import { Engineers } from './engineers';
 
 const HEX64 = /^0x[0-9a-fA-F]{64}$/;
 const GROUP_DIGITS = 4;
@@ -114,52 +115,16 @@ export function Seal({ result }: { result: PolicyVerification | undefined }) {
       aria-labelledby="proof-seal-title"
       className="flex flex-col gap-6"
     >
-      <header className="flex max-w-3xl flex-col gap-2">
-        <h2 id="proof-seal-title" className="font-display text-h2">
-          {t('sealTitle')}
+      {/* The plain line first (plain-proof); the seal itself, its hashes and the processor's code sit under "For
+          engineers", open by themselves when the two hashes differ. */}
+      <header className="flex max-w-3xl flex-col gap-3">
+        <h2 id="proof-seal-title" className="text-balance font-display text-h2">
+          {t('sameTitle')}
         </h2>
-        <p className="text-ink-muted">{t('sealBody', { groups: HASH_GROUPS })}</p>
-      </header>
-      <figure
-        className={cn(
-          'flex flex-col gap-4 rounded-2xl border bg-surface-1 p-4 transition-colors duration-300 sm:p-6',
-          match === 'equal' ? 'border-alive/45' : match === 'differs' ? 'border-danger/60' : 'border-line',
-        )}
-      >
-        <div className="flex flex-col gap-1 text-ink-muted text-small sm:flex-row sm:gap-8">
-          <p>{t('sealSource')}</p>
-          <p>{chainLabel}</p>
-        </div>
-        <div
-          aria-hidden="true"
-          className="grid grid-cols-4 gap-2 font-mono text-small tabular-nums sm:grid-cols-8 xl:grid-cols-16"
-        >
-          {CELLS.map((c) => (
-            <div
-              key={c.at}
-              data-group={c.at}
-              className={cn(
-                'flex flex-col items-center gap-1.5 rounded-lg px-1 py-2 transition-colors duration-300',
-                signs[c.at] === 'equal' ? 'bg-alive/10' : signs[c.at] === 'differs' ? 'bg-danger/15' : 'bg-surface-2',
-              )}
-            >
-              <span data-row="source" className="text-ink">
-                {c.group}
-              </span>
-              <SignMark sign={signs[c.at]} />
-              <span
-                data-row="chain"
-                className={!chain ? 'text-ink-muted' : signs[c.at] === 'equal' ? 'text-ink' : 'text-danger'}
-              >
-                {chain ? chain[c.at] : UNREAD}
-              </span>
-            </div>
-          ))}
-        </div>
-        <p data-testid="proof-seal-words" className="sr-only">
-          {`${t('sealSource')}: ${POLICY_NETLIST_KECCAK}. ${chainLabel}${chain ? `: 0x${chain.join('')}` : ''}.`}
-        </p>
-        <figcaption
+        <p className="text-pretty text-ink-muted text-lead">{t('sameBody')}</p>
+        {/* What the reader's run found, in words: the drawing of the two hashes is under "For engineers". */}
+        <p
+          data-testid="proof-seal-plain"
           className={cn(
             'flex items-center gap-2 text-small',
             match === 'equal'
@@ -174,39 +139,85 @@ export function Seal({ result }: { result: PolicyVerification | undefined }) {
             <EqualNot aria-hidden="true" size={16} strokeWidth={2.25} className="shrink-0" />
           ) : null}
           {summary}
-        </figcaption>
-      </figure>
-      {result?.cpuCheck ? <CodeHashes code={result.cpuCheck.code} explorer={explorer} /> : null}
-      {result ? (
-        <div className="flex flex-col gap-3">
-          <h3 className="font-display text-title">{t('netlistsTitle')}</h3>
-          <ul className="grid gap-3 md:grid-cols-3">
-            {result.netlists.map((n) => (
-              <li
-                key={n.id.toString(10)}
-                data-testid="proof-netlist"
-                data-role={n.role}
-                className="flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-surface-1 p-4"
-              >
-                <p className="flex items-baseline justify-between gap-2 text-small">
-                  <span className="font-mono">{n.role}</span>
-                  <span className="text-ink-muted tabular-nums">
-                    {t('netlistMeta', { id: n.id.toString(10), gates: formatCount(n.gates, lang) })}
-                  </span>
-                </p>
-                <HashText hash={n.keccak} />
-                <Status ok={n.matchesSource} yes={t('matchesSource')} no={t('differsSource')} />
-                <Status
-                  ok={n.matchesDeployment}
-                  yes={t('matchesDeploy')}
-                  no={t('differsDeploy')}
-                  unknown={t('noDeploy')}
-                />
-              </li>
-            ))}
-          </ul>
+        </p>
+      </header>
+      <Engineers open={match === 'differs'} testId="proof-seal-details">
+        <div className="flex max-w-3xl flex-col gap-2">
+          <h3 className="font-display text-title">{t('sealTitle')}</h3>
+          <p className="text-ink-muted text-small">{t('sealBody', { groups: HASH_GROUPS })}</p>
         </div>
-      ) : null}
+        <figure
+          className={cn(
+            'flex flex-col gap-4 rounded-2xl border bg-surface-1 p-4 transition-colors duration-300 sm:p-6',
+            match === 'equal' ? 'border-alive/45' : match === 'differs' ? 'border-danger/60' : 'border-line',
+          )}
+        >
+          <div className="flex flex-col gap-1 text-ink-muted text-small sm:flex-row sm:gap-8">
+            <p>{t('sealSource')}</p>
+            <p>{chainLabel}</p>
+          </div>
+          <div
+            aria-hidden="true"
+            className="grid grid-cols-4 gap-2 font-mono text-small tabular-nums sm:grid-cols-8 xl:grid-cols-16"
+          >
+            {CELLS.map((c) => (
+              <div
+                key={c.at}
+                data-group={c.at}
+                className={cn(
+                  'flex flex-col items-center gap-1.5 rounded-lg px-1 py-2 transition-colors duration-300',
+                  signs[c.at] === 'equal' ? 'bg-alive/10' : signs[c.at] === 'differs' ? 'bg-danger/15' : 'bg-surface-2',
+                )}
+              >
+                <span data-row="source" className="text-ink">
+                  {c.group}
+                </span>
+                <SignMark sign={signs[c.at]} />
+                <span
+                  data-row="chain"
+                  className={!chain ? 'text-ink-muted' : signs[c.at] === 'equal' ? 'text-ink' : 'text-danger'}
+                >
+                  {chain ? chain[c.at] : UNREAD}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p data-testid="proof-seal-words" className="sr-only">
+            {`${t('sealSource')}: ${POLICY_NETLIST_KECCAK}. ${chainLabel}${chain ? `: 0x${chain.join('')}` : ''}.`}
+          </p>
+        </figure>
+        {result?.cpuCheck ? <CodeHashes code={result.cpuCheck.code} explorer={explorer} /> : null}
+        {result ? (
+          <div className="flex flex-col gap-3">
+            <h3 className="font-display text-title">{t('netlistsTitle')}</h3>
+            <ul className="grid gap-3 md:grid-cols-3">
+              {result.netlists.map((n) => (
+                <li
+                  key={n.id.toString(10)}
+                  data-testid="proof-netlist"
+                  data-role={n.role}
+                  className="flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-surface-1 p-4"
+                >
+                  <p className="flex items-baseline justify-between gap-2 text-small">
+                    <span className="font-mono">{n.role}</span>
+                    <span className="text-ink-muted tabular-nums">
+                      {t('netlistMeta', { id: n.id.toString(10), gates: formatCount(n.gates, lang) })}
+                    </span>
+                  </p>
+                  <HashText hash={n.keccak} />
+                  <Status ok={n.matchesSource} yes={t('matchesSource')} no={t('differsSource')} />
+                  <Status
+                    ok={n.matchesDeployment}
+                    yes={t('matchesDeploy')}
+                    no={t('differsDeploy')}
+                    unknown={t('noDeploy')}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </Engineers>
     </section>
   );
 }

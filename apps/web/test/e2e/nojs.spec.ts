@@ -100,6 +100,11 @@ async function expectProof(page: Page): Promise<void> {
   await expectSeen(page.getByRole('heading', { level: 1 }));
   const main = page.getByRole('main');
   await expectSeen(main.getByRole('img').first());
+  // The claim above the Run button, and the seal's plain line; its source row is in the page, under "For engineers",
+  // which opens without JavaScript.
+  await expectSeen(main.getByTestId('proof-claim'));
+  await expectSeen(main.getByTestId('proof-seal-plain'));
+  await main.getByTestId('proof-seal-details').locator('summary').click();
   await expectSeen(main.getByTestId('proof-seal').locator('[data-group="0"] [data-row="source"]'));
   await expect(main.getByTestId('proof-seal').locator('[data-group="0"] [data-row="source"]')).toHaveText(
     KECCAK.slice(2, 6),
@@ -113,9 +118,10 @@ async function expectProof(page: Page): Promise<void> {
   await expectSeen(main.getByTestId('proof-limits-close'));
   // Sabotage (WOW Pick 3): its frame, its controls and the intact copy's map, with the line that the copy is local.
   const sabotage = main.getByTestId('sabotage');
-  await expectSeen(sabotage.getByRole('heading', { level: 2, name: 'Break one gate. Watch the proof catch it.' }));
+  await expectSeen(sabotage.getByRole('heading', { level: 2, name: 'Break one tiny part. Watch the proof catch it.' }));
   await expectSeen(sabotage.getByTestId('sabotage-local'));
-  await expectSeen(sabotage.getByTestId('sabotage-break'));
+  await expectSeen(sabotage.getByTestId('sabotage-random'));
+  await expect(sabotage.getByTestId('sabotage-break')).toHaveText('Break gate 122');
   await expectSeen(sabotage.getByTestId('sabotage-map'));
   await expect(sabotage.getByTestId('sabotage-gate').locator('option')).toHaveCount(196);
   await expect(sabotage).toHaveAttribute('data-phase', 'idle');

@@ -32,7 +32,7 @@ const scrollsSideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 
 /** The map's plate: the role="img" that holds the canvas, named by its count of cases. */
-const mapPlate = (page: Page) => page.getByTestId('proof-map').getByRole('img', { name: /cases checked/ });
+const mapPlate = (page: Page) => page.getByTestId('proof-map').getByRole('img', { name: /situations checked/ });
 
 /**
  * The reader reaches the rows: they light only once the list is on screen (useRowsSeen), and a run that '#auto'
@@ -59,7 +59,7 @@ test('/proof/ on the devnet reads, passes axe in both themes, and a run ends in 
   state,
 }) => {
   await page.goto(proofUrl(state.siteUrl));
-  const h1 = page.getByRole('heading', { level: 1, name: 'Every case, checked in your browser' });
+  const h1 = page.getByRole('heading', { level: 1, name: 'Every situation, checked in your browser' });
   await expect(h1).toBeVisible();
   await expect(page.locator('#limits').getByTestId('proof-limit')).toHaveCount(6);
   for (const row of ROWS) await expect(page.getByTestId(`proof-prop-${row}`)).toHaveAttribute('data-state', 'pending');
