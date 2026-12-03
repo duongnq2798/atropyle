@@ -19,8 +19,8 @@ const mods = (import.meta as ImportMeta & { glob: EagerGlob }).glob<{ messages: 
 const strings = (lang: 'en' | 'vi') =>
   Object.entries(mods).flatMap(([file, mod]) => flatten(mod.messages[lang], `${file.replace(/^.*\//, '')} ${lang}`));
 
-/** "audited" other than in "unaudited" or "not been audited". */
-const EN_AUDITED = /(?<!un)(?<!not\s+been\s+)audited/iu;
+/** "audited" other than in "unaudited", "not audited" or "not been audited". */
+const EN_AUDITED = /(?<!un)(?<!not\s+(?:been\s+)?)audited/iu;
 /** "kiểm toán" (audit) other than in "chưa kiểm toán" or "chưa được kiểm toán" (not audited). */
 const VI_AUDITED = /(?<!chưa\s+(?:được\s+)?)kiểm\s+toán/iu;
 
@@ -37,12 +37,12 @@ describe('no copy claims an audit (ruling R21)', () => {
 
   it('the patterns tell a claim from a disclosure', () => {
     expect(['the audited vault code', 'Audited by a firm'].filter((s) => !EN_AUDITED.test(s))).toEqual([]);
-    expect(['unaudited', 'has not been audited'].filter((s) => EN_AUDITED.test(s))).toEqual([]);
+    expect(['unaudited', 'Not audited', 'has not been audited'].filter((s) => EN_AUDITED.test(s))).toEqual([]);
     expect(['mã vault đã kiểm toán'].filter((s) => !VI_AUDITED.test(s))).toEqual([]);
     expect(['chưa kiểm toán', 'chưa được kiểm toán'].filter((s) => VI_AUDITED.test(s))).toEqual([]);
   });
 
-  it('says "audited" only as "unaudited" or "not been audited"', () => {
+  it('says "audited" only as "unaudited", "not audited" or "not been audited"', () => {
     const hits = strings('en')
       .filter(([, s]) => EN_AUDITED.test(s))
       .map(([path, s]) => `${path}: ${s}`);

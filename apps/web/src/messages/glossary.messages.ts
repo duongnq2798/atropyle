@@ -1,40 +1,43 @@
 import { defineMessages } from '@/i18n/core';
 
-/** The words of the heir letter, each with a short meaning (Plan 7B Task 11). */
+/**
+ * The words of the heir letter, each with a short meaning (Plan 7B Task 11). The site's one source of truth for what
+ * these words mean, for a reader with no crypto knowledge: the plain meaning first, one or two short sentences. The
+ * vault holds only an approval, so no meaning says it holds or contains assets.
+ */
 export const messages = defineMessages(
   {
     title: 'Words in this letter',
     open: 'What "{term}" means',
     vault: 'Vault',
     vaultDef:
-      'A contract on X Layer that holds nothing itself: the owner allowed it to move chosen assets to the heirs, and only when its rules say so.',
+      "An inheritance plan, kept on X Layer. It holds nothing: the assets stay in the owner's wallet until the rules pass them on.",
     checkIn: 'Check-in',
-    checkInDef: 'A transaction the owner signs to say they are still here. Each one starts the count again.',
+    checkInDef: 'The owner saying "I am still here". Each check-in starts the clock again.',
     alarm: 'Alarm',
     alarmDef:
-      'Anyone can raise it once the owner is late. It gives the owner one last window to check in before the vault passes on.',
+      'Raised when the owner is late to check in: one last window to answer before the plan passes to the heirs.',
     guardian: 'Guardian',
     guardianDef:
-      "Someone the owner trusts. Enough guardians together can say the owner has died, or move the owner's assets to a new wallet if the owner lost access.",
+      "A person the owner trusts to confirm. Enough of them together can confirm the owner has died, or move the owner's assets to a new wallet if the owner loses it.",
     xlayer: 'X Layer',
-    xlayerDef: 'The blockchain the vault lives on. Anyone can read what happens there, with any explorer.',
+    xlayerDef: 'The public network where the plan is kept. Anyone can look up what happens there.',
   },
   {
     title: 'Các từ trong lá thư này',
     open: '"{term}" nghĩa là gì',
     vault: 'Vault',
     vaultDef:
-      'Một hợp đồng trên X Layer không tự giữ gì: chủ vault cho phép nó chuyển những tài sản đã chọn cho người thừa kế, và chỉ khi luật của nó cho phép.',
+      'Một kế hoạch thừa kế, lưu trên X Layer. Nó không giữ gì: tài sản nằm trong ví của chủ vault cho tới khi luật trao chúng đi.',
     checkIn: 'Điểm danh',
-    checkInDef: 'Một giao dịch chủ vault ký để báo mình vẫn còn đây. Mỗi lần điểm danh, việc đếm giờ bắt đầu lại.',
+    checkInDef: 'Chủ vault báo "Tôi vẫn còn đây". Mỗi lần điểm danh, đồng hồ đếm lại từ đầu.',
     alarm: 'Báo động',
     alarmDef:
-      'Bất kỳ ai cũng bật được khi chủ vault trễ hạn. Nó cho chủ vault một khoảng thời gian cuối để điểm danh trước khi vault được trao.',
+      'Bật lên khi chủ vault trễ hạn điểm danh: khoảng thời gian cuối để trả lời trước khi kế hoạch được trao cho người thừa kế.',
     guardian: 'Người giám hộ',
     guardianDef:
-      'Người được chủ vault tin tưởng. Đủ số người giám hộ cùng hành động thì có thể xác nhận chủ vault đã qua đời, hoặc chuyển tài sản sang ví mới nếu chủ vault mất quyền truy cập ví.',
+      'Người được chủ vault tin cậy để xác nhận. Đủ số người cùng đồng ý thì có thể xác nhận chủ vault đã qua đời, hoặc chuyển tài sản sang ví mới nếu chủ vault mất ví.',
     xlayer: 'X Layer',
-    xlayerDef:
-      'Chuỗi khối nơi vault hoạt động. Ai cũng có thể đọc những gì xảy ra trên đó, bằng bất kỳ trình khám phá nào.',
+    xlayerDef: 'Mạng công khai nơi kế hoạch được lưu. Ai cũng tra được những gì xảy ra trên đó.',
   },
 );
