@@ -1,6 +1,6 @@
 'use client';
 
-import { HardDrive, RotateCcw, Square, Zap } from 'lucide-react';
+import { Dices, HardDrive, RotateCcw, Square, Zap } from 'lucide-react';
 import {
   type CSSProperties,
   type RefCallback,
@@ -18,6 +18,7 @@ import { inOwnTask, lazyChunk, useChunk } from '@/lib/lazy-chunk';
 import { messages } from '@/messages/sabotage-shell.messages';
 import { usePrefersReducedMotion } from '@/motion/provider';
 import { Button } from '@/ui/button';
+import { FOLD } from '../engineers';
 import { CASES_PER_DOT, SHADES, TOTAL_CASES } from '../paint';
 import {
   FIRST_BREAK,
@@ -96,7 +97,9 @@ const SEGMENT =
  * Sabotage (WOW Pick 3): break one NAND gate of a local copy of the policy circuit and watch the proof catch it. The
  * frame, the controls and the intact map are in the first load and prerendered, so the section never moves when the
  * lab arrives; the lab fills the drawing, the map and the verdict in their boxes. The line of `local` sits right above
- * the break button: the copy is the reader's own, and the circuit on X Layer cannot change.
+ * the first press, "Break a random gate": the copy is the reader's own, and the circuit on X Layer cannot change.
+ * Picking a gate and the way it breaks (the list is the keyboard's way to pick one) is folded under it (plain-proof);
+ * a gate picked on the drawing opens the fold, with the chosen gate's break button.
  */
 export function SabotageSection() {
   const t = useT(messages);
@@ -126,7 +129,10 @@ export function SabotageSection() {
   /** The fragment the page wrote itself (press): a hashchange for it, which some engines fire, is no new link. */
   const own = useRef<string | null>(null);
   const breakRef = useRef<HTMLButtonElement>(null);
+  const randomRef = useRef<HTMLButtonElement>(null);
   const resetRef = useRef<HTMLButtonElement | null>(null);
+  /** "Or choose the gate": folded at first; a gate picked on the drawing opens it, with its break button. */
+  const chooseRef = useRef<HTMLDetailsElement>(null);
   /** Where the focus goes after this render: Stop or Reset had it and went away (pressed, or the scan ended). */
   const moveFocus = useRef<'reset' | 'break' | null>(null);
   // A ref's cleanup runs while the button is still in the page, so it can tell whether the button had the focus.
@@ -150,7 +156,9 @@ export function SabotageSection() {
     const to = moveFocus.current;
     if (!to) return;
     moveFocus.current = null;
-    ((to === 'reset' && resetRef.current) || breakRef.current)?.focus();
+    // To the chosen gate's button while its fold is open, else to the random press.
+    const start = chooseRef.current?.open ? breakRef : randomRef;
+    ((to === 'reset' && resetRef.current) || start.current)?.focus();
   });
 
   // Near the screen: load the lab, so the first press does not wait for it.
@@ -204,10 +212,19 @@ export function SabotageSection() {
     return () => window.removeEventListener('hashchange', apply);
   }, []);
 
-  const press = () => {
-    own.current = sabotageHash(choice);
+  const breakChoice = (c: SabotageChoice) => {
+    own.current = sabotageHash(c);
     window.history.replaceState(null, '', own.current);
-    run(choice);
+    run(c);
+  };
+  /** Any of the gates, broken any of the ways: the drawing, the list and the chosen gate's button follow it. */
+  const pressRandom = () => {
+    const c: SabotageChoice = {
+      gate: Math.floor(Math.random() * SABOTAGE_GATES),
+      kind: SABOTAGE_KINDS[Math.floor(Math.random() * SABOTAGE_KINDS.length)],
+    };
+    setChoice(c);
+    breakChoice(c);
   };
   const reset = () => {
     LAB.peek()?.resetSabotage(store);
@@ -245,7 +262,10 @@ export function SabotageSection() {
                   <lab.SabotageFigureView
                     store={store}
                     selected={choice.gate}
-                    onPick={(gate) => setChoice((c) => ({ ...c, gate }))}
+                    onPick={(gate) => {
+                      setChoice((c) => ({ ...c, gate }));
+                      if (chooseRef.current) chooseRef.current.open = true;
+                    }}
                   />
                 ) : null}
               </div>
@@ -253,92 +273,28 @@ export function SabotageSection() {
             <figcaption className="text-ink-muted text-small">{t('figureHint')}</figcaption>
           </figure>
           <div className="flex flex-col gap-5 rounded-2xl border border-line bg-surface-1 p-5 sm:p-6">
-            <fieldset className="flex flex-col gap-2.5">
-              <legend className="mb-2 font-medium text-small">{t('kindLegend')}</legend>
-              <div className="flex flex-wrap gap-2">
-                {SABOTAGE_KINDS.map((k) => (
-                  <label key={k} className={SEGMENT}>
-                    <input
-                      type="radio"
-                      name="sabotage-kind"
-                      value={k}
-                      checked={choice.kind === k}
-                      onChange={() => setChoice((c) => ({ ...c, kind: k }))}
-                      data-testid={`sabotage-kind-${k}`}
-                      className="sr-only"
-                    />
-                    {t(k)}
-                  </label>
-                ))}
-              </div>
-              <p className="text-ink-muted text-small">{t(`${choice.kind}Hint`)}</p>
-            </fieldset>
-            <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-              <label className="flex flex-col gap-1.5 text-small">
-                <span className="font-medium">{t('gateLabel')}</span>
-                <select
-                  data-testid="sabotage-gate"
-                  value={choice.gate}
-                  onChange={(e) => setChoice((c) => ({ ...c, gate: Number(e.target.value) }))}
-                  className="h-10 w-36 rounded-lg border border-line-strong bg-surface-2 px-3 font-mono text-ink tabular-nums"
-                >
-                  {GATE_LIST.map((g) => (
-                    <option key={g} value={g}>
-                      {t('gateOption', { n: g })}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-small">
-                <span className="text-ink-muted">{t('examples')}</span>
-                {(
-                  [
-                    [FIRST_BREAK, 'exampleCaught'],
-                    [REDUNDANT_EXAMPLE, 'exampleRedundant'],
-                  ] as const
-                ).map(([c, key]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    data-testid={`sabotage-${key}`}
-                    onClick={() => setChoice(c)}
-                    className="rounded-sm text-thread underline decoration-thread/40 underline-offset-4 hover:decoration-thread"
-                  >
-                    {t(key)}
-                  </button>
-                ))}
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 border-line border-t pt-5">
+            <div className="flex flex-col gap-3">
               <p data-testid="sabotage-local" className="flex items-start gap-2 text-ink-muted text-small">
                 <HardDrive aria-hidden="true" size={16} strokeWidth={1.5} className="mt-0.5 shrink-0" />
                 <span>{t('local')}</span>
               </p>
               <div className="flex flex-wrap items-center gap-3">
+                {/* The primary press: no choice to make first. The chosen gate's button, the drawing and the list
+                    below stay for a reader who wants to pick (plain-proof). */}
                 <Button
-                  ref={breakRef}
-                  data-testid="sabotage-break"
+                  ref={randomRef}
+                  data-testid="sabotage-random"
                   variant="danger"
                   size="lg"
-                  icon={<Zap aria-hidden="true" />}
+                  icon={<Dices aria-hidden="true" />}
                   loading={busy}
                   loadingLabel={t('breaking')}
-                  onClick={press}
+                  onClick={pressRandom}
                 >
-                  {busy ? t('breaking') : t('break')}
+                  {t('random')}
                 </Button>
-                {scanning ? (
-                  <Button
-                    data-testid="sabotage-stop"
-                    variant="secondary"
-                    size="lg"
-                    icon={<Square aria-hidden="true" />}
-                    ref={stopRef}
-                    onClick={() => LAB.peek()?.stopSabotage(store)}
-                  >
-                    {t('stop')}
-                  </Button>
-                ) : null}
+                {/* Reset before Stop: Reset stays from the press to the end, and Stop comes and goes after it, so a
+                    break moves neither (a #sabotage= link has no input, and the section must not shift). */}
                 {phase !== 'idle' ? (
                   <Button
                     ref={resetCallback}
@@ -351,8 +307,96 @@ export function SabotageSection() {
                     {t('reset')}
                   </Button>
                 ) : null}
+                {scanning ? (
+                  <Button
+                    data-testid="sabotage-stop"
+                    variant="secondary"
+                    size="lg"
+                    icon={<Square aria-hidden="true" />}
+                    ref={stopRef}
+                    onClick={() => LAB.peek()?.stopSabotage(store)}
+                  >
+                    {t('stop')}
+                  </Button>
+                ) : null}
               </div>
             </div>
+            <details ref={chooseRef} data-testid="sabotage-choose" className="border-line border-t pt-4">
+              <summary className={FOLD}>{t('choose')}</summary>
+              <div className="mt-4 flex flex-col gap-5">
+                <fieldset className="flex flex-col gap-2.5">
+                  <legend className="mb-2 font-medium text-small">{t('kindLegend')}</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {SABOTAGE_KINDS.map((k) => (
+                      <label key={k} className={SEGMENT}>
+                        <input
+                          type="radio"
+                          name="sabotage-kind"
+                          value={k}
+                          checked={choice.kind === k}
+                          onChange={() => setChoice((c) => ({ ...c, kind: k }))}
+                          data-testid={`sabotage-kind-${k}`}
+                          className="sr-only"
+                        />
+                        {t(k)}
+                      </label>
+                    ))}
+                  </div>
+                  <p className="text-ink-muted text-small">{t(`${choice.kind}Hint`)}</p>
+                </fieldset>
+                <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+                  <label className="flex flex-col gap-1.5 text-small">
+                    <span className="font-medium">{t('gateLabel')}</span>
+                    <select
+                      data-testid="sabotage-gate"
+                      value={choice.gate}
+                      onChange={(e) => setChoice((c) => ({ ...c, gate: Number(e.target.value) }))}
+                      className="h-10 w-36 rounded-lg border border-line-strong bg-surface-2 px-3 font-mono text-ink tabular-nums"
+                    >
+                      {GATE_LIST.map((g) => (
+                        <option key={g} value={g}>
+                          {t('gateOption', { n: g })}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-small">
+                    <span className="text-ink-muted">{t('examples')}</span>
+                    {(
+                      [
+                        [FIRST_BREAK, 'exampleCaught'],
+                        [REDUNDANT_EXAMPLE, 'exampleRedundant'],
+                      ] as const
+                    ).map(([c, key]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        data-testid={`sabotage-${key}`}
+                        onClick={() => setChoice(c)}
+                        className="rounded-sm text-thread underline decoration-thread/40 underline-offset-4 hover:decoration-thread"
+                      >
+                        {t(key)}
+                      </button>
+                    ))}
+                  </p>
+                </div>
+                {/* The chosen gate's break, named by its number: the drawing, the list and the examples all set it. */}
+                <div>
+                  <Button
+                    ref={breakRef}
+                    data-testid="sabotage-break"
+                    variant="secondary"
+                    size="lg"
+                    icon={<Zap aria-hidden="true" />}
+                    loading={busy}
+                    loadingLabel={t('breaking')}
+                    onClick={() => breakChoice(choice)}
+                  >
+                    {t('breakGate', { n: choice.gate })}
+                  </Button>
+                </div>
+              </div>
+            </details>
           </div>
           <div className="rounded-2xl border border-line bg-surface-1 p-5 sm:p-6">
             {failed ? (

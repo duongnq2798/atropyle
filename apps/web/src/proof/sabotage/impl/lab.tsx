@@ -492,8 +492,9 @@ export function SabotageVerdict({ store }: { store: SabotageStore }) {
           </p>
           <div className="flex flex-col gap-1 text-small">
             <p data-testid="sabotage-property" data-property={cx.property}>
-              <span className="mr-2 font-medium text-danger">{t('breaks', { property: cx.property })}</span>
-              {p(cx.property)}
+              <span className="mr-2 font-medium text-danger">{t('breaks')}</span>
+              {p(cx.property === 'P8' ? 'P8Plain' : cx.property)}
+              <span className="ml-2 font-mono text-caption text-ink-muted">{cx.property}</span>
             </p>
             {others.length > 0 ? (
               <p className="text-ink-muted">

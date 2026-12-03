@@ -50,7 +50,7 @@ function rowsList(): HTMLOListElement {
 const words = (text: string | null | undefined) => (text ?? '').replaceAll('\u00A0', ' ');
 const live = () => words(screen.getByTestId('proof-live').textContent);
 const VERDICT_OK =
-  'P1 to P8 hold in all 67,108,864 cases, and the processor answered 64 random cases exactly like the model.';
+  'Every rule held in all 67,108,864 situations, and X Layer itself answered 64 random situations exactly like your device.';
 
 /** prefers-reduced-motion: reduce, as motion.test.tsx stubs it; afterEach restores matchMedia. */
 function stubReducedMotion() {
@@ -95,6 +95,48 @@ describe('ProofView', () => {
     expect(container.querySelector('[class*="italic"]')).toBeNull();
   });
 
+  it('leads with two numbers: a claim before the run, the count while it runs, the reader’s own result after', () => {
+    const claim = () => screen.getByTestId('proof-claim');
+    const value = (label: string) => claim().querySelector(`[data-claim="${label}"]`)?.textContent;
+    const note = () => words(screen.getByTestId('proof-claim-note').textContent);
+    const { rerender } = renderWithProviders(<ProofView run={runOf()} />);
+    // Before a run: the page's claim, and it says it is one.
+    expect(claim().getAttribute('data-mode')).toBe('claim');
+    expect(value('claimAll')).toBe('67,108,864');
+    expect(value('claimWrong')).toBe('0');
+    expect(note()).toBe(messages.en.claimInvite);
+    // The claim sits above the Run button.
+    expect(
+      claim().compareDocumentPosition(screen.getByTestId('proof-start')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // While the browser checks: its own count, and no number for what it has not finished.
+    rerender(<ProofView run={runOf({ status: 'running', doneBlocks: 4096 })} />);
+    expect(claim().getAttribute('data-mode')).toBe('running');
+    expect(value('claimChecked')).toBe('131,072');
+    expect(value('claimWrong')).toBe('·');
+    expect(note()).toBe(messages.en.liveRunning);
+    // After: the reader's result, in the verdict's words.
+    rerender(<ProofView run={done()} />);
+    expect(claim().getAttribute('data-mode')).toBe('result');
+    expect(value('claimChecked')).toBe('67,108,864');
+    expect(value('claimWrong')).toBe('0');
+    expect(note()).toBe(VERDICT_OK);
+    // A failed proof shows no zero.
+    rerender(<ProofView run={done(okResult({ ok: false }))} />);
+    expect(value('claimWrong')).toBe(messages.en.claimFailed);
+    expect(note()).toContain(messages.en.verdictBroken);
+  });
+
+  it('shows each rule in plain words, with its code as a small label', () => {
+    renderWithProviders(<ProofView run={runOf()} />);
+    const p3 = screen.getByTestId('proof-prop-P3');
+    expect(p3.querySelector('p')?.textContent).toBe(messages.en.P3);
+    expect(p3.querySelector('[data-code]')?.textContent).toBe('P3');
+    // P8: the plain sentence first, the spec's sentence after it.
+    const p8 = [...screen.getByTestId('proof-prop-P8').querySelectorAll('p')].map((e) => e.textContent);
+    expect(p8.slice(0, 2)).toEqual([messages.en.P8Plain, messages.en.P8]);
+  });
+
   it('starts on a press, and warms the proof code when the reader points at Run or reaches it by keyboard', () => {
     const run = runOf();
     renderWithProviders(<ProofView run={run} />);
@@ -109,12 +151,12 @@ describe('ProofView', () => {
   it('counts the cases while the worker runs, and keeps the button busy', () => {
     renderWithProviders(<ProofView run={runOf({ status: 'running', doneBlocks: 4096 })} />);
     expect(screen.getByTestId('proof-run').getAttribute('data-status')).toBe('running');
-    expect(within(screen.getByTestId('proof-run')).getByText('131,072 of 67,108,864 cases checked')).toBeTruthy();
-    expect(screen.getByTestId('proof-map-progress').textContent).toBe('131,072 of 67,108,864 cases checked');
+    expect(within(screen.getByTestId('proof-run')).getByText('131,072 of 67,108,864 situations checked')).toBeTruthy();
+    expect(screen.getByTestId('proof-map-progress').textContent).toBe('131,072 of 67,108,864 situations checked');
     expect(screen.getByRole('progressbar', { name: 'Proof progress' }).getAttribute('max')).toBe(String(PROOF_BLOCKS));
     expect(screen.getByTestId('proof-start').getAttribute('aria-busy')).toBe('true');
     expect(screen.getByTestId('proof-canvas').getAttribute('data-done')).toBe('4096');
-    expect(screen.getByRole('img', { name: /131,072 of 67,108,864 cases checked/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /131,072 of 67,108,864 situations checked/ })).toBeTruthy();
   });
 
   it('lights every row of a passed proof, seals it and offers the certificate', () => {
@@ -227,13 +269,13 @@ describe('ProofView', () => {
     const { rerender } = renderWithProviders(<ProofView run={runOf({ status: 'loading' })} />);
     expect(live()).toBe('Reading the circuit from X Layer.');
     rerender(<ProofView run={runOf({ status: 'running', doneBlocks: 4096 })} />);
-    expect(live()).toBe('Checking every case.');
+    expect(live()).toBe('Checking every situation.');
     for (const quarter of [1, 2, 3]) {
       rerender(<ProofView run={runOf({ status: 'running', doneBlocks: (PROOF_BLOCKS * quarter) / 4 })} />);
-      expect(live()).toBe(`${quarter * 25}% of the cases checked.`);
+      expect(live()).toBe(`${quarter * 25}% of the situations checked.`);
       // Between two quarters the words stay, so a reader hears four updates, not one per tick.
       rerender(<ProofView run={runOf({ status: 'running', doneBlocks: (PROOF_BLOCKS * quarter) / 4 + 4096 })} />);
-      expect(live()).toBe(`${quarter * 25}% of the cases checked.`);
+      expect(live()).toBe(`${quarter * 25}% of the situations checked.`);
     }
     expect(screen.getByRole('progressbar', { name: 'Proof progress' })).toBeTruthy();
     rerender(<ProofView run={done()} />);
@@ -254,7 +296,9 @@ describe('ProofView', () => {
     const verdict = screen.getByTestId('proof-verdict');
     expect(verdict.getAttribute('data-ok')).toBe('true');
     expect(verdict.getAttribute('data-full')).toBe('false');
-    expect(words(verdict.textContent)).toContain('P1 to P8 hold in the 131,072 of 67,108,864 cases this run checked.');
+    expect(words(verdict.textContent)).toContain(
+      'Every rule held in the 131,072 of 67,108,864 situations this run checked.',
+    );
     expect(screen.queryByTestId('proof-certificate')).toBeNull();
   });
 
@@ -285,7 +329,7 @@ describe('ProofView', () => {
     });
     renderWithProviders(<ProofView run={done(r)} />);
     expect(rowState('P3')).toBe('broken');
-    expect(screen.getByTestId('proof-prop-P3').textContent).toContain('12 cases break it');
+    expect(screen.getByTestId('proof-prop-P3').textContent).toContain('12 situations break it');
     expect(rowState('P9')).toBe('broken');
     expect(screen.getByTestId('proof-prop-P9').textContent).toContain('Operator 2: 63 of 64 match');
     const verdict = screen.getByTestId('proof-verdict');
@@ -300,7 +344,7 @@ describe('ProofView', () => {
     renderWithProviders(<ProofView run={done(okResult({ p9: null }))} />);
     expect(rowState('P9')).toBe('not-run');
     expect(words(screen.getByTestId('proof-verdict').textContent)).toContain(
-      'P1 to P8 hold in all 67,108,864 cases. The processor itself was not asked this time.',
+      'Every rule held in all 67,108,864 situations. X Layer itself was not asked this time.',
     );
     expect(screen.getByTestId('proof-certificate').textContent).toContain('P9 was not run');
   });
@@ -314,7 +358,7 @@ describe('ProofView', () => {
     const seal = screen.getByTestId('proof-seal');
     expect(seal.getAttribute('data-match')).toBe('differs');
     expect(seal.querySelectorAll('[data-sign="differs"]')).toHaveLength(2);
-    expect(seal.textContent).toContain('The two hashes differ in 2 of 16 groups.');
+    expect(seal.textContent).toContain('Your run found the two differ in 2 of 16 groups.');
   });
 
   it('says when one operator was asked, once, in its own words', () => {
@@ -352,7 +396,7 @@ describe('ProofView', () => {
  */
 function plateAt(top: number, bottom: number) {
   const map = screen.getByTestId('proof-map');
-  const plate = within(map).getByRole('img', { name: /cases checked/ });
+  const plate = within(map).getByRole('img', { name: /situations checked/ });
   const h = window.innerHeight;
   vi.spyOn(plate, 'getBoundingClientRect').mockReturnValue({ top: h * top, bottom: h * bottom } as DOMRect);
   const scroll = vi.fn();
@@ -411,7 +455,7 @@ describe('ProofView brings the whole map on screen when a run starts', () => {
   it('keeps the count under the map heading, below lg only, and leaves it to the map label for a screen reader', () => {
     renderWithProviders(<ProofView run={runOf()} />);
     const count = screen.getByTestId('proof-map-progress');
-    expect(count.textContent).toBe('0 of 67,108,864 cases checked');
+    expect(count.textContent).toBe('0 of 67,108,864 situations checked');
     expect(count.getAttribute('aria-hidden')).toBe('true');
     expect(count.className).toContain('lg:hidden');
   });
