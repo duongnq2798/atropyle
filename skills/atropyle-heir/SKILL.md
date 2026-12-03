@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs Node.js 20 or newer and network access to X Layer. Works in any agent that can run shell commands, with or without an MCP server.
 metadata:
   author: duongnq2798
-  version: "0.1.0"
+  version: "0.2.0"
   homepage: https://github.com/duongnq2798/atropyle
 ---
 
@@ -29,16 +29,16 @@ An heir of an Atropyle vault receives a share when the vault is released: after 
 
 The default chain is X Layer mainnet, where Atropyle is deployed. Add `--deployment <file>` to every command only to work against another deployment, such as a local devnet.
 
-`npx -y atropyle@0.1.0` runs the CLI from npm. `watch` is newer than the 0.1.0 release: until the next release, run the CLI from a checkout of this repository with `node packages/cli/dist/bin.js` and the same arguments. On a local devnet, `verify` exits 3 by design, because the devnet uses a stand-in processor.
+`npx -y atropyle@0.2.0` runs the CLI from npm. To run it from a checkout of this repository instead, use `node packages/cli/dist/bin.js` with the same arguments. On a local devnet, `verify` exits 3 by design, because the devnet uses a stand-in processor.
 
 With the Atropyle MCP server the steps are the same: `atropyle_list_vaults`, `atropyle_verify`, `atropyle_get_vault`, `atropyle_watch_vault`, `atropyle_explain_decision` and `atropyle_prepare_action`.
 
 ## 1. Find the vault and check that it is genuine
 
 ```bash
-npx -y atropyle@0.1.0 vaults <HEIR_1> --json
-npx -y atropyle@0.1.0 verify --vault <VAULT> --json
-npx -y atropyle@0.1.0 status <VAULT> --as <HEIR_1> --json
+npx -y atropyle@0.2.0 vaults <HEIR_1> --json
+npx -y atropyle@0.2.0 verify --vault <VAULT> --json
+npx -y atropyle@0.2.0 status <VAULT> --as <HEIR_1> --json
 ```
 
 - `roles` must contain `heir`. Otherwise this skill does not apply.
@@ -48,7 +48,7 @@ npx -y atropyle@0.1.0 status <VAULT> --as <HEIR_1> --json
 ## 2. Watch the vault
 
 ```bash
-npx -y atropyle@0.1.0 watch <VAULT> --timeout 5m --json
+npx -y atropyle@0.2.0 watch <VAULT> --timeout 5m --json
 ```
 
 `watch` waits until the vault emits an event, a deadline passes, or the timeout ends, then prints one object. `outcome` says which:
@@ -66,7 +66,7 @@ When the owner checks in (an `Alive` event), the clock restarts. Tell the user c
 When `transitions` contains a move to `releasedInherit`, show the user why the circuit allowed it:
 
 ```bash
-npx -y atropyle@0.1.0 explain-tx <DECISION_TX> --json
+npx -y atropyle@0.2.0 explain-tx <DECISION_TX> --json
 ```
 
 Use `decisionTx` from the watch output. `decisions[].inputs.fields` gives the 23 input bits in plain words, such as missed periods and guardian votes, and `verdict` is `confirmed` when four independent checks agree. Read the `meaning` of each field to the user. A `mismatch` verdict means stop: do not prepare anything, and tell the user to ask the Atropyle maintainers.
@@ -76,8 +76,8 @@ A move to `releasedRecover` is not an inheritance: the guardians moved everythin
 ## 4. Get paid
 
 ```bash
-npx -y atropyle@0.1.0 prepare poke <GRACE_VAULT> --as <HEIR_1> --json
-npx -y atropyle@0.1.0 prepare distribute <GRACE_VAULT> --as <HEIR_1> --json
+npx -y atropyle@0.2.0 prepare poke <GRACE_VAULT> --as <HEIR_1> --json
+npx -y atropyle@0.2.0 prepare distribute <GRACE_VAULT> --as <HEIR_1> --json
 ```
 
 - `poke` records a move the policy already allows (`status.pending` differs from `status.state`). It is only needed when nobody else, such as the keeper, has sent it yet.

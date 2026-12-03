@@ -20,7 +20,7 @@
 - 或者运行一条只读命令（需要 Node.js 20 或更高版本，不需要 Foundry）：
 
   ```bash
-  npx -y atropyle@0.1.0 verify
+  npx -y atropyle@0.2.0 verify
   ```
 
 ## 它做什么
@@ -71,10 +71,10 @@ Atropyle 金库不是保险箱，而是一份为"你再也无法签名的那一�
 
 [`packages/mcp/test/integration/watch.test.ts`](packages/mcp/test/integration/watch.test.ts) 在 CI 中用本地开发链完整演示这个故事：所有者创建一个演练金库并签到，继承人的监视依次看到这次签到、警报截止时间在没有任何交易的情况下过去、警报以及释放。随后 `atropyle_explain_decision` 从四个方面确认这次释放，`atropyle_prepare_action` 为继承人准备 `distribute`。该测试中的交易只来自已解锁的 anvil 账户。
 
-`watch`、`atropyle_watch_vault` 和继承人 skill 比 npm 上的 0.1.0 版本更新。在下一次发布之前，请先完成英文 README 中 [Development](README.md#development) 一节的构建步骤，再从本仓库运行它们：
+`watch` 和 `atropyle_watch_vault` 已包含在 npm 上的 0.2.0 版本中：
 
 ```bash
-node packages/cli/dist/bin.js watch <vault> --timeout 5m
+npx -y atropyle@0.2.0 watch <vault> --timeout 5m
 ```
 
 ## 已部署合约
@@ -98,12 +98,12 @@ X Layer 主网，chain 196，2026 年 11 月 22 日部署（区块 76566929 至 
 
 ## 开发者工具
 
-四个 npm 包，版本 0.1.0：[`@atropyle/circuits`](https://www.npmjs.com/package/@atropyle/circuits)、[`@atropyle/sdk`](https://www.npmjs.com/package/@atropyle/sdk)、[`@atropyle/mcp`](https://www.npmjs.com/package/@atropyle/mcp)（MCP 服务器）和 CLI [`atropyle`](https://www.npmjs.com/package/atropyle)。另有三个 Agent Skill 和一个 Claude Code 插件。它们都不会索要私钥：它们只准备交易，由你在自己的钱包中签名。
+四个 npm 包，版本 0.2.0：[`@atropyle/circuits`](https://www.npmjs.com/package/@atropyle/circuits)、[`@atropyle/sdk`](https://www.npmjs.com/package/@atropyle/sdk)、[`@atropyle/mcp`](https://www.npmjs.com/package/@atropyle/mcp)（MCP 服务器）和 CLI [`atropyle`](https://www.npmjs.com/package/atropyle)。另有三个 Agent Skill 和一个 Claude Code 插件。它们都不会索要私钥：它们只准备交易，由你在自己的钱包中签名。
 
 ```bash
 npm install @atropyle/sdk viem                         # SDK
-claude mcp add atropyle -- npx -y @atropyle/mcp@0.1.0  # Claude Code 中的 MCP 服务器
-npx -y atropyle@0.1.0 verify                           # CLI，只读
+claude mcp add atropyle -- npx -y @atropyle/mcp@0.2.0  # Claude Code 中的 MCP 服务器
+npx -y atropyle@0.2.0 verify                           # CLI，只读
 ```
 
 ## 进展

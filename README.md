@@ -25,7 +25,7 @@ The circuit can only ever meet 67,108,864 cases. Don't take our word for a singl
 - Or run one command, read-only:
 
   ```bash
-  npx -y atropyle@0.1.0 verify
+  npx -y atropyle@0.2.0 verify
   ```
 
   It needs Node.js 20 or newer, and neither Foundry nor the contract build. From a checkout of this repository, it needs Node.js 24 and still no Foundry. Run `npm ci && npm run build && npm run build -w packages/mcp && npm run build -w packages/cli`, then `node packages/cli/dist/bin.js verify`.
@@ -96,10 +96,10 @@ The proof covers every case the circuit can ever meet. The Decision X-ray shows 
 
 Trace from dRPC, confirmed by OKX through state and eth_call. `rpc.xlayer.tech` does not serve `debug_traceTransaction`, so the trace comes from `xlayer.drpc.org`. Three checks then use other reads than the trace: the vault's state at block 77,144,966, read through OKX, rebuilt into the same 23 bits; the same `step()` sent by `eth_call` at that block to both verification operators, OKX and dRPC; and the `Released` and `StateChanged` events of the receipt. If another transaction in the same block touched the vault first, the page says so and takes the inputs from the trace alone. Each "decided" row in a vault's history opens the X-ray of its transaction. The X-ray shows the circuit's decision; who receives how much is the Solidity distribution code ([Limits](#limits)).
 
-Agents get the same report as JSON from the CLI command `atropyle explain-tx <hash>` and the MCP tool `atropyle_explain_decision`, both built on `traceDecision` in the SDK. They are newer than the 0.1.0 packages on npm; from a checkout, after the build steps above:
+Agents get the same report as JSON from the CLI command `atropyle explain-tx <hash>` and the MCP tool `atropyle_explain_decision`, both built on `traceDecision` in the SDK. Both ship in the 0.2.0 packages on npm:
 
 ```bash
-node packages/cli/dist/bin.js explain-tx 0x1670204020064e6141dd6fb69bc29ba649c77b4d8f05b1d59b45095160995357
+npx -y atropyle@0.2.0 explain-tx 0x1670204020064e6141dd6fb69bc29ba649c77b4d8f05b1d59b45095160995357
 ```
 
 ## Try to break it
@@ -126,7 +126,7 @@ The mutation score, all 784 single-gate breaks, from [`circuits/test/mutation-sc
 - **By property.** Each caught break is counted under the property its story names: P1 10, P2 7, P3 335, P4 60, P5 71, P6 2, P7 102 and P8 156.
 - **Reachable cases.** A case is reachable when a deployed vault can ask the circuit it, by the rules of the vault contract: the vault is not released (`poke` and `distribute` return before the circuit, and every other call reverts), the threshold is 1 to 15 and `k` at most 5, an owner-signed step comes with idle 0 and no votes, recovery needs `k` above 0, an Active vault has no finished window, and a Grace vault that is not checking in is at least at its threshold. For 730 of the 743, the counterexample shown is reachable: the seed blocks hold a reachable case for every break that has one anywhere in the 67,108,864 combinations. The other 13 fail only on cases no deployed vault asks: stuck at 1 on gates 121, 133, 141, 147 and 165, and rewired on gates 121, 129, 133, 141, 144, 147, 150 and 165. The page says so under each of them.
 
-The table has one row per gate, with the property and the story of each break. `firstViolation`, `mutate` and `storyOf` in [`@atropyle/circuits`](circuits/README.md#try-to-break-it) do the same from code. They are newer than `@atropyle/circuits` 0.1.0 on npm, so use a checkout. `npm test -w circuits` rebuilds the score and fails if the table changes.
+The table has one row per gate, with the property and the story of each break. `firstViolation`, `mutate` and `storyOf` in [`@atropyle/circuits`](circuits/README.md#try-to-break-it) do the same from code. They ship in `@atropyle/circuits` 0.2.0 on npm. `npm test -w circuits` rebuilds the score and fails if the table changes.
 
 ## Inherit TapeOut assets
 
@@ -137,10 +137,10 @@ An Atropyle vault covers a circuit NFT like any other ERC-721: `--asset erc721:<
 To see what a circuit carries before you plan for it, read it by its DeWEB name, its gateway URL or `<processor>:<circuit id>`:
 
 ```bash
-node packages/cli/dist/bin.js inspect-tapeout 1.2.396.tape
+npx -y atropyle@0.2.0 inspect-tapeout 1.2.396.tape
 ```
 
-It prints who holds the circuit NFT, its container and the container's `owner()`, the site's files (size and SHA-256), whether the name is live and paid, and the container's balances. Every read is pinned to one block and must agree across both RPC operators, as in `verify`; file paths and token names are chain text, printed apart as data. The MCP tool `atropyle_inspect_tapeout_asset` returns the same as JSON, and `readTapeoutAsset` in `@atropyle/sdk/tapeout` does it from code. All three are newer than the 0.1.0 packages on npm, so use a checkout ([`packages/cli/README.md`](packages/cli/README.md#inspect-tapeout)).
+It prints who holds the circuit NFT, its container and the container's `owner()`, the site's files (size and SHA-256), whether the name is live and paid, and the container's balances. Every read is pinned to one block and must agree across both RPC operators, as in `verify`; file paths and token names are chain text, printed apart as data. The MCP tool `atropyle_inspect_tapeout_asset` returns the same as JSON, and `readTapeoutAsset` in `@atropyle/sdk/tapeout` does it from code. All three ship in the 0.2.0 packages on npm ([`packages/cli/README.md`](packages/cli/README.md#inspect-tapeout)).
 
 Atropyle's own site is passed on this way. Its on-chain copy is circuit #4 on `ATRO`, [`4.2.440.tape`](https://4-2-440.tapekit.org/) (in the OKX App browser: [`4-2-440-open.tapekit.org`](https://4-2-440-open.tapekit.org/)), and the showcase vault [`0x1E21…dF56`](https://atropyle.xyz/vault/#0x1E2138d3b1Aa617669AF47139824A8ed2e6EdF56) will hand that circuit NFT to an heir if the maintainer goes silent. Until then the NFT stays in the maintainer's wallet; the vault holds an approval for it. `inspect-tapeout 4.2.440.tape` reads all of it from the chain ([`docs/deployments.md`](docs/deployments.md#deweb-site)).
 
@@ -162,10 +162,10 @@ The heir's agent waits with `atropyle_watch_vault` (CLI: `atropyle watch`). It p
 
 [`packages/mcp/test/integration/watch.test.ts`](packages/mcp/test/integration/watch.test.ts) runs this story on a local devnet in CI: the owner creates a Drill and checks in, and the heir's watch sees the check-in, the alarm deadline passing with no transaction, the alarm and the release. `atropyle_explain_decision` then confirms the release four ways, and `atropyle_prepare_action` prepares `distribute` for the heir. Transactions in that test come only from unlocked anvil accounts.
 
-`watch`, `atropyle_watch_vault` and the heir skill are newer than the 0.1.0 packages on npm. Until the next release, run them from this repository, after the build steps under [Development](#development):
+`watch` and `atropyle_watch_vault` ship in the 0.2.0 packages on npm:
 
 ```bash
-node packages/cli/dist/bin.js watch <vault> --timeout 5m
+npx -y atropyle@0.2.0 watch <vault> --timeout 5m
 ```
 
 ## Deployed contracts
@@ -204,12 +204,12 @@ Circuits on `ATRO`: `KofN5` is id 1, `Ge4` is id 2 and `AtropylePolicy v1` is id
 | [`atropyle-heir`](skills/atropyle-heir)                       | Agent Skill: watch a vault, verify it, explain the release and prepare `distribute`                                                                          |
 | [Claude Code plugin](.claude-plugin)                          | The three skills and the MCP server                                                                                                                          |
 
-None of them asks for a private key: they prepare transactions, and you sign in your own wallet. The four packages are on npm at version 0.1.0: [`@atropyle/circuits`](https://www.npmjs.com/package/@atropyle/circuits), [`@atropyle/sdk`](https://www.npmjs.com/package/@atropyle/sdk), [`@atropyle/mcp`](https://www.npmjs.com/package/@atropyle/mcp) and [`atropyle`](https://www.npmjs.com/package/atropyle). The three skills and the Claude Code plugin, at 0.1.0 too, install from this repository.
+None of them asks for a private key: they prepare transactions, and you sign in your own wallet. The four packages are on npm at version 0.2.0: [`@atropyle/circuits`](https://www.npmjs.com/package/@atropyle/circuits), [`@atropyle/sdk`](https://www.npmjs.com/package/@atropyle/sdk), [`@atropyle/mcp`](https://www.npmjs.com/package/@atropyle/mcp) and [`atropyle`](https://www.npmjs.com/package/atropyle). The three skills and the Claude Code plugin, at 0.2.0 too, install from this repository.
 
 ```bash
 npm install @atropyle/sdk viem                         # the SDK, in your project
-claude mcp add atropyle -- npx -y @atropyle/mcp@0.1.0  # the MCP server, in Claude Code
-npx -y atropyle@0.1.0 verify                           # the CLI, read-only
+claude mcp add atropyle -- npx -y @atropyle/mcp@0.2.0  # the MCP server, in Claude Code
+npx -y atropyle@0.2.0 verify                           # the CLI, read-only
 ```
 
 In Claude Code, `/plugin marketplace add duongnq2798/atropyle` and then `/plugin install atropyle@atropyle` add both skills and the MCP server. [`examples/agent-mcp-client`](examples/agent-mcp-client) has the configs for Claude Desktop and Cursor.
@@ -231,6 +231,7 @@ Key milestones, with the dates of their commits in `git log` (UTC+7):
 - **27 Nov.** The flows of the web app v2: the create wizard, signing in your own wallet, the vault page for the owner, heirs and guardians, and the proof of one vault at `/verify/` (PR #29).
 - **28 Nov.** The web app v2 goes live at https://atropyle.xyz/, with the in-browser proof at [`/proof/`](https://atropyle.xyz/proof/) (PRs #31 and #32). The project's own account on X, [@atropyle](https://x.com/atropyle), links to the site.
 - **29 Nov.** The first heir paid on mainnet: a team Drill holding 1.1 USDT0, released by the keeper and paid to an heir outside the team 5 minutes 31 seconds after it was created, with no one pressing a button ([Traction](#traction)).
+- **3 Dec.** The second npm release, 0.2.0: `watch` and `atropyle_watch_vault` for heirs' agents, `explain-tx`, `inspect-tapeout`, the circuit's mutation tools and reads that wait out the public RPCs' rate limit.
 
 ## Traction
 

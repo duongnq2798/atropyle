@@ -3,7 +3,7 @@
  * each one in step with the package.json files, .claude-plugin/ and deployments/xlayer.json, and recomputes the
  * answer of STEP_EXAMPLE with the circuits simulator.
  */
-export const MCP_PACKAGE = '@atropyle/mcp@0.1.0';
+export const MCP_PACKAGE = '@atropyle/mcp@0.2.0';
 
 /** The oldest Node.js the CLI runs on (`engines` of packages/cli/package.json). */
 export const NODE_MIN = 20;

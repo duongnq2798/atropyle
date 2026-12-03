@@ -13,7 +13,7 @@ The default chain is `xlayer`, X Layer mainnet. Its deployment ships with the se
 Claude Code:
 
 ```bash
-claude mcp add atropyle -- npx -y @atropyle/mcp@0.1.0
+claude mcp add atropyle -- npx -y @atropyle/mcp@0.2.0
 ```
 
 Claude Desktop (`claude_desktop_config.json`) and Cursor (`.cursor/mcp.json`):
@@ -21,14 +21,14 @@ Claude Desktop (`claude_desktop_config.json`) and Cursor (`.cursor/mcp.json`):
 ```json
 {
   "mcpServers": {
-    "atropyle": { "command": "npx", "args": ["-y", "@atropyle/mcp@0.1.0"] }
+    "atropyle": { "command": "npx", "args": ["-y", "@atropyle/mcp@0.2.0"] }
   }
 }
 ```
 
 To use another deployment, such as a local devnet, add `--deployment <file>` with the path of its JSON file.
 
-The CLI starts the same server: `npx -y atropyle@0.1.0 mcp`.
+The CLI starts the same server: `npx -y atropyle@0.2.0 mcp`.
 
 ## Options
 
@@ -50,7 +50,7 @@ All tools are read-only. None of them sends a transaction.
 | `atropyle_check_plan`            | Problems in a plan before you create the vault                                                                                                                                                                              |
 | `atropyle_verify`                | Proves the policy circuit over all 2^26 inputs and checks a vault against the deployment                                                                                                                                    |
 | `atropyle_explain_decision`      | What the policy circuit decided in a mined transaction, checked four ways                                                                                                                                                   |
-| `atropyle_watch_vault`           | Waits for a vault's next event or a deadline that passes, up to a timeout (50 s by default, 10 min at most): the events, each state change with its transaction, and the next deadline. Not in 0.1.0 yet (see below)        |
+| `atropyle_watch_vault`           | Waits for a vault's next event or a deadline that passes, up to a timeout (50 s by default, 10 min at most): the events, each state change with its transaction, and the next deadline. New in 0.2.0                        |
 | `atropyle_inspect_tapeout_asset` | A TapeOut circuit as an asset: its holder, its ERC-6551 container, the DeWEB site files in it and the container's balances, read through two RPC operators. Whoever holds the circuit NFT controls the container (ERC-6551) |
 | `atropyle_prepare_create_vault`  | Simulated, unsigned transactions and a signing link for a new vault                                                                                                                                                         |
 | `atropyle_prepare_action`        | The same for check-in, guardian votes, claims and every other vault action                                                                                                                                                  |
@@ -77,7 +77,7 @@ Prompts: `plan_inheritance` and `guardian_briefing`.
 
 Pass `resume.fromBlock` as `fromBlock` to the next call, so no block between two calls is missed. With a `progressToken`, the server sends a progress notification after each poll, with the seconds left. Many clients end a request after 60 s, so the default timeout is 50 s. The hosted server does not offer this tool.
 
-`atropyle_watch_vault` is newer than `@atropyle/mcp` 0.1.0 on npm. Until the next release, run the server from this repository: `node packages/mcp/dist/bin.js` after the build steps of the [root README](https://github.com/duongnq2798/atropyle#development).
+`atropyle_watch_vault` is new in `@atropyle/mcp` 0.2.0.
 
 ## Safety
 
