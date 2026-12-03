@@ -37,7 +37,7 @@ export const messages = defineMessages(
     openRecoverReleasedEmpty:
       'On {date} the vault passed to this wallet. It covered no assets, so there was nothing to deliver.',
     body: "Atropyle never holds the assets. A circuit on X Layer decides when the vault passes on, and the vault's contract decides who receives how much. Anyone can check each step below.",
-    drillNote: 'This vault is a Drill (a rehearsal) with test tokens. Nothing in it has value.',
+    drillNote: 'This vault is a Drill: a rehearsal that runs in minutes.',
     threadLabel: "The vault's thread: {state}",
     threadLabelAhead: "The vault's thread: {state} now; dashed, where it leads if nothing changes: {ahead}",
     legendTitle: 'Who each branch is',
@@ -112,7 +112,7 @@ export const messages = defineMessages(
     openRecoverReleasedEmpty:
       'Ngày {date}, vault đã được trao cho ví này. Vault không phủ tài sản nào, nên không có gì để chuyển.',
     body: 'Atropyle không bao giờ giữ tài sản. Một mạch trên X Layer quyết định khi nào vault được trao, còn hợp đồng của vault quyết định ai nhận bao nhiêu. Ai cũng có thể kiểm tra từng bước dưới đây.',
-    drillNote: 'Vault này là Drill (bản diễn tập), dùng token thử. Không thứ gì trong đó có giá trị.',
+    drillNote: 'Vault này là Drill: một bản diễn tập chạy theo phút.',
     threadLabel: 'Sợi\u00a0chỉ của vault: {state}',
     threadLabelAhead: 'Sợi chỉ của vault: hiện là {state}; nét đứt là nơi nó dẫn tới nếu không có gì thay đổi: {ahead}',
     legendTitle: 'Mỗi nhánh là của ai',

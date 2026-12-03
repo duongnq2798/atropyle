@@ -102,7 +102,7 @@ describe('the owner tab', () => {
     expect(screen.getByRole('heading', { name: "Your heirs' turn" })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Check in' })).toBeNull();
     expect(document.body.textContent).toContain('What you can still do is below, each with a transaction you sign.');
-    expect(document.body.textContent).not.toContain('Check in before each period ends.');
+    expect(document.body.textContent).not.toContain('Check in before each period ends');
     expect(screen.getByTestId('vault-distribute')).toBeTruthy();
     expect(screen.getByTestId('owner-revoke-card').textContent).toContain('If this is not what you meant, revoking');
     // Each fact once (review fix round 1): "passed on" and "no more check-ins" are said by no block of the tab.

@@ -215,4 +215,16 @@ describe('standingSentence', () => {
       expect(s?.key).toBe(`guest${suffix}`);
     }
   });
+
+  it('opens with "Safe." while the owner keeps checking in, and never says the vault holds the assets', () => {
+    for (const lang of ['en', 'vi'] as const) {
+      for (const role of ['owner', 'guest'] as const) {
+        const text = translate(messages, lang, `${role}Active`, { date: 'D', until: 'U' });
+        expect(text.startsWith(lang === 'en' ? 'Safe.' : 'An toàn.')).toBe(true);
+      }
+    }
+    for (const text of Object.values(messages.en)) {
+      expect(text).not.toMatch(/in the vault|the vault holds/i);
+    }
+  });
 });

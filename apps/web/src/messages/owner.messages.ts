@@ -8,7 +8,7 @@ export const messages = defineMessages(
     ritualTitle: 'Check in',
     ritualLead:
       'Hold the button to tie a knot on your thread, then sign in your wallet. A check-in resets the missed check-ins, cancels an alarm and stops a pending recovery.',
-    checkIn: 'Check in',
+    checkIn: 'I’m still here',
     ritualTxTitle: 'Your check-in',
     ritualHint: 'Hold for a moment, or press Enter',
     ritualSign: 'Now sign in your wallet',
@@ -29,6 +29,7 @@ export const messages = defineMessages(
       "Stop checking in and the rules let your heirs receive after {a} minutes once enough guardians confirm ({k} of {n}), or after {b} minutes if nobody does. The keeper's rounds add up to about {keeper} minutes more.",
     drillGuardedOnly:
       "Stop checking in and the rules let your heirs receive after {a} minutes once enough guardians confirm ({k} of {n}); the keeper's rounds add up to about {keeper} minutes more. If nobody confirms, this Drill ends first.",
+    keeperNote: 'The keeper is an automatic courier that anyone can run, so no one can block it.',
     drillExpires: 'This Drill ends before your heirs could receive anything: it expires on {date}.',
     closedTitleReleased: "Your heirs' turn",
     closedTitleRecovered: "Your recovery wallet's turn",
@@ -62,7 +63,7 @@ export const messages = defineMessages(
     nftRemapAck: 'I understand who receives these NFTs after this change.',
     revokeTitle: 'Revoke all',
     revokeHelp:
-      'Removes every allowance the vault has over your assets. Your heirs then receive nothing until you approve again.',
+      'Takes back the permission you gave the vault to move your assets. Your heirs then receive nothing until you give it again.',
     revokeHelpReleased: 'If this is not what you meant, revoking stops every transfer that has not happened yet.',
     revokeHelpExpired: 'Removes the allowances the vault still holds over your assets.',
     revoke: 'Revoke all',
@@ -76,7 +77,7 @@ export const messages = defineMessages(
     ritualTitle: 'Điểm\u00a0danh',
     ritualLead:
       'Giữ nút để thắt một nút trên sợi\u00a0chỉ của bạn, rồi ký trong ví. Mỗi lần điểm\u00a0danh xoá số\u00a0lần bỏ lỡ, huỷ báo\u00a0động và ngăn việc khôi\u00a0phục đang chờ.',
-    checkIn: 'Điểm\u00a0danh',
+    checkIn: 'Tôi vẫn ở\u00a0đây',
     ritualTxTitle: 'Lần điểm\u00a0danh của bạn',
     ritualHint: 'Giữ một lúc, hoặc nhấn Enter',
     ritualSign: 'Giờ hãy ký trong ví',
@@ -97,6 +98,7 @@ export const messages = defineMessages(
       'Nếu bạn ngừng điểm\u00a0danh, theo luật người\u00a0thừa\u00a0kế có\u00a0thể nhận tài\u00a0sản sau {a} phút khi đủ người\u00a0giám\u00a0hộ xác\u00a0nhận ({k} trên {n}), hoặc sau {b} phút nếu không ai xác\u00a0nhận. Các vòng chạy của keeper cộng thêm khoảng {keeper} phút.',
     drillGuardedOnly:
       'Nếu bạn ngừng điểm\u00a0danh, theo luật người\u00a0thừa\u00a0kế có\u00a0thể nhận tài\u00a0sản sau {a} phút khi đủ người\u00a0giám\u00a0hộ xác\u00a0nhận ({k} trên {n}); các vòng chạy của keeper cộng thêm khoảng {keeper} phút. Nếu không ai xác\u00a0nhận, Drill này sẽ kết\u00a0thúc trước.',
+    keeperNote: 'Keeper là người đưa thư tự động mà ai cũng chạy được, nên không ai chặn được.',
     drillExpires: 'Drill này kết\u00a0thúc trước khi người\u00a0thừa\u00a0kế kịp nhận gì: nó hết\u00a0hạn vào {date}.',
     closedTitleReleased: 'Đến lượt người\u00a0thừa\u00a0kế',
     closedTitleRecovered: 'Đến lượt ví\u00a0khôi\u00a0phục',
@@ -130,7 +132,7 @@ export const messages = defineMessages(
     nftRemapAck: 'Tôi hiểu ai sẽ nhận các NFT này sau thay đổi.',
     revokeTitle: 'Thu\u00a0hồi tất cả',
     revokeHelp:
-      'Xoá mọi allowance của vault trên tài\u00a0sản của bạn. Khi đó người\u00a0thừa\u00a0kế không nhận được gì cho tới khi bạn approve lại.',
+      'Lấy lại quyền bạn đã cho vault chuyển tài\u00a0sản của bạn. Khi đó người\u00a0thừa\u00a0kế không nhận được gì cho tới khi bạn cho lại quyền đó.',
     revokeHelpReleased: 'Nếu đây không phải ý bạn, thu\u00a0hồi sẽ chặn mọi lần chuyển chưa diễn ra.',
     revokeHelpExpired: 'Xoá các allowance mà vault còn giữ trên tài\u00a0sản của bạn.',
     revoke: 'Thu\u00a0hồi tất cả',

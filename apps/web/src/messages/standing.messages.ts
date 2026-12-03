@@ -1,11 +1,16 @@
 import { defineMessages } from '@/i18n/core';
 
+/**
+ * The vault page's first sentence, for the owner and for a visitor: what is true now and what happens next, in plain
+ * words. "Released" never says the assets moved: they stay in the owner's wallet until someone delivers them.
+ */
 export const messages = defineMessages(
   {
-    ownerActive: 'You last checked in on {date}. Check in again before {until} and nothing changes.',
+    ownerActive: 'Safe. You last checked in on {date}. Check in again before {until} and nothing changes.',
     ownerLate:
       'You have not checked in since {since}. Since {date} anyone may raise the alarm; check in now and nothing changes.',
-    ownerGrace: 'The alarm was raised on {date}. Check in before {until} to cancel it.',
+    ownerGrace:
+      'An alarm was raised on {date}. Check in before {until} to cancel it, or your heirs can receive the assets.',
     ownerDue: 'The time to cancel the alarm ended on {date}.',
     ownerRecovery: 'Your guardians started a recovery on {date}. If you are here, check in before {until} to stop it.',
     ownerRecoveryDue: 'The time to stop the recovery ended on {date}.',
@@ -22,9 +27,10 @@ export const messages = defineMessages(
       'On {date} the vault was released to the recovery wallet your guardians chose. It covered no assets, so there was nothing to deliver.',
     ownerExpired: 'This Drill expired on {date}. Nothing more can happen in it.',
     guestActive:
-      'The owner last checked in on {date}. If they do not check in again, an alarm can be raised from {until}.',
+      'Safe. The owner last checked in on {date}. Until {until}, no alarm can be raised and the heirs get nothing.',
     guestLate: 'The owner has not checked in since {since}. Since {date} anyone may raise the alarm.',
-    guestGrace: 'The alarm was raised on {date}. The owner can still cancel it by checking in before {until}.',
+    guestGrace:
+      'An alarm was raised on {date}. If the owner does not check in before {until}, the heirs can receive the assets.',
     guestDue: 'The time to cancel the alarm ended on {date}.',
     guestRecovery: 'The guardians started a recovery on {date}. The owner can stop it by checking in before {until}.',
     guestRecoveryDue: 'The time to stop the recovery ended on {date}.',
@@ -43,10 +49,11 @@ export const messages = defineMessages(
   },
   {
     ownerActive:
-      'Bạn điểm\u00a0danh lần gần\u00a0nhất vào {date}. Hãy điểm\u00a0danh lại trước {until} thì mọi thứ giữ nguyên.',
+      'An\u00a0toàn. Bạn điểm\u00a0danh lần gần\u00a0nhất vào {date}. Hãy điểm\u00a0danh lại trước {until} thì mọi thứ giữ nguyên.',
     ownerLate:
       'Bạn chưa điểm\u00a0danh từ {since}. Từ {date}, bất\u00a0kỳ ai cũng có thể báo\u00a0động; điểm\u00a0danh ngay bây giờ thì mọi thứ giữ nguyên.',
-    ownerGrace: 'Báo\u00a0động đã được bật vào {date}. Hãy điểm\u00a0danh trước {until} để huỷ.',
+    ownerGrace:
+      'Báo\u00a0động đã được bật vào {date}. Hãy điểm\u00a0danh trước {until} để huỷ, nếu không người\u00a0thừa\u00a0kế có thể nhận tài\u00a0sản.',
     ownerDue: 'Thời\u00a0gian huỷ báo\u00a0động đã hết vào {date}.',
     ownerRecovery:
       'Người\u00a0giám\u00a0hộ của bạn đã bắt\u00a0đầu khôi\u00a0phục vào {date}. Nếu bạn vẫn ở đây, hãy điểm\u00a0danh trước {until} để ngăn\u00a0lại.',
@@ -65,10 +72,10 @@ export const messages = defineMessages(
       'Ngày {date} vault đã được trao cho ví\u00a0khôi\u00a0phục do người\u00a0giám\u00a0hộ của bạn chọn. Vault không phủ tài\u00a0sản nào, nên không có gì để chuyển.',
     ownerExpired: 'Drill này đã hết\u00a0hạn vào {date}. Không còn gì xảy\u00a0ra được nữa.',
     guestActive:
-      'Chủ\u00a0vault điểm\u00a0danh lần gần\u00a0nhất vào {date}. Nếu họ không điểm\u00a0danh lại, từ {until} có thể báo\u00a0động.',
+      'An\u00a0toàn. Chủ\u00a0vault điểm\u00a0danh gần\u00a0nhất vào {date}. Trước {until} chưa thể báo\u00a0động, người\u00a0thừa\u00a0kế chưa nhận gì.',
     guestLate: 'Chủ\u00a0vault chưa điểm\u00a0danh từ {since}. Từ {date}, bất\u00a0kỳ ai cũng có thể báo\u00a0động.',
     guestGrace:
-      'Báo\u00a0động đã được bật vào {date}. Chủ\u00a0vault vẫn huỷ được bằng cách điểm\u00a0danh trước {until}.',
+      'Báo\u00a0động đã được bật vào {date}. Nếu chủ\u00a0vault không điểm\u00a0danh trước {until}, người\u00a0thừa\u00a0kế có thể nhận tài\u00a0sản.',
     guestDue: 'Thời\u00a0gian huỷ báo\u00a0động đã hết vào {date}.',
     guestRecovery:
       'Các người\u00a0giám\u00a0hộ đã bắt\u00a0đầu khôi\u00a0phục vào {date}. Chủ\u00a0vault có thể ngăn\u00a0lại bằng cách điểm\u00a0danh trước {until}.',

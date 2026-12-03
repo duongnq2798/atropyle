@@ -13,6 +13,7 @@ import { messages as standing } from '../../src/messages/standing.messages';
 import { messages as subscribe } from '../../src/messages/subscribe.messages';
 import { messages as succession } from '../../src/messages/succession.messages';
 import { messages as vault } from '../../src/messages/vault.messages';
+import { messages as vaultPlain } from '../../src/messages/vault-plain.messages';
 import { messages as verify } from '../../src/messages/verify.messages';
 import { messages as verifyPage } from '../../src/messages/verify-page.messages';
 import { messages as xray } from '../../src/messages/xray.messages';
@@ -27,6 +28,7 @@ type Dict = Messages<string>;
  */
 const FILES: readonly (readonly [string, Dict])[] = [
   ['vault', vault],
+  ['vault-plain', vaultPlain],
   ['standing', standing],
   ['guardian', guardian],
   ['heir', heir],

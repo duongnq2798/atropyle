@@ -13,6 +13,7 @@ import { formatAmount, formatBps } from '@/lib/format';
 import { explorerAddress, explorerName } from '@/lib/links';
 import { messages as labels, THREAD_STATE_KEY } from '@/messages/labels.messages';
 import { messages } from '@/messages/vault.messages';
+import { messages as plain } from '@/messages/vault-plain.messages';
 import { verifyHref } from '@/routes';
 import { NavLink } from '@/shell/nav-link';
 import { threadStateOf } from '@/thread/state';
@@ -74,6 +75,7 @@ export interface VaultHeaderProps {
  */
 export function VaultHeader({ sdk, loaded, view, lead, moved, refreshing, onRefresh }: VaultHeaderProps) {
   const t = useT(messages);
+  const w = useT(plain);
   const l = useT(labels);
   const s = loaded.snap.status;
   const read = { blockTimestamp: s.blockTimestamp, fetchedAtMs: loaded.fetchedAtMs };
@@ -104,6 +106,12 @@ export function VaultHeader({ sdk, loaded, view, lead, moved, refreshing, onRefr
         <span data-testid="vault-state" data-state={view.state}>
           <StateBadge state={threadStateOf(s)} live />
         </span>
+        {/* What a Drill is, said where the word is: a reader new to it should not have to look it up. */}
+        {view.drill ? (
+          <span data-testid="vault-drill-note" className="text-small text-ink-muted">
+            {w('drillNote')}
+          </span>
+        ) : null}
       </div>
       {lead}
       {/* self-start: the copy button stays by the groups instead of at the far end of the header. */}
@@ -224,6 +232,7 @@ export function VaultHeader({ sdk, loaded, view, lead, moved, refreshing, onRefr
  */
 export function VaultPlan({ snap, view, explorer }: { snap: VaultSnapshot; view: VaultView; explorer: string | null }) {
   const t = useT(messages);
+  const p = useT(plain);
   const { lang } = useLang();
   const c = snap.config;
   const owner = view.roles.includes('owner');
@@ -247,18 +256,28 @@ export function VaultPlan({ snap, view, explorer }: { snap: VaultSnapshot; view:
         </div>
         <div className="@container flex min-w-0 flex-col gap-2">
           <h3 className="text-small text-ink-muted">{t('heirs')}</h3>
-          <ul className="flex flex-col gap-3">
-            {c.heirs.map((h) => (
-              <li
-                key={h.account}
-                className="flex flex-col gap-1 @[18rem]:flex-row @[18rem]:items-center @[18rem]:justify-between @[18rem]:gap-2"
-              >
-                <Address address={h.account} size="sm" />
-                <span className="voice-ledger w-10 shrink-0 text-body text-ink tabular-nums @[18rem]:text-right">
-                  {formatBps(h.bps)}
-                </span>
-              </li>
-            ))}
+          {/* Who gets what, in words: the role first, the address second, then what that heir receives. */}
+          <ul className="flex flex-col gap-4">
+            {c.heirs.map((h, i) => {
+              const heir = p('heirN', { n: i + 1 });
+              const items = view.assets.some((a) => a.kind !== 'erc20' && a.heir === i);
+              const tokens = view.assets.some((a) => a.kind === 'erc20');
+              const share = formatBps(h.bps);
+              return (
+                <li key={h.account} data-testid={`vault-heir-${i}`} className="flex flex-col gap-1">
+                  <p className="text-body font-medium text-ink">{heir}</p>
+                  <Address address={h.account} size="sm" />
+                  <p className="text-small text-ink">
+                    {/* An NFT names its heir; every token is split by the shares. */}
+                    {!items
+                      ? p('getsShare', { share })
+                      : tokens
+                        ? p('getsShareItems', { share, heir })
+                        : p('getsItems', { heir })}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         </div>
         <div className="@container flex min-w-0 flex-col gap-2">
@@ -267,9 +286,11 @@ export function VaultPlan({ snap, view, explorer }: { snap: VaultSnapshot; view:
             <p className="text-body text-ink-muted">{t('guardiansNone')}</p>
           ) : (
             <>
-              <ul className="flex flex-col gap-2">
-                {c.guardians.map((g) => (
-                  <li key={g}>
+              <p className="text-small text-ink-muted">{p('guardiansHelp')}</p>
+              <ul className="flex flex-col gap-3">
+                {c.guardians.map((g, i) => (
+                  <li key={g} className="flex flex-col gap-1">
+                    <p className="text-body font-medium text-ink">{p('guardianN', { n: i + 1 })}</p>
                     <Address address={g} size="sm" />
                   </li>
                 ))}
@@ -281,7 +302,7 @@ export function VaultPlan({ snap, view, explorer }: { snap: VaultSnapshot; view:
       </div>
       {power ? (
         <Banner tone="warn" testId="vault-recovery-power">
-          {t(owner ? 'recoveryPowerOwner' : 'recoveryPowerOther', {
+          {p(owner ? 'recoveryPowerOwner' : 'recoveryPowerOther', {
             k: c.k,
             n: c.guardians.length,
             window: durationWords(c.timing.window, lang),
@@ -289,7 +310,7 @@ export function VaultPlan({ snap, view, explorer }: { snap: VaultSnapshot; view:
         </Banner>
       ) : null}
       <p data-testid="vault-timing" className="text-body text-ink">
-        {t('timingLine', {
+        {p('timingLine', {
           period: durationWords(c.timing.period, lang),
           threshold: c.timing.threshold,
           window: durationWords(c.timing.window, lang),

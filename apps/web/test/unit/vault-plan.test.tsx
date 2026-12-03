@@ -22,6 +22,22 @@ describe('the plan', () => {
     expect(screen.getByTestId('vault-recovery-power').textContent).toContain('The owner can stop it');
   });
 
+  it('says who gets what in words: the role first, the address second, then the share and the items', () => {
+    const snap = fixtureSnapshot();
+    renderWithProviders(
+      <VaultPlan snap={snap} view={flows.vaultView(snap, fixtureTimeline(), null)} explorer={null} />,
+    );
+    const first = screen.getByTestId('vault-heir-0');
+    const second = screen.getByTestId('vault-heir-1');
+    expect(first.firstElementChild?.textContent).toBe('Heir 1');
+    expect(first.textContent).toContain('Gets 70% of each token below.');
+    expect(second.firstElementChild?.textContent).toBe('Heir 2');
+    // Heir 2 is named by the NFT.
+    expect(second.textContent).toContain('Gets 30% of each token below, and the items marked for Heir 2.');
+    expect(second.querySelector(`[data-address="${PEOPLE.heirB}"]`)).not.toBeNull();
+    expect(screen.getByTestId('vault-plan').textContent).toContain('Guardian 3');
+  });
+
   it('says nothing of it once the vault is released', () => {
     const base = fixtureSnapshot();
     const snap = {
