@@ -331,7 +331,7 @@ describe('the check-in ritual', () => {
     const drill = await screen.findByTestId('owner-drill');
     expect(drill.getAttribute('data-kind')).toBe('simple');
     expect(drill.textContent).toBe(
-      "Stop checking in and the rules let your heirs receive after 4 minutes. The keeper's rounds add up to about 2 minutes more.",
+      "Stop checking in and the rules let your heirs receive after 4 minutes. The keeper's rounds add up to about 2 minutes more. The keeper is an automatic courier that anyone can run, so no one can block it.",
     );
   });
 

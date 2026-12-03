@@ -24,7 +24,7 @@ export const messages = defineMessages(
     nextReleasedRecover: 'Released to the recovery wallet',
     expired: 'This Drill has expired. Nothing more can happen in it.',
     recoveryPending:
-      'A recovery is pending. If it is not stopped, everything in the vault goes to this wallet, chosen by the guardians:',
+      'A recovery is pending. If it is not stopped, every asset the plan covers goes to this wallet, chosen by the guardians:',
     windowEnds: 'The time to stop it ends',
     recoveryStopOwner: 'You can stop it by checking in before then.',
     recoveryStopOther: 'The owner can stop it by checking in before then.',
@@ -59,20 +59,17 @@ export const messages = defineMessages(
       'Wallet recovery is on: {k} of {n} guardians acting together can move 100% of the covered assets to any wallet they choose. You can stop it only by checking in before the {window} alarm window ends.',
     recoveryPowerOther:
       'Wallet recovery is on: {k} of {n} guardians acting together can move 100% of the covered assets to any wallet they choose. The owner can stop it only by checking in before the {window} alarm window ends.',
-    timingLine: 'Check in every {period}. Alarm after {threshold} missed check-ins, then {window} to cancel it.',
+    timingLine:
+      'Check in every {period} to say “I’m still here”. After {threshold} missed check-ins anyone can raise an alarm; the owner then has {window} to cancel it by checking in.',
     assets: 'Assets',
-    colHeld: 'Owner holds',
-    colCoverage: 'Covered',
-    notHeld: 'Not held',
     coverageLow: 'The vault can move only part of some assets. The heirs would receive less than the owner holds.',
     noAssets: 'No assets.',
     nftId: 'id {id}',
-    goesTo: 'Goes to',
     untrustedNote:
-      'Names and symbols come from the token contracts, and anyone can write anything there. Trust the address, not the name.',
+      'Names in the typewriter font come from each token’s own contract, and anyone can write anything there. To know which token it really is, check its contract address under “For engineers”.',
     guestTitle: 'Are you a guardian or an heir?',
     guestBody:
-      'Connect the wallet the owner named in this vault. You will see what it lets you do, explained step by step.',
+      'A guardian is a person the owner trusts to confirm; an heir is a person who receives. Connect the wallet the owner named here to see what it lets you do, step by step.',
     guestConnect: 'Connect your wallet',
     guestTitleConnected: 'Help this vault move on',
     guestTitleIdle: 'You are watching this vault',
@@ -88,7 +85,7 @@ export const messages = defineMessages(
       'Anyone can raise the alarm or deliver the assets once the vault is released; the assets go to the recovery wallet the guardians chose, not to you.',
     recoveryTo: 'The vault was released to the recovery wallet chosen by the guardians:',
     pokeHelp:
-      'If the owner has missed their check-ins, anyone can raise the alarm or move the vault to its next state. The owner can still cancel an alarm by checking in.',
+      'If the owner has missed their check-ins, anyone can raise the alarm or move the vault to its next step: you, or a keeper, an automatic courier that anyone can run, so no one can block it. The owner can still cancel an alarm by checking in.',
     pokeHelpRecovery:
       'The guardians agree on a recovery wallet. This starts the recovery; the owner can still cancel it by checking in before its window ends. Nothing comes to your wallet.',
     pokeHelpEnd:
@@ -105,7 +102,7 @@ export const messages = defineMessages(
     deliverHelp:
       'The vault is released. Deliver sends every asset to the heirs, as the vault was set up. Nothing comes to your wallet.',
     deliverHelpRecover:
-      'Deliver sends everything in the vault to the recovery wallet above. Nothing comes to your wallet.',
+      'Deliver sends every covered asset from the owner’s wallet to the recovery wallet above. Nothing comes to your wallet.',
     deliver: 'Deliver the assets',
     nothingToDo: 'Nothing needs doing in this vault right now.',
     ownerTitle: 'Your vault',
@@ -143,7 +140,7 @@ export const messages = defineMessages(
     nextReleasedRecover: 'Đã tới lúc trao cho ví\u00a0khôi\u00a0phục',
     expired: 'Drill này đã hết hạn. Không còn gì xảy ra được nữa.',
     recoveryPending:
-      'Đang chờ khôi phục. Nếu không bị ngăn lại, toàn bộ tài sản trong vault sẽ chuyển tới ví này, do các người giám hộ chọn:',
+      'Đang chờ khôi phục. Nếu không bị ngăn lại, mọi tài sản trong kế hoạch sẽ chuyển tới ví này, do các người giám hộ chọn:',
     windowEnds: 'Thời\u00a0gian để ngăn\u00a0lại kết\u00a0thúc',
     recoveryStopOwner: 'Bạn có thể ngăn lại bằng cách điểm danh trước lúc đó.',
     recoveryStopOther: 'Chủ vault có thể ngăn lại bằng cách điểm danh trước lúc đó.',
@@ -180,20 +177,17 @@ export const messages = defineMessages(
       'Đã bật khôi phục ví: {k} trên {n} người giám hộ cùng hành động thì có thể chuyển 100% tài sản vault đang phủ sang bất kỳ ví nào họ chọn. Bạn chỉ có thể ngăn lại bằng cách điểm danh trước khi hết thời gian báo động {window}.',
     recoveryPowerOther:
       'Đã bật khôi phục ví: {k} trên {n} người giám hộ cùng hành động thì có thể chuyển 100% tài sản vault đang phủ sang bất kỳ ví nào họ chọn. Chủ vault chỉ có thể ngăn lại bằng cách điểm danh trước khi hết thời gian báo động {window}.',
-    timingLine: 'Điểm danh mỗi {period}. Báo động sau {threshold} lần bỏ lỡ, sau đó có {window} để huỷ.',
+    timingLine:
+      'Điểm danh mỗi {period} để nói “Tôi vẫn ở đây”. Sau {threshold} lần bỏ lỡ, bất kỳ ai cũng có thể báo động; khi đó chủ vault còn {window} để huỷ bằng cách điểm danh.',
     assets: 'Tài\u00a0sản',
-    colHeld: 'Chủ đang giữ',
-    colCoverage: 'Độ\u00a0phủ',
-    notHeld: 'Không giữ',
     coverageLow: 'Vault chỉ chuyển được một phần của vài tài sản. Người thừa kế sẽ nhận ít hơn số chủ đang giữ.',
     noAssets: 'Không có tài sản.',
     nftId: 'id {id}',
-    goesTo: 'Sẽ giao cho',
     untrustedNote:
-      'Tên và ký hiệu do chính hợp đồng token khai, và ai cũng viết gì vào đó được. Hãy tin địa chỉ, đừng tin cái tên.',
+      'Tên in kiểu chữ máy đánh chữ do chính hợp đồng token khai, và ai cũng viết gì vào đó được. Muốn biết chắc đó là token nào, hãy xem địa chỉ hợp đồng trong mục “Dành cho kỹ\u00a0sư”.',
     guestTitle: 'Bạn là người\u00a0giám\u00a0hộ hay người\u00a0thừa\u00a0kế?',
     guestBody:
-      'Kết nối ví mà chủ vault đã ghi tên trong vault này. Bạn sẽ thấy ví đó cho bạn làm gì, giải thích từng bước.',
+      'Người giám hộ là người chủ vault tin để xác nhận; người thừa kế là người nhận. Kết nối ví mà chủ vault đã ghi tên ở đây để xem ví đó cho bạn làm gì, từng bước một.',
     guestConnect: 'Kết\u00a0nối ví của bạn',
     guestTitleConnected: 'Giúp vault này đi tiếp',
     guestTitleIdle: 'Bạn đang theo\u00a0dõi vault này',
@@ -209,7 +203,7 @@ export const messages = defineMessages(
       'Ai cũng có thể báo động, hoặc chuyển tài sản khi đã tới lúc trao cho ví khôi phục do các người giám hộ chọn; tài sản đi tới ví đó, không phải cho bạn.',
     recoveryTo: 'Đã tới lúc vault trao tài sản cho ví khôi phục do các người giám hộ chọn:',
     pokeHelp:
-      'Nếu chủ vault đã bỏ lỡ các lần điểm danh, ai cũng có thể báo động hoặc chuyển vault sang trạng thái kế tiếp. Chủ vault vẫn huỷ được báo động bằng cách điểm danh.',
+      'Nếu chủ vault đã bỏ lỡ các lần điểm danh, ai cũng có thể báo động hoặc đưa vault sang bước kế tiếp: bạn, hoặc một keeper, người đưa thư tự động mà ai cũng chạy được, nên không ai chặn được. Chủ vault vẫn huỷ được báo động bằng cách điểm danh.',
     pokeHelpRecovery:
       'Các người giám hộ đã thống nhất một ví khôi phục. Giao dịch này bắt đầu khôi phục; chủ vault vẫn huỷ được bằng cách điểm danh trước khi hết thời hạn. Ví của bạn không nhận gì.',
     pokeHelpEnd:
@@ -226,7 +220,7 @@ export const messages = defineMessages(
     deliverHelp:
       'Đã tới lúc vault trao tài sản. Dùng nút Chuyển tài sản để gửi mọi tài sản tới người thừa kế, đúng như vault đã được thiết lập. Ví của bạn không nhận gì.',
     deliverHelpRecover:
-      'Dùng nút Chuyển tài sản để gửi toàn bộ tài sản trong vault sang ví khôi phục ở trên. Ví của bạn không nhận gì.',
+      'Dùng nút Chuyển tài sản để gửi mọi tài sản được phủ từ ví của chủ vault sang ví khôi phục ở trên. Ví của bạn không nhận gì.',
     deliver: 'Chuyển tài\u00a0sản',
     nothingToDo: 'Lúc này vault không cần ai làm gì.',
     ownerTitle: 'Vault của bạn',

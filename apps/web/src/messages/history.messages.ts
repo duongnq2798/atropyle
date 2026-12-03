@@ -4,7 +4,10 @@ export const messages = defineMessages(
   {
     title: 'What happened',
     intro:
-      'Everything this vault recorded on X Layer, newest first. The first page reads the latest blocks and the blocks around each moment the vault keeps a time for; each further page reads {blocks} earlier blocks.',
+      'Everything this vault recorded on X Layer, newest first. Each line links to the public record that proves it.',
+    engineers: 'For engineers',
+    introTech:
+      'The first page reads the latest blocks and the blocks around each moment the vault keeps a time for; each further page reads {blocks} earlier blocks.',
     load: 'Show recent history',
     loading: 'Reading the chain…',
     more: 'Show earlier',
@@ -40,7 +43,10 @@ export const messages = defineMessages(
   {
     title: 'Những gì đã xảy\u00a0ra',
     intro:
-      'Mọi thứ vault này đã ghi trên X Layer, mới nhất trước. Trang đầu đọc các block mới nhất và các block quanh mỗi mốc mà vault lưu thời\u00a0điểm; mỗi trang sau đọc thêm {blocks} block trước\u00a0đó.',
+      'Mọi thứ vault này đã ghi trên X\u00a0Layer, mới nhất trước. Mỗi dòng dẫn tới bản ghi công khai chứng\u00a0minh nó.',
+    engineers: 'Dành cho kỹ\u00a0sư',
+    introTech:
+      'Trang đầu đọc các block mới nhất và các block quanh mỗi mốc mà vault lưu thời\u00a0điểm; mỗi trang sau đọc thêm {blocks} block trước\u00a0đó.',
     load: 'Xem lịch\u00a0sử gần\u00a0đây',
     loading: 'Đang đọc chain…',
     readFrom: 'Đã đọc mọi block từ block {block} trở đi.',

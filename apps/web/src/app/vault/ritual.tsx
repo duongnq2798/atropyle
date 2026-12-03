@@ -64,13 +64,15 @@ const STATUS_KEY = {
 type T = (key: keyof typeof messages.en, params?: Params) => string;
 
 function drillSentence(t: T, d: RitualDrill, expires: string): string {
+  // The keeper is named in the minutes it adds: what it is follows, once.
+  const keeper = t('keeperNote');
   switch (d.kind) {
     case 'simple':
-      return t('drillSimple', { a: d.a, keeper: d.keeper });
+      return `${t('drillSimple', { a: d.a, keeper: d.keeper })} ${keeper}`;
     case 'guarded':
-      return t('drillGuarded', { a: d.a, b: d.b, k: d.k, n: d.n, keeper: d.keeper });
+      return `${t('drillGuarded', { a: d.a, b: d.b, k: d.k, n: d.n, keeper: d.keeper })} ${keeper}`;
     case 'guardedOnly':
-      return t('drillGuardedOnly', { a: d.a, k: d.k, n: d.n, keeper: d.keeper });
+      return `${t('drillGuardedOnly', { a: d.a, k: d.k, n: d.n, keeper: d.keeper })} ${keeper}`;
     case 'expires':
       return t('drillExpires', { date: expires });
   }

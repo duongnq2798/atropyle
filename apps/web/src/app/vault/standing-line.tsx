@@ -24,6 +24,7 @@ export function StandingLine({ loaded, view }: { loaded: RegisteredVault; view: 
     delivered: view.assets.every((a) => a.held === 0n),
     // A vault that covers no asset had nothing to deliver: it never says its assets were delivered.
     empty: view.assets.length === 0,
+    guarded: loaded.snap.config.k > 0 && loaded.snap.config.guardians.length > 0,
   });
   if (!sentence) return null;
   return (

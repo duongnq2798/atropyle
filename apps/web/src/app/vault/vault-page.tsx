@@ -318,7 +318,12 @@ function VaultScreen({ vault }: { vault: Addr }) {
         <GuestView flows={flows} sdk={sdk} loaded={data} view={view} account={account} onChanged={onChanged} />
       )}
       <VaultPlan snap={data.snap} view={view} explorer={explorer} />
-      <AssetsList view={view} explorer={explorer} />
+      <AssetsList
+        view={view}
+        explorer={explorer}
+        heirs={data.snap.config.heirs.length}
+        processor={sdk.deployment.cpu}
+      />
       <HistoryThread flows={flows} sdk={sdk} vault={view.vault} status={data.snap.status} />
     </div>
   );
