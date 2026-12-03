@@ -31,15 +31,14 @@ async function expectSeen(target: Locator): Promise<void> {
  */
 async function expectFrame(page: Page): Promise<void> {
   const line = page.getByTestId('proof-line');
-  // Both variants are in the HTML and CSS shows one; each links the short keccak to the proof.
-  const keccak = line
-    .locator('a[href="/proof/"]')
-    .filter({ hasText: KECCAK.slice(0, 6) })
-    .filter({ hasText: KECCAK.slice(-4) })
+  // Both variants are in the HTML and CSS shows one; each links "locked" to the proof, with the keccak as its title.
+  const rules = line
+    .locator(`a[href="/proof/"][title="${KECCAK}"]`)
+    .filter({ hasText: 'locked' })
     .filter({ visible: true })
     .first();
-  await expectSeen(keccak);
-  await expectSeen(line.getByText('unaudited').filter({ visible: true }).first());
+  await expectSeen(rules);
+  await expectSeen(line.getByText('Not audited').filter({ visible: true }).first());
   const footer = page.getByRole('contentinfo');
   await expectSeen(footer.getByText('No trackers'));
   await expectSeen(footer.locator('a[href="/proof/#limits"]'));

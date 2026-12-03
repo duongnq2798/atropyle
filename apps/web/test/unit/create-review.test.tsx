@@ -84,7 +84,7 @@ describe('the check warnings', () => {
     expect(screen.queryByTestId('create-warning-TOKEN_NOT_HELD')).toBeNull();
     expect(screen.getByTestId('create-warning-NO_GUARDIANS')).toHaveTextContent('Không có người giám hộ');
     expect(screen.getByTestId('create-warning-DRILL_NOT_FOR_REAL_ASSETS')).toHaveTextContent('Drill là để tập dượt');
-    expect(screen.getByTestId('create-warning-HEIR_IS_CONTRACT')).toHaveTextContent('là hợp đồng');
+    expect(screen.getByTestId('create-warning-HEIR_IS_CONTRACT')).toHaveTextContent('là chương trình');
     expect(screen.getByTestId('create-warning-RECOVERY_POWER')).toHaveTextContent('điểm danh');
     expect(screen.getByTestId('create-warning-RECOVERY_POWER')).toHaveTextContent('2 trên 3');
     expect(container.textContent).not.toContain('sdk:');
@@ -188,7 +188,7 @@ describe('the check result', () => {
   it('says a token the wallet holds none of in its row, and a missing contract', () => {
     render();
     expect(screen.getByTestId('create-token-row-0')).toHaveTextContent('You hold none of it today');
-    expect(screen.getByTestId('create-token-row-1')).toHaveTextContent('No contract at this address');
+    expect(screen.getByTestId('create-token-row-1')).toHaveTextContent('No token at this address');
   });
 
   it('a Drill has no fee to pick', () => {
@@ -204,7 +204,7 @@ describe('the check result', () => {
       />,
     );
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
-    expect(screen.getByText('A Drill has no Atropyle fee. You pay only network gas.')).toBeInTheDocument();
+    expect(screen.getByText('A Drill has no Atropyle fee. You pay only the network fee.')).toBeInTheDocument();
   });
 });
 
