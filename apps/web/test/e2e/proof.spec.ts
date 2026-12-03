@@ -261,7 +261,7 @@ test('a partial run with one operator and no P9 says so, and certifies nothing',
   await expect(verdict).toHaveAttribute('data-full', 'false', { timeout: 60_000 });
   await readRows(page);
   await expect(page.getByTestId('proof-prop-P9')).toHaveAttribute('data-state', 'not-run');
-  await expect(verdict).toContainText('One operator only');
+  await expect(verdict).toContainText('One source only');
   await expect(page.getByTestId('proof-certificate')).toHaveCount(0);
 });
 
