@@ -45,7 +45,7 @@ export const messages = defineMessages(
     whatTitle: 'What you do, and when',
     heir1: 'Now: nothing to do. Being named costs you nothing.',
     heir2:
-      'If the owner stops checking in to say "I am still here", an alarm starts, and they still have time to answer it.',
+      'If the owner stops checking in to say “I’m still here”, an alarm starts, and they still have time to answer it.',
     heir3:
       'If they do not answer, your share can be sent to your wallet once the waiting time they chose is over. Until then they can change the plan, so keep this link: it always shows the plan as it is now.',
     guardian1:
@@ -115,8 +115,7 @@ export const messages = defineMessages(
       'Ví đang kết nối chưa được ghi là người giám hộ trong vault này. Có thể bạn đã kết nối ví khác, hoặc chủ vault chưa thêm bạn.',
     whatTitle: glue('Bạn cần làm gì, và khi~nào'),
     heir1: 'Bây giờ: bạn không cần làm gì. Được ghi tên không tốn của bạn đồng nào.',
-    heir2:
-      'Nếu chủ vault ngừng điểm danh (báo "tôi vẫn còn đây"), báo động sẽ bật, và họ vẫn còn thời gian để trả lời.',
+    heir2: 'Nếu chủ vault ngừng điểm danh (nói “Tôi vẫn ở đây”), báo động sẽ bật, và họ vẫn còn thời gian để trả lời.',
     heir3:
       'Nếu chủ vault không trả lời, phần của bạn có thể được gửi về ví của bạn khi hết thời gian chờ họ đã chọn. Trước lúc đó họ vẫn đổi được kế hoạch, nên hãy giữ link này: nó luôn cho thấy kế hoạch như hiện tại.',
     guardian1:
