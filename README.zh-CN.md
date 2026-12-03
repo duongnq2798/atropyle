@@ -53,6 +53,30 @@ Atropyle 金库不是保险箱，而是一份为"你再也无法签名的那一�
 - 处理器本身的回答与本地模拟器一致（P9）：由种子生成的 64 组向量通过 `eth_call` 发给处理器的 `step()`，每个回答都必须一致；
 - 处理器代理及其实现的运行时代码哈希与 SDK 中固定的哈希一致。
 
+## 从不签名的智能体
+
+继承人不应该一连几个月不停地刷新网页，才得知父母已经离开。智能体可以替他们等待，而且完全不需要他们的私钥。
+
+三个智能体可以共同照看同一份遗产，各自使用自己的 Agent Skill，共用同一个 MCP 服务器：
+
+| 智能体   | Skill                                                         | 它做什么                                                                                                         |
+| -------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 所有者的 | [`atropyle-estate-planning`](skills/atropyle-estate-planning) | 规划继承人、守护人和时间安排，先运行一次演练，再准备金库和每一次签到                                             |
+| 守护人的 | [`atropyle-guardian`](skills/atropyle-guardian)               | 先运行 `verify --vault`，再做其他事；只有在守护人通过电话或当面确认之后，才准备身故确认（attestation）或恢复投票 |
+| 继承人的 | [`atropyle-heir`](skills/atropyle-heir)                       | 监视金库并验证它，用电路自己的输入解释这次释放，然后为继承人准备任何人都可以调用的 `distribute`                  |
+
+它们都不持有私钥。MCP 服务器和 CLI 中没有任何签名或发送交易的代码：每一次写操作最终都是一笔未签名的交易和一个签名链接，由本人在自己的钱包中签名。
+
+继承人的智能体用 `atropyle_watch_vault`（CLI：`atropyle watch`）来等待。它每隔几秒轮询一次最新区块，并且只读取新区块的日志，所以每次轮询只需一到两次 RPC 调用；截止时间来自金库的时间线，不需要任何调用。它会在金库的下一个事件发生、某个截止时间过去，或最长 10 分钟的超时到达时返回。每次状态变化都附带对应的交易，可以直接交给 `atropyle_explain_decision`；`resume.fromBlock` 让下一次监视恰好从上一次停下的地方开始。
+
+[`packages/mcp/test/integration/watch.test.ts`](packages/mcp/test/integration/watch.test.ts) 在 CI 中用本地开发链完整演示这个故事：所有者创建一个演练金库并签到，继承人的监视依次看到这次签到、警报截止时间在没有任何交易的情况下过去、警报以及释放。随后 `atropyle_explain_decision` 从四个方面确认这次释放，`atropyle_prepare_action` 为继承人准备 `distribute`。该测试中的交易只来自已解锁的 anvil 账户。
+
+`watch`、`atropyle_watch_vault` 和继承人 skill 比 npm 上的 0.1.0 版本更新。在下一次发布之前，请先完成英文 README 中 [Development](README.md#development) 一节的构建步骤，再从本仓库运行它们：
+
+```bash
+node packages/cli/dist/bin.js watch <vault> --timeout 5m
+```
+
 ## 已部署合约
 
 X Layer 主网，chain 196，2026 年 11 月 22 日部署（区块 76566929 至 76567053）。
@@ -74,7 +98,7 @@ X Layer 主网，chain 196，2026 年 11 月 22 日部署（区块 76566929 至 
 
 ## 开发者工具
 
-四个 npm 包，版本 0.1.0：[`@atropyle/circuits`](https://www.npmjs.com/package/@atropyle/circuits)、[`@atropyle/sdk`](https://www.npmjs.com/package/@atropyle/sdk)、[`@atropyle/mcp`](https://www.npmjs.com/package/@atropyle/mcp)（MCP 服务器）和 CLI [`atropyle`](https://www.npmjs.com/package/atropyle)。另有两个 Agent Skill 和一个 Claude Code 插件。它们都不会索要私钥：它们只准备交易，由你在自己的钱包中签名。
+四个 npm 包，版本 0.1.0：[`@atropyle/circuits`](https://www.npmjs.com/package/@atropyle/circuits)、[`@atropyle/sdk`](https://www.npmjs.com/package/@atropyle/sdk)、[`@atropyle/mcp`](https://www.npmjs.com/package/@atropyle/mcp)（MCP 服务器）和 CLI [`atropyle`](https://www.npmjs.com/package/atropyle)。另有三个 Agent Skill 和一个 Claude Code 插件。它们都不会索要私钥：它们只准备交易，由你在自己的钱包中签名。
 
 ```bash
 npm install @atropyle/sdk viem                         # SDK
