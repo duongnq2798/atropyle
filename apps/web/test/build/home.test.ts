@@ -64,6 +64,14 @@ const T7A_GZIP = 6_000;
  */
 const T7B_GZIP = 6_600;
 /**
+ * The plain-home pass: the three numbers under the hero, the two endings of a wallet after the stage, the trust band's
+ * "For engineers" (with the netlist keccak in full, hex) and the plain words of the hero and the record, in both
+ * languages and twice (the DOM and Next's payload), less the hero's facts and the record's addresses now short.
+ * Measured on 3 Dec 2026 against the same builds from main (cb6418b): +3,683 B gzip on vercel (35,151 to 38,834),
+ * +3,558 B on deweb (34,412 to 37,970). A build over it trims words or markup, never this number.
+ */
+const PLAIN_GZIP = 3_800;
+/**
  * The committed witness, read as unknown: `{}` (src/home/witness.ts, "no record") builds too, and the page then has
  * no scene and no hero link. Both builds read X Layer mainnet, the witness's own chain.
  */
@@ -78,12 +86,12 @@ const hero = (page: string) => {
 for (const target of ['vercel', 'deweb'] as const) {
   describe(`${target} home`, () => {
     const html = () => readFileSync(join(outOf(target), 'index.html'), 'utf8');
-    /** The hero's fact strip, from its <ul> to its </ul>. */
+    /** The three numbers under the hero, from their <section> to its </section>. */
     const facts = () => {
       const page = html();
-      const at = page.indexOf('data-testid="hero-facts"');
+      const at = page.indexOf('data-testid="home-numbers"');
       expect(at).toBeGreaterThan(0);
-      return page.slice(page.lastIndexOf('<ul', at), page.indexOf('</ul>', at) + 5);
+      return page.slice(page.lastIndexOf('<section', at), page.indexOf('</section>', at) + 10);
     };
 
     it('prerenders the weave of the real netlist and ships none of its numbers as JavaScript', () => {
@@ -122,7 +130,7 @@ for (const target of ['vercel', 'deweb'] as const) {
           `T7a and T7b +${gz - MERGE_GZIP[target] - T6_GZIP}); ` +
           `the weave's two copies ${apart} B apart (gzip reaches 32 768 B back)`,
       );
-      expect(gz).toBeLessThanOrEqual(MERGE_GZIP[target] + T6_GZIP + T7A_GZIP + T7B_GZIP);
+      expect(gz).toBeLessThanOrEqual(MERGE_GZIP[target] + T6_GZIP + T7A_GZIP + T7B_GZIP + PLAIN_GZIP);
     });
 
     it('asks the circuit without JavaScript: three native radios, three answers, the wires split by value', () => {
@@ -141,16 +149,34 @@ for (const target of ['vercel', 'deweb'] as const) {
       for (const data of Object.values(ASK)) expect(page).not.toContain(data.slice(10, 74));
     });
 
-    it('opens on the question with no eyebrow, and states three static facts with the door for heirs', () => {
+    it('opens on the question with no eyebrow, the door for heirs, then three numbers with their evidence', () => {
       const page = html();
       const main = page.slice(page.indexOf('<main'));
       expect(main.slice(main.indexOf('<section'))).toMatch(/^<section[^>]*><div[^>]*><div[^>]*><h1/);
+      const door = /<p data-testid="hero-door"[^>]*>(.*?)<\/p>/.exec(hero(page))?.[1] ?? '';
+      expect(textOf(door)).toContain(home.en.heroHeirDoor);
+      expect(door).toContain('href="/verify/"');
+      // Right under the hero, before the story: server text in both languages, and in no script.
+      expect(main.indexOf('data-testid="home-numbers"')).toBeLessThan(main.indexOf('class="story"'));
       const strip = facts();
-      const text = textOf(strip);
-      expect(text).toContain(home.en.heroFactCustody);
-      expect(text).toContain(format(home.en.heroFactLive, { date: formatDay(MAINNET_SINCE, 'en') }));
-      expect(text).toContain(home.en.heroHeirDoor);
-      expect(strip).toContain('href="/verify/"');
+      // \s matches the no-break spaces of glue(): both sides are read with every space as one.
+      const text = textOf(strip).replace(/\s/g, ' ');
+      for (const lang of ['en', 'vi'] as const) {
+        const say = (k: keyof (typeof story)['en'], p = {}) => format(story[lang][k], p).replace(/\s/g, ' ');
+        expect(text, lang).toContain(say('numKeysSay'));
+        expect(text, lang).toContain(say('numKeysDoor', { date: formatDay(MAINNET_SINCE, lang) }));
+        expect(text, lang).toContain(say('numCases', { none: 0, cases: formatCount(CIRCUIT.cases, lang) }));
+        expect(text, lang).toContain(say('numKeys', { none: 0 }));
+        if (WITNESS) expect(text, lang).toContain(say('numPaid', { min: 5, sec: 31 }));
+      }
+      expect(strip).toContain('href="/proof/"');
+      expect(strip.includes('href="#record"')).toBe(WITNESS !== null);
+      for (const file of jsFiles(outOf(target))) {
+        const js = readFileSync(file, 'utf8');
+        for (const k of ['numKeysSay', 'numCasesSay', 'compareYes3', 'trustCircuit'] as const) {
+          expect(js, file).not.toContain(story.en[k]);
+        }
+      }
       const factory = explorerAddress(XLAYER_EXPLORER, MAINNET_FACTORY);
       if (target === 'vercel') {
         expect(strip).toContain(`href="${factory}"`);
@@ -193,6 +219,7 @@ for (const target of ['vercel', 'deweb'] as const) {
       const order = [
         'data-testid="home-quiet1"',
         'id="stage"',
+        'id="compare"',
         'data-testid="home-quiet2"',
         'id="trust"',
         ...(WITNESS ? ['id="record"'] : []),
@@ -203,7 +230,18 @@ for (const target of ['vercel', 'deweb'] as const) {
       expect([...order].sort((a, b) => a - b)).toEqual(order);
       const text = textOf(main).replaceAll('\u00A0', ' ');
       for (const lang of ['en', 'vi'] as const) {
-        for (const k of ['quiet1', 'quiet2', 'trustEdges', 'agentTitle', 'agentLine4', 'closeTitle'] as const) {
+        for (const k of [
+          'quiet1',
+          'compareTitle',
+          'compareNo1',
+          'compareYes3',
+          'quiet2',
+          'trustEdges',
+          'trustEngineers',
+          'agentTitle',
+          'agentLine4',
+          'closeTitle',
+        ] as const) {
           expect(text, `${lang}.${k}`).toContain(story[lang][k].replaceAll('\u00A0', ' '));
         }
         expect(main).toContain(`<span lang="${lang}" class="say-${lang}">${formatCount(CIRCUIT.cases, lang)}</span>`);

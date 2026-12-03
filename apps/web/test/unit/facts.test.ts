@@ -5,7 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { deployedNetlists } from '@atropyle/circuits';
 import { getAddress, keccak256 } from 'viem';
 import { describe, expect, it } from 'vitest';
-import { KEEPER_CADENCE_S, MAINNET_FACTORY, MAINNET_SINCE, POLICY_NETLIST_KECCAK } from '../../src/config/facts';
+import {
+  DRILL_OWNER_FEE_WEI,
+  KEEPER_CADENCE_S,
+  MAINNET_FACTORY,
+  MAINNET_SINCE,
+  POLICY_NETLIST_KECCAK,
+} from '../../src/config/facts';
+import witness from '../../src/content/witness.json';
+import { drillFee } from '../../src/home/fee';
 
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 const deployment = JSON.parse(readFileSync(join(ROOT, 'deployments/xlayer.json'), 'utf8')) as {
@@ -69,6 +77,21 @@ describe('facts', () => {
 
   it('the keeper cadence is the pg_cron schedule of atropyle-tick', () => {
     expect(KEEPER_CADENCE_S).toBe(cadenceSeconds(tickSchedule()));
+  });
+
+  it("the Drill's network fees are its owner's transactions in the record, as read from their receipts", () => {
+    // The receipts of 3 Dec 2026 (rpc.xlayer.tech), gasUsed × effectiveGasPrice: the comment on DRILL_OWNER_FEE_WEI.
+    const RECEIPTS: Record<string, readonly [bigint, bigint]> = {
+      '0xdccf6420f167500a48f5925720b9eea8206b0b29a30a41375ecb3b1501bbad62': [495_616n, 20_000_001n],
+      '0x6c4def47b83de3eba5f4bdc471f10d28af4889852b4bee446ce31386a8cc8099': [53_365n, 20_000_001n],
+    };
+    // Every transaction the record's owner sent, and nothing else: the fee is the whole rehearsal's.
+    const owner = witness.steps.filter((s) => s.senderRole === 'owner').map((s) => s.tx);
+    expect(owner.sort()).toEqual(Object.keys(RECEIPTS).sort());
+    const sum = Object.values(RECEIPTS).reduce((a, [gas, price]) => a + gas * price, 0n);
+    expect(DRILL_OWNER_FEE_WEI).toBe(sum);
+    expect(drillFee('en')).toBe('0.000011');
+    expect(drillFee('vi')).toBe('0,000011');
   });
 
   it('reads only every-N-minutes schedules', () => {
