@@ -8,7 +8,6 @@ const nav = vi.hoisted(() => ({ push: vi.fn<(href: string) => void>() }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ push: nav.push }) }));
 
 const KECCAK = deployment.circuits.netlistKeccak.policy;
-const SHORT = `${KECCAK.slice(0, 6)}…${KECCAK.slice(-4)}`;
 
 /**
  * Characters as a reader counts them: `…` and each Vietnamese letter are one, and the arrow icon with its gap counts
@@ -26,19 +25,25 @@ function variants() {
 }
 
 describe('ProofLine', () => {
-  it('states the frozen netlist and links it to the proof and its limits', () => {
+  it('says the rules are locked in plain words, linked to the proof (keccak as title) and the limits', () => {
     renderWithProviders(<ProofLine />);
     const { line, wide, narrow } = variants();
     expect(line.tagName).toBe('P');
     expect(line.className.split(/\s+/)).toEqual(expect.arrayContaining(['h-6', 'font-mono', 'text-caption']));
-    expect(wide.textContent).toBe(`Rules frozen in netlist ${SHORT} on X\u00A0Layer · unaudited · limits`);
-    expect(narrow.textContent).toBe(`Rules ${SHORT} · unaudited`);
+    expect(wide.textContent).toBe(
+      'The rules are locked on X\u00A0Layer. No one can change them, not even us · Not audited · Limits',
+    );
+    expect(narrow.textContent).toBe('The rules are locked · Not audited');
+    expect(line.textContent).not.toMatch(/netlist|0x/);
     expect(wide.className.split(/\s+/)).toEqual(expect.arrayContaining(['hidden', 'md:inline']));
     expect(narrow.className.split(/\s+/)).toContain('md:hidden');
-    for (const v of [wide, narrow]) {
+    for (const [v, rules] of [
+      [wide, 'locked on X\u00A0Layer'],
+      [narrow, 'locked'],
+    ] as const) {
       const links = Array.from(v.querySelectorAll('a'));
       expect(links).toHaveLength(2);
-      expect(links[0].textContent).toBe(SHORT);
+      expect(links[0].textContent).toBe(rules);
       expect(links[0].getAttribute('href')).toBe('/proof/');
       expect(links[0].getAttribute('title')).toBe(KECCAK);
       expect(links[1].getAttribute('href')).toBe('/proof/#limits');
@@ -47,9 +52,9 @@ describe('ProofLine', () => {
 
   it('speaks Vietnamese in sentence case', async () => {
     renderWithProviders(<ProofLine />, { lang: 'vi' });
-    await waitFor(() => expect(variants().narrow.textContent).toBe(`Luật ${SHORT} · chưa kiểm\u00A0toán`));
+    await waitFor(() => expect(variants().narrow.textContent).toBe('Luật đã khoá · Chưa kiểm\u00A0toán'));
     expect(variants().wide.textContent).toBe(
-      `Luật đóng\u00A0băng trong netlist ${SHORT} trên X\u00A0Layer · chưa kiểm\u00A0toán · giới\u00A0hạn`,
+      'Luật đã khoá trên X\u00A0Layer. Không ai sửa được, kể cả chúng\u00A0tôi · Chưa kiểm\u00A0toán · Giới\u00A0hạn',
     );
     expect(screen.getByRole('complementary', { name: 'Bằng\u00A0chứng về luật' })).toContainElement(variants().line);
   });
@@ -78,12 +83,12 @@ describe('ProofLine', () => {
     expect(region).toContainElement(variants().line);
   });
 
-  it('keeps "unaudited" in the muted ink of the line on a phone too (R21); only the netlist link is gold', () => {
+  it('keeps "Not audited" in the muted ink of the line on a phone too (R21); only the rules link is gold', () => {
     renderWithProviders(<ProofLine />);
     const { wide, narrow } = variants();
     const classes = (a: Element) => (a.getAttribute('class') ?? '').split(/\s+/);
     const [keccak, unaudited] = Array.from(narrow.querySelectorAll('a'));
-    expect(unaudited.textContent).toBe('unaudited');
+    expect(unaudited.textContent).toBe('Not audited');
     expect(classes(unaudited)).toEqual(expect.arrayContaining(['text-ink-muted', 'underline', 'hover:text-ink']));
     expect(classes(unaudited).filter((c) => c.includes('thread'))).toEqual([]);
     for (const a of [keccak, ...Array.from(wide.querySelectorAll('a'))]) expect(classes(a)).toContain('text-thread');
@@ -100,7 +105,7 @@ describe('ProofLine', () => {
     // 12 px mono is about 7.2 px a character: 36 fit a 320 px phone inside 16 px gutters, 96 fit 48rem.
     for (const lang of ['en', 'vi'] as const) {
       const { unmount } = renderWithProviders(<ProofLine />, { lang });
-      await waitFor(() => expect(variants().narrow.textContent).toContain(lang === 'vi' ? 'Luật' : 'Rules'));
+      await waitFor(() => expect(variants().narrow.textContent).toContain(lang === 'vi' ? 'Luật' : 'The rules'));
       const { wide, narrow } = variants();
       expect(length(narrow), `${lang} narrow`).toBeLessThanOrEqual(36);
       expect(length(wide), `${lang} wide`).toBeLessThanOrEqual(96);

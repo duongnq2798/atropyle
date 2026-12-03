@@ -11,7 +11,6 @@ const deployment = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../../../deployments/xlayer.json', import.meta.url)), 'utf8'),
 ) as { circuits: { netlistKeccak: { policy: string } } };
 const KECCAK = deployment.circuits.netlistKeccak.policy;
-const SHORT = `${KECCAK.slice(0, 6)}…${KECCAK.slice(-4)}`;
 
 /** The text a reader sees: tags and React's `<!-- -->` separators removed. */
 const textOf = (html: string) => html.replace(/<[^>]*>/g, '');
@@ -48,10 +47,12 @@ for (const target of ['vercel', 'deweb'] as const) {
     });
 
     it('prerenders the proof line and the footer on every page, and the home and 404 text', () => {
-      const proof = format(shell.en.proofLine, { keccak: SHORT, limits: shell.en.proofLimits });
+      const proof = format(shell.en.proofLine, { rules: shell.en.proofRules, limits: shell.en.proofLimits });
       for (const file of ['index.html', '404.html']) {
         const html = read(file);
         expect(textOf(html), file).toContain(proof);
+        // The netlist keccak stays in the line for an engineer: the title of the "locked" link to /proof/.
+        expect(html, file).toContain(`title="${KECCAK}"`);
         expect(html, file).toContain('href="/proof/#limits"');
         expect(html, file).toContain('href="/verify/"');
         expect(textOf(html), file).toContain(shell.en.noTrackers);

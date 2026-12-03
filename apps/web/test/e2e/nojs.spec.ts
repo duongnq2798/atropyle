@@ -31,15 +31,14 @@ async function expectSeen(target: Locator): Promise<void> {
  */
 async function expectFrame(page: Page): Promise<void> {
   const line = page.getByTestId('proof-line');
-  // Both variants are in the HTML and CSS shows one; each links the short keccak to the proof.
-  const keccak = line
-    .locator('a[href="/proof/"]')
-    .filter({ hasText: KECCAK.slice(0, 6) })
-    .filter({ hasText: KECCAK.slice(-4) })
+  // Both variants are in the HTML and CSS shows one; each links "locked" to the proof, with the keccak as its title.
+  const rules = line
+    .locator(`a[href="/proof/"][title="${KECCAK}"]`)
+    .filter({ hasText: 'locked' })
     .filter({ visible: true })
     .first();
-  await expectSeen(keccak);
-  await expectSeen(line.getByText('unaudited').filter({ visible: true }).first());
+  await expectSeen(rules);
+  await expectSeen(line.getByText('Not audited').filter({ visible: true }).first());
   const footer = page.getByRole('contentinfo');
   await expectSeen(footer.getByText('No trackers'));
   await expectSeen(footer.locator('a[href="/proof/#limits"]'));
@@ -47,20 +46,23 @@ async function expectFrame(page: Page): Promise<void> {
 }
 
 /**
- * `/`: the question, the two ways in (rehearse it, see the proof), the three facts with the door for heirs, the
- * stage, and the story after it.
+ * `/`: the question, the two ways in (rehearse it, see the proof), the door for heirs, the numbers under the hero,
+ * the stage, and the story after it.
  */
 async function expectHome(page: Page): Promise<void> {
   await expectSeen(page.getByRole('heading', { level: 1 }));
   const main = page.getByRole('main');
   await expectSeen(main.locator('a[href="/create/#drill"]').first());
   await expectSeen(main.locator('a[href="/proof/"]').first());
-  const facts = main.getByTestId('hero-facts');
-  await expectSeen(facts.getByText('Your tokens stay in your wallet'));
+  await expectSeen(main.getByTestId('hero-door').locator('a[href="/verify/"]'));
+  // The numbers under the hero, server text: English shown, Vietnamese hidden.
+  const facts = main.getByTestId('home-numbers');
+  await expectSeen(facts.getByText(/^Your tokens stay in your wallet/));
   // The e2e build is DeWEB: without JavaScript the live fact stays text (ExternalLink, Quyết định 16). A regex reads
-  // the raw text, and home.messages.ts glues "X Layer" and "since {date}" with no-break spaces: \s matches them.
+  // the raw text, and story.messages.ts glues "X Layer" and "since {date}" with no-break spaces: \s matches them.
   await expectSeen(facts.getByText(/^Live on X\sLayer mainnet since\s\d{1,2} [A-Z][a-z]{2} \d{4}$/));
-  await expectSeen(facts.locator('a[href="/verify/"]'));
+  await expectSeen(facts.locator('a[href="/proof/"]'));
+  await expect(facts.locator('.say-vi').first()).toBeHidden();
   // Ask the circuit without JavaScript (spec §18.4.3 Task 5′): native radios, and :has() lights and answers.
   await expectSeen(main.locator('.ask-answer [data-for="a"]'));
   await expect(main.locator('.ask-answer [data-for="s"]')).toBeHidden();

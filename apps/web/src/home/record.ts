@@ -38,7 +38,15 @@ export interface Money {
   amount: bigint;
   decimals: number | null;
   symbol: string;
+  /** A digital dollar the scene can name as such: decided by the token's address, never by its symbol. */
+  dollar: boolean;
 }
+
+/**
+ * USD₮0 on X Layer mainnet, one of the factory's fee tokens (`feeTokens` of deployments/xlayer.json): the scene adds
+ * "(a digital dollar)" after its amount, for a reader who has never met the symbol.
+ */
+const DIGITAL_DOLLARS = new Set(['0x779Ded0c9e1022225f8E0630b35a9b54bE713736']);
 
 export interface RecordView {
   vault: string;
@@ -81,6 +89,7 @@ const p2 = (n: number) => String(n).padStart(2, '0');
 const unitsOf = (a: WitnessAsset): Omit<Money, 'amount'> => ({
   decimals: a.decimals === null ? null : Number(a.decimals),
   symbol: untrusted(a.untrusted.symbol, 24).value,
+  dollar: DIGITAL_DOLLARS.has(a.token),
 });
 
 /** hh:mm:ss in UTC. */

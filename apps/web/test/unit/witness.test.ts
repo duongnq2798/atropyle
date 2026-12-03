@@ -134,7 +134,9 @@ describe.skipIf(EMPTY)('recordView (the record scene, src/home/record.ts)', () =
     ]);
     expect(v.payment.symbol).toBe(RAW.assets[0].untrusted.symbol);
     // The owner's approval is read from its own Approval, apart from the payment.
-    expect(v.approval).toEqual({ amount: 1_100_000n, decimals: 6, symbol: v.payment.symbol });
+    // USD₮0 on X Layer, known by its address: the scene says it is a digital dollar.
+    expect(v.approval).toEqual({ amount: 1_100_000n, decimals: 6, symbol: v.payment.symbol, dollar: true });
+    expect(v.payment.dollar).toBe(true);
     expect(v.drill).toBe(true);
   });
 
