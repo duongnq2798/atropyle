@@ -18,3 +18,13 @@ export const MAINNET_FACTORY = '0x7eCbBECA8F90A868A12aF48B766264bf9c87a651';
 
 /** Seconds between keeper runs: the `atropyle-tick` pg_cron job in supabase/migrations. */
 export const KEEPER_CADENCE_S = 60;
+
+/**
+ * What the owner of the home page's record (src/content/witness.json, the Drill 0xb8BF…F7bD) paid in X Layer network
+ * fees for the whole rehearsal, in wei: its only two transactions, gasUsed × effectiveGasPrice from their receipts,
+ * read from rpc.xlayer.tech (eth_getTransactionReceipt) on 3 Dec 2026, with l1Fee 0 on both:
+ *   0xdccf6420…bad62 (the vault is made)    495,616 × 20,000,001 wei = 9,912,320,495,616 wei
+ *   0x6c4def47…c8099 (the owner approves)    53,365 × 20,000,001 wei = 1,067,300,053,365 wei
+ * In all 10,979,620,548,981 wei, about 0.000011 OKB. facts.test.ts holds the sum and the two hashes to the witness.
+ */
+export const DRILL_OWNER_FEE_WEI = 10_979_620_548_981n;

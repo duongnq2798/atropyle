@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import NotFound from '../../src/app/not-found';
 import { XLAYER_EXPLORER } from '../../src/config/env';
 import { MAINNET_FACTORY } from '../../src/config/facts';
+import { NumbersBand } from '../../src/home/bands';
 import { HomeHero } from '../../src/home/hero';
 import { DEPTHS } from '../../src/home/netlist-geometry';
 import { WeaveArt } from '../../src/home/weave-svg';
@@ -189,14 +190,15 @@ describe('pages', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('the home page asks its question, offers a Drill that says what it costs, the proof, and three facts', () => {
+  it('the home page asks its question, offers a Drill that says what it costs, the proof, and the door for heirs', () => {
     const { container } = renderWithProviders(<HomeHero art={<WeaveArt />} />);
     const h1 = screen.getByRole('heading', {
       level: 1,
       name: 'What happens to your crypto when you can no longer sign?',
     });
     // No eyebrow: the question opens the hero (spec §18.4.3 Task 4), its answer follows, then the two ways in, the
-    // circuit asked and the facts: the Drill offer stays on a laptop's first screen (ruling R-T5p-7). The weave, a
+    // circuit asked and the door for heirs: the Drill offer stays on a laptop's first screen (ruling R-T5p-7). The
+    // custody and mainnet facts are the three numbers under the hero (NumbersBand, below). The weave, a
     // decoration, comes last in the column's markup, so gzip finds its copy in Next's payload (ruling R-T5p-1);
     // home.spec.ts checks the order a reader sees. Focus follows the markup: no tabindex reorders it.
     expect(h1.previousElementSibling).toBeNull();
@@ -206,8 +208,8 @@ describe('pages', () => {
         ? 'question'
         : el === weave
           ? 'weave'
-          : el.matches('[data-testid="hero-facts"]')
-            ? 'facts'
+          : el.matches('[data-testid="hero-door"]')
+            ? 'door'
             : el.querySelector('fieldset')
               ? 'ask'
               : el.querySelector('a[href="/create/#drill"]')
@@ -220,7 +222,7 @@ describe('pages', () => {
       'answer',
       'ways in',
       'ask',
-      'facts',
+      'door',
       'weave',
     ]);
     expect(h1.parentElement?.querySelector('[tabindex]')).toBeNull();
@@ -237,22 +239,49 @@ describe('pages', () => {
     const drill = screen.getByRole('link', { name: home.en.heroDrill });
     expect(drill.getAttribute('href')).toBe('/create/#drill');
     const note = document.getElementById(drill.getAttribute('aria-describedby') ?? '');
-    expect(spoken(note?.textContent)).toBe('No Atropyle fee. You pay only X Layer network gas, in OKB.');
+    // The fee of the record's whole rehearsal, from DRILL_OWNER_FEE_WEI (facts.test.ts ties it to the receipts).
+    expect(spoken(note?.textContent)).toBe(
+      'No Atropyle fee: you pay only the X Layer network fee, in OKB. Our own rehearsal on mainnet cost about 0.000011 OKB in all.',
+    );
     expect(screen.getByRole('link', { name: 'See the proof' }).getAttribute('href')).toBe('/proof/');
     const lead = screen.getByText(/^Nothing, unless you plan for it\./);
     // True for a vault without guardians too (spec §18.4.1 item 4).
     expect(lead.textContent).toContain('the people you chose receive');
     expect(lead.textContent).not.toContain('guardians confirm');
-    // The facts: custody, the mainnet date linked to the factory on OKLink, and the door for heirs.
-    const items = within(screen.getByTestId('hero-facts')).getAllByRole('listitem');
-    expect(items).toHaveLength(3);
-    expect(items[0].textContent).toBe('Your tokens stay in your wallet');
-    const live = within(items[1]).getByRole('link');
-    expect(spoken(live.textContent)).toContain('Live on X Layer mainnet since 22 Nov 2026');
-    expect(live.getAttribute('href')).toBe(`${XLAYER_EXPLORER}/address/${MAINNET_FACTORY}`);
-    expect(live.getAttribute('target')).toBe('_blank');
-    const door = within(items[2]).getByRole('link', { name: 'Named as an heir or a guardian? Start here' });
+    // The vault and the check-in, named in plain words on first mention.
+    expect(spoken(lead.textContent)).toContain('a vault: your inheritance plan, kept on X Layer');
+    expect(spoken(lead.textContent)).toContain('you check in, to say you are still here');
+    const door = within(screen.getByTestId('hero-door')).getByRole('link', {
+      name: 'Named as an heir or a guardian? Start here',
+    });
     expect(door.getAttribute('href')).toBe('/verify/');
+    expect(screen.queryByTestId('hero-facts')).toBeNull();
+  });
+
+  it('the three numbers under the hero: each in plain words, each linked to its evidence', () => {
+    const { container } = renderWithProviders(<NumbersBand span={331} />);
+    const english = (el: Element) => {
+      const c = el.cloneNode(true) as HTMLElement;
+      for (const vi of c.querySelectorAll('.say-vi')) vi.remove();
+      return spoken(c.textContent);
+    };
+    const items = [...container.querySelectorAll('[data-testid="home-numbers"] li')];
+    expect(items.map((li) => english(li.firstElementChild as Element))).toEqual([
+      '5 min 31 s',
+      '0 of 67,108,864',
+      '0 keys',
+    ]);
+    expect(items[0].querySelector('a')?.getAttribute('href')).toBe('#record');
+    expect(items[1].querySelector('a')?.getAttribute('href')).toBe('/proof/');
+    const live = items[2].querySelector('a');
+    expect(english(live as Element)).toContain('Live on X Layer mainnet since 22 Nov 2026');
+    expect(live?.getAttribute('href')).toBe(`${XLAYER_EXPLORER}/address/${MAINNET_FACTORY}`);
+    expect(live?.getAttribute('target')).toBe('_blank');
+    expect(english(items[2])).toContain('Your tokens stay in your wallet');
+    // Without a record (a build of another chain) the first number, which reads it, is not there.
+    const none = renderWithProviders(<NumbersBand />).container;
+    expect(none.querySelectorAll('[data-testid="home-numbers"] li')).toHaveLength(2);
+    expect(none.querySelector('a[href="#record"]')).toBeNull();
   });
 
   it('the home page speaks Vietnamese', async () => {
@@ -265,12 +294,13 @@ describe('pages', () => {
       }),
     ).toBeTruthy();
     expect(screen.getByRole('link', { name: home.vi.heroDrill }).getAttribute('href')).toBe('/create/#drill');
-    expect(screen.getByText('Atropyle không thu phí. Bạn chỉ trả gas của mạng X Layer, bằng OKB.')).toBeTruthy();
-    expect(screen.getByText('Token của bạn nằm yên trong ví')).toBeTruthy();
     expect(
-      screen.getByRole('link', {
-        name: (n) => /^Đang chạy trên mainnet X Layer từ 22\/11\/2026/.test(spoken(n)),
-      }),
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === 'P' &&
+          spoken(el.textContent) ===
+            'Atropyle không thu phí: bạn chỉ trả phí mạng X Layer, bằng OKB. Buổi diễn tập của chính chúng tôi trên mainnet tốn tổng cộng khoảng 0,000011 OKB.',
+      ),
     ).toBeTruthy();
     const door = screen.getByRole('link', { name: named('Bạn là người thừa kế hay giám hộ? Bắt đầu ở đây') });
     expect(door.getAttribute('href')).toBe('/verify/');
@@ -296,7 +326,9 @@ describe('pages', () => {
     ]);
     fireEvent.click(radios[1]);
     expect(section?.getAttribute('data-ask')).toBe('s');
-    const caption = screen.getByText(/^The real policy circuit, 196 NAND gates and 3 latches in 39 layers/);
+    // Plain words: the gates, latches and layers are counted under "For engineers" in the trust band.
+    const caption = screen.getByText(/^The answer comes from the real rules: a tiny logic circuit/);
+    expect(caption.textContent).not.toMatch(/NAND|latch/);
     const run = within(caption).getByRole('link', { name: 'Run all 67,108,864 cases yourself' });
     expect(run.getAttribute('href')).toBe('/proof/');
     // The woven title: two copies of one thread inside the H1, out of the accessibility tree; the name stays.

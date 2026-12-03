@@ -758,3 +758,24 @@
     clip-path: inset(0 0 0 0);
   }
 }
+
+/* The two endings of a wallet (src/home/bands.tsx CompareBand): a mark before each line, hollow on the side without a
+   plan and the thread's filled knot on the side with Atropyle, so shape tells them apart as well as colour. */
+.compare-item {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.compare-item::before {
+  content: "";
+  position: absolute;
+  top: 0.5em;
+  left: 0.125rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid var(--atro-line-strong);
+  border-radius: 9999px;
+}
+[data-side="yes"] .compare-item::before {
+  border-color: var(--atro-thread);
+  background-color: var(--atro-thread);
+}

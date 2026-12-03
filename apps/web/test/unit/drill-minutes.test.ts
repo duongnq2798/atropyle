@@ -5,6 +5,7 @@ import { KEEPER_CADENCE_S } from '../../src/config/facts';
 import { messages as create } from '../../src/messages/create.messages';
 import { messages as home } from '../../src/messages/home.messages';
 import { messages as me } from '../../src/messages/me.messages';
+import { messages as story } from '../../src/messages/story.messages';
 
 /** A Drill with no guardians, checked in at t = 0: the vault that "Rehearse it" on the home page starts. */
 const DRILL: EvalState = {
@@ -43,16 +44,21 @@ describe('the Drill on the home page', () => {
     }
   });
 
-  it('the fee note states no number of its own', () => {
-    for (const lang of ['en', 'vi'] as const) expect(home[lang].heroDrillNote, lang).not.toMatch(/\d/);
+  it('the fee note states no number of its own: the fee comes through {fee} (DRILL_OWNER_FEE_WEI)', () => {
+    for (const lang of ['en', 'vi'] as const) {
+      expect(home[lang].heroDrillNote, lang).not.toMatch(/\d/);
+      expect(home[lang].heroDrillNote, lang).toContain('{fee}');
+    }
   });
 });
 
-describe('the facts of the home hero', () => {
+describe('the facts of the home page', () => {
   it('state no number of their own: the date comes through {date} (spec §18.2 principle 3)', () => {
     for (const lang of ['en', 'vi'] as const) {
-      for (const key of ['heroFactCustody', 'heroFactLive', 'heroHeirDoor'] as const) {
-        expect(home[lang][key], `${lang}.${key}`).not.toMatch(/\d/);
+      expect(home[lang].heroHeirDoor, `${lang}.heroHeirDoor`).not.toMatch(/\d/);
+      // The three numbers, their zeros too (story-lines.test.ts holds every story message to the same rule).
+      for (const key of ['numPaid', 'numCases', 'numKeys', 'numKeysSay', 'numKeysDoor', 'numPaidSay'] as const) {
+        expect(story[lang][key], `${lang}.${key}`).not.toMatch(/\d/);
       }
     }
   });

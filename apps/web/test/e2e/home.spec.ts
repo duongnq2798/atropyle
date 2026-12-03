@@ -72,33 +72,36 @@ async function heroParts(page: Page) {
     question: await box('the H1', hero.getByRole('heading', { level: 1 })),
     answer: await box('the lead', hero.getByText(/^Nothing, unless you plan for it\./)),
     drill: await box('the Drill offer', hero.getByRole('link', { name: 'Rehearse it in about 6 minutes' })),
-    note: await box('its note', hero.getByText(/^No Atropyle fee\./)),
+    note: await box('its note', hero.getByText(/^No Atropyle fee:/)),
     strip: await box('the weave', hero.locator('.weave')),
     chips: await box('the chips', hero.getByRole('group', { name: 'Ask the circuit' })),
     said: await box('the checked answer', hero.locator('.ask-answer [data-for="a"]')),
-    facts: await box('the facts', hero.getByTestId('hero-facts')),
+    door: await box('the door for heirs', hero.getByTestId('hero-door')),
   };
 }
 
-test('on a phone the weave is a strip over the chips, and the facts take three lines without a shift', async ({
+test('on a phone the weave is a strip over the chips, and the three numbers stack under the hero without a shift', async ({
   page,
   state,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(state.siteUrl);
-  const facts = page.getByTestId('hero-facts');
+  const facts = page.getByTestId('home-numbers');
   // Hydrated: the DeWEB build prints the live fact as text and links it on mount.
   await expect(facts.locator('a[target="_blank"]')).toHaveCount(1);
   // The question, its answer, the two ways in, then the strip right over the chips, so a chip and the wires it
-  // lights share the screen; the facts last (ruling R-T5p-7).
-  const { question, answer, drill, note, strip, chips, facts: factsBox } = await heroParts(page);
+  // lights share the screen; the door for heirs last (ruling R-T5p-7), then the numbers under the hero.
+  const { question, answer, drill, note, strip, chips, door } = await heroParts(page);
+  const factsBox = await facts.boundingBox();
+  if (factsBox === null) throw new Error('the numbers are not laid out');
+  expect(door.y).toBeGreaterThan(chips.y + chips.height);
   const bottom = (b: { y: number; height: number }) => b.y + b.height;
   expect(answer.y).toBeGreaterThanOrEqual(bottom(question));
   expect(drill.y).toBeGreaterThanOrEqual(bottom(answer));
   expect(strip.y).toBeGreaterThanOrEqual(bottom(note));
   expect(chips.y).toBeGreaterThanOrEqual(bottom(strip));
   expect(chips.y - bottom(strip)).toBeLessThanOrEqual(32);
-  expect(factsBox.y).toBeGreaterThan(bottom(chips));
+  expect(factsBox.y).toBeGreaterThan(bottom(door));
   expect(strip.x).toBeCloseTo(0, 0);
   expect(strip.width).toBeCloseTo(390, 0);
   // The sweep boxes are the size of the strip, not of the plate (494.6 % of it here): a box as wide as the plate
@@ -107,10 +110,10 @@ test('on a phone the weave is a strip over the chips, and the facts take three l
     const sweep = await page.locator(`[data-weave="${layer}"] .weave-sweep`).boundingBox();
     expect(sweep?.width, layer).toBeCloseTo(390, 0);
   }
+  // The devnet build has no record, so two numbers (the cases and the keys), one under the other.
   const tops = await facts.locator('li').evaluateAll((items) => items.map((li) => li.getBoundingClientRect().top));
-  expect(tops).toHaveLength(3);
+  expect(tops).toHaveLength(2);
   expect(tops[1]).toBeGreaterThan(tops[0]);
-  expect(tops[2]).toBeGreaterThan(tops[1]);
   // The release pin is cropped away on a phone; the ring before the answer stands for it (ruling R16).
   await expect(page.locator('.weave-pin')).toBeHidden();
   await expect(page.locator('label.ask-chip')).toHaveCount(3);
@@ -128,8 +131,8 @@ test('each chip lights the wires that carry 1 for its question, answers it and r
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   // The e2e build reads the devnet (chain 31337): it never offers to ask X Layer (R18.19).
   await expect(page.getByTestId('ask-x-layer')).toHaveCount(0);
-  // The facts come after the chips: a chip that changed the height of its answer would move them.
-  const facts = page.getByTestId('hero-facts');
+  // The door for heirs comes after the chips: a chip that changed the height of its answer would move it.
+  const facts = page.getByTestId('hero-door');
   const before = await facts.boundingBox();
   const gold = await computed(page, 'var(--atro-thread)');
   const violet = await computed(page, 'var(--atro-release)');
@@ -862,7 +865,7 @@ test('screens of the stage, for the design review', async ({ page, state }, info
 });
 
 /** The blocks of the story after the hero, in order (src/app/page.tsx). */
-const STORY = ['home-quiet1', 'stage', 'home-quiet2', 'trust', 'agent', 'rehearse'];
+const STORY = ['home-quiet1', 'stage', 'compare', 'home-quiet2', 'trust', 'agent', 'rehearse'];
 /** 2^26, every case of the policy circuit (CIRCUIT.cases, held to TOTAL_CASES by hero-eval.test.ts). */
 const CASES = 2 ** 26;
 const TOOLS = ['atropyle_check_plan', 'atropyle_simulate', 'atropyle_prepare_create_vault'];

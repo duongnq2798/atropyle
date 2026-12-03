@@ -55,15 +55,29 @@ function Badge({ state }: { state: StateName }) {
 const STATES = new Set<string>(['active', 'grace', 'recovery', 'releasedInherit', 'releasedRecover']);
 const stateOf = (v: string | undefined): StateName | null => (v && STATES.has(v) ? (v as StateName) : null);
 
-/** An amount in the reader's way, and the token's symbol from the chain. */
-function Amount({ money }: { money: Money }) {
+/**
+ * An amount in the reader's way, and the token's symbol from the chain. `gloss`: the scene's first amount, which says
+ * what a digital dollar's symbol means (Money.dollar, decided by the token's address).
+ */
+function Amount({ money, gloss = false }: { money: Money; gloss?: boolean }) {
   const { amount, decimals, symbol } = money;
   return (
-    <span className="whitespace-nowrap">
-      <ByLang text={(lang) => amountIn(amount, decimals, lang)} /> <Untrusted value={symbol} />
-    </span>
+    <>
+      <span className="whitespace-nowrap">
+        <ByLang text={(lang) => amountIn(amount, decimals, lang)} /> <Untrusted value={symbol} />
+      </span>
+      {gloss && money.dollar ? (
+        <>
+          {' '}
+          <Say m={rec} k="dollar" />
+        </>
+      ) : null}
+    </>
   );
 }
+
+/** `0x2b1b…2628`: the role comes first in words, the address after it, in full on OKLink through each receipt. */
+const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 const TX_KEY: Record<WitnessStep['kind'], 'txCreate' | 'txApprove' | 'txAlarm' | 'txPaid' | null> = {
   created: 'txCreate',
@@ -103,7 +117,7 @@ function Body({ beat, view }: { beat: RecordBeat; view: RecordView }) {
     // What the owner approved, from its own Approval: never the payment, which may be a share of it.
     return view.approval ? (
       <>
-        <Say m={rec} k="ownerBefore" /> <Amount money={view.approval} />
+        <Say m={rec} k="ownerBefore" /> <Amount money={view.approval} gloss />
         <Say m={rec} k="ownerAfter" />
       </>
     ) : (
@@ -125,7 +139,8 @@ function Title({ beat, view }: { beat: RecordBeat; view: RecordView }) {
     return <Say m={rec} k={beat.at.senderRole === 'keeper' ? 'alarmTitle' : 'alarmTitleAnyone'} />;
   return (
     <>
-      <Amount money={view.payment} /> <Say m={rec} k="paidTitle" />
+      {/* The gloss goes with the scene's first amount: here only when the owner's beat states none. */}
+      <Amount money={view.payment} gloss={!view.approval} /> <Say m={rec} k="paidTitle" />
     </>
   );
 }
@@ -176,14 +191,14 @@ function Beat({ beat, view, n }: { beat: RecordBeat; view: RecordView; n: number
       <p className="rec-cap">
         <Say m={rec} k="sentBy" params={(lang) => ({ who: rec[lang][WHO[sent]] })} />{' '}
         <span translate="no" className="rec-id text-ink">
-          {beat.at.sender}
+          {short(beat.at.sender)}
         </span>
       </p>
       {beat.key === 'paid' ? (
         <p data-testid="record-heir" className="rec-cap">
           <Say m={rec} k="paidTo" />{' '}
           <span translate="no" className="rec-id text-ink">
-            {view.heir.address}
+            {short(view.heir.address)}
           </span>
         </p>
       ) : null}
@@ -228,19 +243,8 @@ function Readout({ view }: { view: RecordView }) {
     ({ '--v0': String(v0), '--v1': String(v1) }) as CSSProperties;
   const counts = view.b1 < 1_000_000_000n && view.b0 >= 1_000_000n;
   return (
+    // The time first, which every reader understands; the block number after it, for those who check.
     <dl className="flex flex-wrap gap-x-10 gap-y-3">
-      <div className="flex flex-col gap-1">
-        <dt className="rec-cap">
-          <Say m={rec} k="block" />
-        </dt>
-        <dd
-          data-testid="record-block"
-          className="rec-num"
-          {...(counts && { 'data-count': 'block', style: vars(view.b0, view.b1) })}
-        >
-          <ByLang text={(lang) => formatCount(view.b1, lang)} />
-        </dd>
-      </div>
       <div className="flex flex-col gap-1">
         <dt className="rec-cap">
           <Say m={rec} k="clock" />
@@ -251,6 +255,18 @@ function Readout({ view }: { view: RecordView }) {
           {...(view.clock && { 'data-count': 'clock', style: vars(view.clock.s0, view.clock.s1) })}
         >
           {utcClock(view.t1)}
+        </dd>
+      </div>
+      <div className="flex flex-col gap-1">
+        <dt className="rec-cap">
+          <Say m={rec} k="block" />
+        </dt>
+        <dd
+          data-testid="record-block"
+          className="rec-num"
+          {...(counts && { 'data-count': 'block', style: vars(view.b0, view.b1) })}
+        >
+          <ByLang text={(lang) => formatCount(view.b1, lang)} />
         </dd>
       </div>
     </dl>
