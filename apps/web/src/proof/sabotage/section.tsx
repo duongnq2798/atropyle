@@ -293,18 +293,8 @@ export function SabotageSection() {
                 >
                   {t('random')}
                 </Button>
-                {scanning ? (
-                  <Button
-                    data-testid="sabotage-stop"
-                    variant="secondary"
-                    size="lg"
-                    icon={<Square aria-hidden="true" />}
-                    ref={stopRef}
-                    onClick={() => LAB.peek()?.stopSabotage(store)}
-                  >
-                    {t('stop')}
-                  </Button>
-                ) : null}
+                {/* Reset before Stop: Reset stays from the press to the end, and Stop comes and goes after it, so a
+                    break moves neither (a #sabotage= link has no input, and the section must not shift). */}
                 {phase !== 'idle' ? (
                   <Button
                     ref={resetCallback}
@@ -315,6 +305,18 @@ export function SabotageSection() {
                     onClick={reset}
                   >
                     {t('reset')}
+                  </Button>
+                ) : null}
+                {scanning ? (
+                  <Button
+                    data-testid="sabotage-stop"
+                    variant="secondary"
+                    size="lg"
+                    icon={<Square aria-hidden="true" />}
+                    ref={stopRef}
+                    onClick={() => LAB.peek()?.stopSabotage(store)}
+                  >
+                    {t('stop')}
                   </Button>
                 ) : null}
               </div>
