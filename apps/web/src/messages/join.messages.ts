@@ -115,8 +115,7 @@ export const messages = defineMessages(
       'Ví đang kết nối chưa được ghi là người giám hộ trong vault này. Có thể bạn đã kết nối ví khác, hoặc chủ vault chưa thêm bạn.',
     whatTitle: glue('Bạn cần làm gì, và khi~nào'),
     heir1: 'Bây giờ: bạn không cần làm gì. Được ghi tên không tốn của bạn đồng nào.',
-    heir2:
-      'Nếu chủ vault ngừng điểm danh (nói “Tôi vẫn ở đây”), báo động sẽ bật, và họ vẫn còn thời gian để trả lời.',
+    heir2: 'Nếu chủ vault ngừng điểm danh (nói “Tôi vẫn ở đây”), báo động sẽ bật, và họ vẫn còn thời gian để trả lời.',
     heir3:
       'Nếu chủ vault không trả lời, phần của bạn có thể được gửi về ví của bạn khi hết thời gian chờ họ đã chọn. Trước lúc đó họ vẫn đổi được kế hoạch, nên hãy giữ link này: nó luôn cho thấy kế hoạch như hiện tại.',
     guardian1:
