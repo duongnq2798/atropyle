@@ -291,7 +291,7 @@ export function SabotageSection() {
                   loadingLabel={t('breaking')}
                   onClick={pressRandom}
                 >
-                  {busy ? t('breaking') : t('random')}
+                  {t('random')}
                 </Button>
                 {scanning ? (
                   <Button
