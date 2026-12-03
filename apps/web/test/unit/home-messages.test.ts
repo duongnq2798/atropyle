@@ -27,10 +27,25 @@ describe('the words of the home page', () => {
     }
   });
 
-  it('say the custody fact once: in the fact strip, not again in the lead (spec §18.4.3 Task 4)', () => {
+  it('say the custody fact once: in the three numbers, not again in the lead (spec §18.4.3 Task 4)', () => {
     for (const lang of LANGS) {
-      const custody = spoken(home[lang].heroFactCustody).toLowerCase();
+      // "Your tokens stay in your wallet", the first sentence of the "0 keys" number.
+      const custody = spoken(story[lang].numKeysSay).toLowerCase().split(/[.,]/)[0];
+      expect(custody.length, lang).toBeGreaterThan(10);
       expect(spoken(home[lang].heroLead).toLowerCase(), lang).not.toContain(custody);
+    }
+  });
+
+  it('never says the vault holds the tokens: they stay in the wallet until release', () => {
+    const HOLDS = {
+      en: /vault (?:holds|contains|keeps) (?:your|the) (?:tokens|nft|money)/i,
+      vi: /vault (?:giữ|chứa) (?:token|tiền)/i,
+    };
+    for (const m of [home, story] as const) {
+      for (const lang of LANGS) {
+        for (const [key, text] of Object.entries(m[lang]))
+          expect(spoken(text), `${lang}.${key}`).not.toMatch(HOLDS[lang]);
+      }
     }
   });
 

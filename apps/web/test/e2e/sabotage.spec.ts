@@ -72,8 +72,15 @@ test('a reader breaks a gate from the keyboard, sees the case it gets wrong in r
   await expect(section(page)).toHaveAttribute('data-phase', 'idle');
   await expect(page.getByTestId('sabotage-local')).toHaveText(LOCAL);
 
-  // Keyboard only, from the way the gate breaks: the radios take the arrows, Tab walks the rest.
-  await page.getByTestId('sabotage-kind-stuck1').focus();
+  // The random break is the first press; picking a gate is folded under "Or choose the gate". Keyboard only: the
+  // summary opens with Enter, the radios take the arrows, Tab walks the rest to the chosen gate's break.
+  await expect(page.getByTestId('sabotage-random')).toBeVisible();
+  await expect(page.getByTestId('sabotage-gate')).toBeHidden();
+  await page.getByTestId('sabotage-choose').locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('sabotage-gate')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('sabotage-kind-stuck1')).toBeFocused();
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByTestId('sabotage-kind-stuck0')).toBeChecked();
   await page.keyboard.press('ArrowRight');
@@ -84,6 +91,7 @@ test('a reader breaks a gate from the keyboard, sees the case it gets wrong in r
   await expect(page.getByTestId('sabotage-gate')).toHaveValue('121');
   await page.keyboard.press('ArrowDown');
   await expect(page.getByTestId('sabotage-gate')).toHaveValue('122');
+  await expect(page.getByTestId('sabotage-break')).toHaveText('Break gate 122');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
@@ -104,7 +112,7 @@ test('a reader breaks a gate from the keyboard, sees the case it gets wrong in r
   // The map: every case checked, the copy's wrong answers in red, and the case shown ringed.
   const caption = page.getByTestId('sabotage-map-caption');
   await expect(caption).toHaveAttribute('data-complete', 'true', { timeout: SCAN_MS });
-  await expect(caption).toContainText('12,722,176 of 67,108,864 cases break the policy.');
+  await expect(caption).toContainText('12,722,176 of 67,108,864 situations break a rule.');
   // Every dot of the eight regions painted.
   await expect(page.getByTestId('sabotage-canvas')).toHaveAttribute('data-painted', String(2 ** 20));
   await expect(page.getByTestId('sabotage-ring')).toBeVisible();
@@ -121,12 +129,31 @@ test('a reader breaks a gate from the keyboard, sees the case it gets wrong in r
   expect(await page.evaluate(() => window.location.hash)).toBe('');
 });
 
+test('one press breaks a random gate, names it, and Reset gives the focus back to that press', async ({
+  page,
+  state,
+}) => {
+  await page.goto(proofUrl(state.siteUrl));
+  await page.getByTestId('sabotage-random').click();
+  await expect(page).toHaveURL(/#sabotage=\d{1,3},(stuck0|stuck1|rewire|and)$/);
+  const [, gate] = /#sabotage=(\d+),/.exec(new URL(page.url()).hash) ?? [];
+  await expect(page.getByTestId('sabotage-gate')).toHaveValue(gate);
+  await expect(page.getByTestId('sabotage-break')).toHaveText(`Break gate ${gate}`);
+  await expect(page.getByTestId('sabotage-figure')).toHaveAttribute('data-broken', gate, { timeout: 60_000 });
+  await page.getByTestId('sabotage-reset').focus();
+  await page.keyboard.press('Enter');
+  await expect(section(page)).toHaveAttribute('data-phase', 'idle');
+  await expect(page.getByTestId('sabotage-random')).toBeFocused();
+});
+
 test('a #sabotage= link breaks a redundant gate, and the proof still holds', async ({ page, state }) => {
   await page.goto(proofUrl(state.siteUrl, '#sabotage=142,stuck1'));
   await expect(section(page)).toBeInViewport();
   await expect(page.getByTestId('sabotage-gate')).toHaveValue('142');
   await expect(page.getByTestId('sabotage-verdict')).toHaveAttribute('data-phase', 'redundant', { timeout: SCAN_MS });
-  await expect(page.getByTestId('sabotage-redundant')).toHaveText('This break changes nothing; the proof still holds.');
+  await expect(page.getByTestId('sabotage-redundant')).toHaveText(
+    'This break changes nothing; every rule still holds.',
+  );
   await expect(page.getByTestId('sabotage-map-caption')).toHaveAttribute('data-complete', 'true');
   await expect(page.getByTestId('sabotage-map-caption').getByRole('progressbar')).toHaveAttribute('data-tone', 'ok');
   await expect(page.getByTestId('sabotage-story')).toHaveCount(0);

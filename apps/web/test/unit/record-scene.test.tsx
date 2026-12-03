@@ -83,17 +83,31 @@ describe.skipIf(EMPTY)('RecordScene (spec §18.4.3 T7b)', () => {
     });
     const owner = english(c.querySelector('[data-testid="record-beat-owner"] h3 + p'));
     const paid = english(c.querySelector('[data-testid="record-beat-paid"] h3'));
-    expect(owner).toBe(`${rec.en.ownerBefore} 1.1 USD₮0${rec.en.ownerAfter}`);
+    // The first amount says what USD₮0 is (by its address on X Layer); the second does not say it again.
+    expect(owner).toBe(`${rec.en.ownerBefore} 1.1 USD₮0 ${rec.en.dollar}${rec.en.ownerAfter}`);
     expect(paid).toBe(`0.77 USD₮0 ${rec.en.paidTitle}`);
-    const none = english(
-      sceneOf((w) => w.steps.splice(1, 1)).querySelector('[data-testid="record-beat-owner"] h3 + p'),
-    );
+    const unapproved = sceneOf((w) => w.steps.splice(1, 1));
+    const none = english(unapproved.querySelector('[data-testid="record-beat-owner"] h3 + p'));
     expect(none).toBe(`${rec.en.ownerMade}${rec.en.ownerAfter}`);
+    expect(english(unapproved.querySelector('[data-testid="record-beat-paid"] h3'))).toBe(
+      `1.1 USD₮0 ${rec.en.dollar} ${rec.en.paidTitle}`,
+    );
+    // Another token, whatever it calls itself, is never glossed as a dollar.
+    const other = sceneOf((w) => {
+      for (const a of w.assets) a.token = '0x4ae46a509F6b1D9056937BA4500cb143933D2dc8';
+      for (const s of w.steps) if (s.fields.token) s.fields.token = '0x4ae46a509F6b1D9056937BA4500cb143933D2dc8';
+    });
+    expect(other.textContent).not.toContain(rec.en.dollar);
   });
 
   it('names who raised the alarm as the chain says: the keeper, or another wallet', () => {
     const title = (c: HTMLElement) => c.querySelector('[data-testid="record-beat-alarm"] h3 .say-en')?.textContent;
-    expect(title(sceneOf(() => {}))).toBe(rec.en.alarmTitle);
+    const keeper = sceneOf(() => {});
+    expect(title(keeper)).toBe(rec.en.alarmTitle);
+    // The role in words first, then the address, short: its receipt below links it in full.
+    const sent = english(keeper.querySelector('[data-testid="record-beat-alarm"] .rec-id')?.parentElement);
+    expect(sent).toBe('Sent by the keeper 0x2b1b…2628');
+    expect(english(keeper.querySelector('[data-testid="record-heir"]'))).toBe('Paid to the heir 0xe6eE…C5ba');
     const other = sceneOf((w) => {
       w.steps[2].senderRole = 'anyone';
     });

@@ -116,9 +116,11 @@ describe('/join/ for an heir', () => {
     expect(card.querySelector(`[data-address="${PEOPLE.owner}"]`)).not.toBeNull();
     expect(within(card).getByText('Heirs').nextElementSibling).toHaveTextContent('2');
     expect(within(card).getByText('Guardians').nextElementSibling).toHaveTextContent('3, and 2 of them must agree');
-    const steps = within(screen.getByRole('region', { name: 'What this means for you' })).getAllByRole('listitem');
-    expect(steps).toHaveLength(3);
-    expect(steps[0]).toHaveTextContent('You do not need to do anything now');
+    const steps = within(screen.getByRole('region', { name: 'What you do, and when' })).getAllByRole('listitem');
+    expect(steps).toHaveLength(4);
+    expect(steps[0]).toHaveTextContent('Now: nothing to do.');
+    // Each path ends with the rule an invited reader most needs: no secret, ever.
+    expect(steps[3]).toHaveTextContent('You never share a secret phrase or key.');
     const safety = within(screen.getByRole('region', { name: 'Stay safe' })).getAllByRole('listitem');
     expect(safety.map((li) => li.textContent)).toEqual([
       'Atropyle never asks for your secret phrase or private key, and never contacts you first.',
@@ -247,10 +249,12 @@ describe('/join/ for a guardian', () => {
     renderWithProviders(page());
     await ready();
     expect(screen.getByRole('heading', { level: 1, name: 'You have been asked to be a guardian' })).toBeVisible();
-    const steps = within(screen.getByRole('region', { name: 'What this means for you' })).getAllByRole('listitem');
-    expect(steps).toHaveLength(3);
-    expect(steps[0]).toHaveTextContent('When 2 of the 3 guardians confirm');
-    expect(steps[1]).toHaveTextContent('2 guardians who agree can move everything in the vault');
+    const steps = within(screen.getByRole('region', { name: 'What you do, and when' })).getAllByRole('listitem');
+    expect(steps).toHaveLength(4);
+    expect(steps[0]).toHaveTextContent('Now: nothing to do.');
+    expect(steps[1]).toHaveTextContent('When 2 of the 3 guardians confirm');
+    expect(steps[2]).toHaveTextContent('2 guardians who agree can also move the assets in the plan');
+    expect(steps[3]).toHaveTextContent('You never share a secret phrase or key.');
   });
 
   it('says recovery is off when it is', async () => {
@@ -264,7 +268,9 @@ describe('/join/ for a guardian', () => {
     open(`#${PEOPLE.vault}.guardian`);
     renderWithProviders(page());
     await ready();
-    expect(screen.getByText('Recovery is off in this vault: guardians cannot move its assets anywhere.')).toBeVisible();
+    expect(
+      screen.getByText('Recovery is off in this plan: guardians cannot move the owner’s assets anywhere.'),
+    ).toBeVisible();
   });
 
   it('says a vault with no guardians gives a guardian nothing to do', async () => {
@@ -279,7 +285,7 @@ describe('/join/ for a guardian', () => {
     open(`#${PEOPLE.vault}.guardian`);
     renderWithProviders(page());
     await ready();
-    const steps = within(screen.getByRole('region', { name: 'What this means for you' })).getAllByRole('listitem');
+    const steps = within(screen.getByRole('region', { name: 'What you do, and when' })).getAllByRole('listitem');
     expect(steps).toHaveLength(1);
     expect(steps[0]).toHaveTextContent('This vault names no guardians yet');
     expect(within(screen.getByTestId('join-vault')).getByText('Guardians').nextElementSibling).toHaveTextContent(

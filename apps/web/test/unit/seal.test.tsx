@@ -38,7 +38,7 @@ describe('Seal', () => {
     const seal = screen.getByTestId('proof-seal');
     expect(seal.getAttribute('data-match')).toBe('equal');
     expect(seal.querySelectorAll('[data-sign="equal"]')).toHaveLength(HASH_GROUPS);
-    expect(seal.textContent).toContain(`The two hashes are equal, all ${HASH_GROUPS} groups.`);
+    expect(seal.textContent).toContain(`Your run compared the two: identical, all ${HASH_GROUPS} groups.`);
   });
 
   it('draws the grid for the eye only, and gives a screen reader both hashes in full', () => {

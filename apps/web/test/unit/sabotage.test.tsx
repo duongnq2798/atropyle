@@ -329,9 +329,9 @@ describe("the lab's verdict", () => {
     store.set({ ...IDLE, phase: 'redundant', run: 1, complete: true, foundMs: 3800, blocks: SABOTAGE_BLOCKS });
     renderWithProviders(<SabotageVerdict store={store} />);
     const r = screen.getByTestId('sabotage-redundant');
-    expect(words(r.textContent)).toBe('This break changes nothing; the proof still holds.');
+    expect(words(r.textContent)).toBe('This break changes nothing; every rule still holds.');
     expect(words(screen.getByTestId('sabotage-verdict').textContent)).toContain(
-      'in all 67,108,864 cases, checked in 3.8 s',
+      'in all 67,108,864 situations, checked in 3.8 s',
     );
     expect(screen.queryByTestId('sabotage-story')).toBeNull();
   });
@@ -363,7 +363,9 @@ describe('the Sabotage section of /proof/', () => {
     expect(section).toHaveAttribute('data-phase', 'idle');
     expect(section).toHaveAttribute('data-lab', 'idle');
     expect(section.id).toBe('sabotage');
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Break one gate. Watch the proof catch it.');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+      'Break one tiny part. Watch the proof catch it.',
+    );
     expect(within(section).getAllByRole('radio')).toHaveLength(4);
     expect(screen.getByTestId('sabotage-kind-stuck1')).toBeChecked();
     const select = screen.getByTestId('sabotage-gate') as HTMLSelectElement;
@@ -373,10 +375,17 @@ describe('the Sabotage section of /proof/', () => {
     expect(words(local.textContent)).toBe(
       'a local copy in your browser; the deployed circuit cannot change (beacon frozen)',
     );
-    // The line and the buttons share a block, the line first: nothing comes between them.
+    // The line and the first press share a block, the line first: nothing comes between them. The first press breaks
+    // a random gate; picking one (the list, the keyboard's way to pick, and the chosen gate's break, named by its
+    // number) is folded under it, in the page.
     const row = local.nextElementSibling;
-    expect(row?.contains(screen.getByTestId('sabotage-break'))).toBe(true);
-    expect(row?.firstElementChild?.contains(screen.getByTestId('sabotage-break'))).toBe(true);
+    expect(row?.firstElementChild?.contains(screen.getByTestId('sabotage-random'))).toBe(true);
+    const choose = screen.getByTestId('sabotage-choose');
+    expect(choose.tagName).toBe('DETAILS');
+    expect(choose.hasAttribute('open')).toBe(false);
+    expect(select.closest('details')).toBe(choose);
+    expect(screen.getByTestId('sabotage-break').closest('details')).toBe(choose);
+    expect(screen.getByTestId('sabotage-break')).toHaveTextContent('Break gate 122');
     expect(screen.queryByTestId('sabotage-reset')).toBeNull();
     expect(screen.queryByTestId('sabotage-stop')).toBeNull();
     // The intact map is CSS: drawn at once, all green, with its words.
@@ -398,7 +407,8 @@ describe('the Sabotage section of /proof/', () => {
     expect(map).not.toContain('--atro-danger');
     expect(html).toContain('data-lab="idle"');
     const local = html.indexOf('data-testid="sabotage-local"');
-    const button = html.lastIndexOf('<button', html.indexOf('data-testid="sabotage-break"'));
+    const button = html.lastIndexOf('<button', html.indexOf('data-testid="sabotage-random"'));
+    expect(html.indexOf('data-testid="sabotage-break"')).toBeGreaterThan(button);
     expect(local).toBeGreaterThan(0);
     expect(button).toBeGreaterThan(local);
     expect(html.slice(local, button)).not.toMatch(/<(button|select|input|a) /);
@@ -432,6 +442,13 @@ describe('the Sabotage section of /proof/', () => {
   it('breaks the picked gate from the keyboard, shows the case it gets wrong, stops and resets', async () => {
     stubIntersection();
     renderWithProviders(<SabotageSection />);
+    // The reader opens "Or choose the gate", where the picking and the chosen gate's break are.
+    const choose = screen.getByTestId('sabotage-choose') as HTMLDetailsElement;
+    act(() => {
+      choose.open = true;
+      fireEvent(choose, new Event('toggle'));
+    });
+    expect(choose.open).toBe(true);
     fireEvent.click(screen.getByTestId('sabotage-kind-stuck1'));
     fireEvent.change(screen.getByTestId('sabotage-gate'), { target: { value: '122' } });
     await act(async () => {
@@ -462,6 +479,26 @@ describe('the Sabotage section of /proof/', () => {
     expect(screen.queryByTestId('sabotage-story')).toBeNull();
     expect(screen.queryByTestId('sabotage-reset')).toBeNull();
     expect(document.activeElement).toBe(screen.getByTestId('sabotage-break'));
+  });
+
+  it('breaks a random gate in a random way at one press, and shows the pick in the list, the button and the link', async () => {
+    stubIntersection();
+    // 0.6 of 196 gates is gate 117; 0.6 of the four ways is the third, a rewired input.
+    vi.spyOn(Math, 'random').mockReturnValue(0.6);
+    renderWithProviders(<SabotageSection />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('sabotage-random'));
+      await vi.waitFor(() => expect(created[0]?.posted).toEqual([{ type: 'sabotage', gate: 117, kind: 'rewire' }]));
+    });
+    expect(window.location.hash).toBe('#sabotage=117,rewire');
+    expect((screen.getByTestId('sabotage-gate') as HTMLSelectElement).value).toBe('117');
+    expect(screen.getByTestId('sabotage-kind-rewire')).toBeChecked();
+    expect(screen.getByTestId('sabotage-break')).toHaveTextContent('Break gate 117');
+    // Reset hands the focus back to the press that broke it.
+    screen.getByTestId('sabotage-reset').focus();
+    fireEvent.click(screen.getByTestId('sabotage-reset'));
+    expect(screen.getByTestId('sabotage')).toHaveAttribute('data-phase', 'idle');
+    expect(document.activeElement).toBe(screen.getByTestId('sabotage-random'));
   });
 
   it('names the gate it is breaking before the worker answers', () => {

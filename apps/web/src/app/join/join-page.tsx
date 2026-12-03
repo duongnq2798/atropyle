@@ -461,8 +461,9 @@ function WalletCheck({ vault, role }: { vault: InvitedVault; role: InviteRole })
 
 type T = (key: Key, params?: Record<string, string | number | bigint>) => string;
 
+/** Each role's path in the order it happens: now, then only if the owner goes quiet; and never a secret. */
 function heirLines(t: T): string[] {
-  return [t('heir1'), t('heir2'), t('heir3')];
+  return [t('heir1'), t('heir2'), t('heir3'), t('secret')];
 }
 
 /** k and n from the vault itself (spec §18.2 rule 3): never a figure typed into the copy. */
@@ -470,9 +471,10 @@ function guardianLines(t: T, c: InvitedVault['snap']['config']): string[] {
   if (c.guardians.length === 0 || c.k === 0) return [t('guardianNone')];
   const n = c.guardians.length;
   return [
+    t('guardian3'),
     t('guardian1', { k: c.k, n }),
     c.recoveryEnabled ? t('guardian2Power', { k: c.k }) : t('guardian2Off'),
-    t('guardian3'),
+    t('secret'),
   ];
 }
 

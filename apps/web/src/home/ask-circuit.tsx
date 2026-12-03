@@ -82,7 +82,8 @@ export function AskCircuit({
         ))}
       </div>
       <p className="max-w-2xl text-pretty text-ink-muted text-small">
-        {t('askCaption', { nand: CIRCUIT.nands, latch: CIRCUIT.latches, depth: CIRCUIT.depths })}{' '}
+        {/* Plain words: the gates, latches and layers are counted in the trust band's "For engineers" (bands.tsx). */}
+        {t('askCaption')}{' '}
         {/* One piece: broken after "Run" it read as two links. It fits a 320 px screen in both languages. */}
         <NavLink href={ROUTES.proof} prefetch={false} className={cn(DOOR, 'whitespace-nowrap')}>
           {t('askRunAll', { cases: formatCount(CIRCUIT.cases, lang) })}

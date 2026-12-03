@@ -427,7 +427,7 @@ describe('create wizard', () => {
     const banner = await screen.findByTestId('create-resume', {}, { timeout: 30_000 });
     expect(banner).toHaveTextContent('1 of 2 steps done');
     expect(screen.getByTestId('create-review-intro')).toHaveTextContent(
-      'Part of this plan is already on chain. This is the whole plan; your wallet signs only what is left.',
+      'Part of this plan is already on X Layer. This is the whole plan; your wallet signs only what is left.',
     );
     expect(readContract).toHaveBeenCalledWith(
       expect.objectContaining({ address: PEOPLE.token, functionName: 'symbol' }),
