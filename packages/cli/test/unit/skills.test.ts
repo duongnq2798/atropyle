@@ -47,7 +47,7 @@ describe.each(SKILL_NAMES)('%s', (skill) => {
     expect((fm.compatibility as string).length).toBeLessThanOrEqual(500);
     const metadata = fm.metadata as Record<string, unknown>;
     expect(Object.values(metadata).every((v) => typeof v === 'string')).toBe(true);
-    expect(metadata).toMatchObject({ author: 'duongnq2798', version: '0.1.0' });
+    expect(metadata).toMatchObject({ author: 'duongnq2798', version: '0.2.0' });
     expect(frontmatterProblems(frontmatter)).toEqual([]);
   });
 

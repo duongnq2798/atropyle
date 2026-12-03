@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
-export const SERVER_PACKAGE = '@atropyle/mcp@0.1.0';
+export const SERVER_PACKAGE = '@atropyle/mcp@0.2.0';
 const LOCAL_BIN = fileURLToPath(new URL('../../packages/mcp/dist/bin.js', import.meta.url));
 
 const USAGE = `Usage: node index.mjs --owner <address> --heir <address[:percent]> [--heir ...] [--real] [--local] [--deployment <file>]

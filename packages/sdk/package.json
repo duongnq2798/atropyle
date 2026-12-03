@@ -1,6 +1,6 @@
 {
   "name": "@atropyle/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TypeScript SDK for Atropyle: verifiable inheritance and wallet-recovery vaults on X Layer.",
   "license": "MIT",
   "homepage": "https://atropyle.xyz/",
@@ -59,7 +59,7 @@
     "smoke": "node test/smoke/smoke.mjs && node test/smoke/smoke.cjs"
   },
   "dependencies": {
-    "@atropyle/circuits": "0.1.0"
+    "@atropyle/circuits": "0.2.0"
   },
   "peerDependencies": {
     "viem": "^2.45.0"

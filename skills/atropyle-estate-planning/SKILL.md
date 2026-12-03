@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs Node.js 20 or newer and network access to X Layer. Works in any agent that can run shell commands, with or without an MCP server.
 metadata:
   author: duongnq2798
-  version: "0.1.0"
+  version: "0.2.0"
   homepage: https://github.com/duongnq2798/atropyle
 ---
 
@@ -30,10 +30,10 @@ This skill drives the `atropyle` CLI. With `--json`, every command prints exactl
 
 The default chain is X Layer mainnet, where Atropyle is deployed. Add `--deployment <file>` to every command only to work against another deployment, such as a local devnet.
 
-`npx -y atropyle@0.1.0` runs the CLI from npm. To run it from a checkout of this repository instead, use `node packages/cli/dist/bin.js` with the same arguments. On a local devnet, `verify` exits 3 by design, because the devnet uses a stand-in processor. Prepare nothing for a real vault until `verify` passes on X Layer.
+`npx -y atropyle@0.2.0` runs the CLI from npm. To run it from a checkout of this repository instead, use `node packages/cli/dist/bin.js` with the same arguments. On a local devnet, `verify` exits 3 by design, because the devnet uses a stand-in processor. Prepare nothing for a real vault until `verify` passes on X Layer.
 
 ```bash
-npx -y atropyle@0.1.0 doctor --json
+npx -y atropyle@0.2.0 doctor --json
 ```
 
 `ok: true` means Node.js, the RPCs and the deployment are fine. Exit code 4 is a network problem: try again later. Pass `--rpc <url>` only if a `read` RPC failed; it does not replace the `verify` RPCs. Exit code 3 means the integrity check of the deployment failed: stop and tell the user.
@@ -55,7 +55,7 @@ The plan format and its limits are in [references/plan-file.md](references/plan-
 Start with a Drill:
 
 ```bash
-npx -y atropyle@0.1.0 plan init --heir <HEIR_1>:70 --heir <HEIR_2>:30 --guardian <GUARDIAN_1> --guardian <GUARDIAN_2> --k 2 --asset erc20:<TOKEN> --owner <OWNER> --drill --json
+npx -y atropyle@0.2.0 plan init --heir <HEIR_1>:70 --heir <HEIR_2>:30 --guardian <GUARDIAN_1> --guardian <GUARDIAN_2> --k 2 --asset erc20:<TOKEN> --owner <OWNER> --drill --json
 ```
 
 Without guardians, leave out `--guardian` and `--k`. Add `--recovery` only if the owner said yes to recovery in step 3 of the interview. For the real vault, run the command again without `--drill`, with `--preset sixMonths` or `--preset twelveMonths`, and with `--force` to replace the file.
@@ -65,7 +65,7 @@ The output has `ok`, `issues` and `next`. With `ok: false` nothing was written a
 ## 3. Check it on chain
 
 ```bash
-npx -y atropyle@0.1.0 plan check <PLAN_FILE> --json
+npx -y atropyle@0.2.0 plan check <PLAN_FILE> --json
 ```
 
 This checks every token (`tokens[].isContract`, decimals, what the owner holds), heirs that are contracts (`contractHeirs`), and the fee to create the vault (`fees`). Exit code 1 means the plan has issues.
@@ -73,7 +73,7 @@ This checks every token (`tokens[].isContract`, decimals, what the owner holds),
 ## 4. Show the timeline
 
 ```bash
-npx -y atropyle@0.1.0 simulate --plan <PLAN_FILE> --json
+npx -y atropyle@0.2.0 simulate --plan <PLAN_FILE> --json
 ```
 
 Explain `timeline.events` in plain words: when the alarm would go off and when the heirs would be paid if the owner never checked in again. Each check-in restarts the clock.
@@ -81,7 +81,7 @@ Explain `timeline.events` in plain words: when the alarm would go off and when t
 ## 5. Prepare and hand over
 
 ```bash
-npx -y atropyle@0.1.0 prepare create-vault <PLAN_FILE> --json
+npx -y atropyle@0.2.0 prepare create-vault <PLAN_FILE> --json
 ```
 
 1. Read `summary`, then each step of `plan.steps`: `action`, `summary` and `simulation`.
@@ -109,9 +109,9 @@ This path is not tested end to end. Two points are not verified: the Agentic Wal
 Run these every few weeks, or whenever the user asks how their vault is doing:
 
 ```bash
-npx -y atropyle@0.1.0 vaults <OWNER> --json
-npx -y atropyle@0.1.0 status <VAULT> --as <OWNER> --json
-npx -y atropyle@0.1.0 verify --vault <VAULT> --json
+npx -y atropyle@0.2.0 vaults <OWNER> --json
+npx -y atropyle@0.2.0 status <VAULT> --as <OWNER> --json
+npx -y atropyle@0.2.0 verify --vault <VAULT> --json
 ```
 
 - `status.state` should be `active`. `grace` means the alarm went off: the owner must check in before `status.windowEndsAt`. `recovery` means guardians voted to move everything to `status.recoveryTarget`: if the owner did not ask for that, they must check in before `status.windowEndsAt`.
@@ -123,16 +123,16 @@ npx -y atropyle@0.1.0 verify --vault <VAULT> --json
 To check in:
 
 ```bash
-npx -y atropyle@0.1.0 prepare check-in <VAULT> --as <OWNER> --json
+npx -y atropyle@0.2.0 prepare check-in <VAULT> --as <OWNER> --json
 ```
 
 To show what would happen if the owner stopped checking in, simulate a `poke` from someone else (a `poke` signed by the owner is a check-in):
 
 ```bash
-npx -y atropyle@0.1.0 simulate <VAULT> poke --as <HEIR_1> --at +200d --json
+npx -y atropyle@0.2.0 simulate <VAULT> poke --as <HEIR_1> --at +200d --json
 ```
 
-Other changes follow the same pattern with `--as <OWNER>`: `prepare set-heirs`, `set-guardians`, `set-timing`, `set-assets` and `revoke-all`. `npx -y atropyle@0.1.0 prepare --help` lists their flags. On a Drill, the signing page holds a `set-heirs` link, and a `set-guardians` link with recovery on, as it holds a Drill link with approvals: the owner types every heir again, and every guardian too when recovery is on. In `prepare`, `--at` only predicts the effect in the output; the steps are simulated now.
+Other changes follow the same pattern with `--as <OWNER>`: `prepare set-heirs`, `set-guardians`, `set-timing`, `set-assets` and `revoke-all`. `npx -y atropyle@0.2.0 prepare --help` lists their flags. On a Drill, the signing page holds a `set-heirs` link, and a `set-guardians` link with recovery on, as it holds a Drill link with approvals: the owner types every heir again, and every guardian too when recovery is on. In `prepare`, `--at` only predicts the effect in the output; the steps are simulated now.
 
 ## Exit codes
 
@@ -144,4 +144,4 @@ Other changes follow the same pattern with `--as <OWNER>`: `prepare set-heirs`, 
 | 3    | Verification failed (`verify`, or the integrity check of `doctor`)             |
 | 4    | Network or RPC error: try again                                                |
 
-An MCP client can use the same operations as tools through `npx -y atropyle@0.1.0 mcp`. This skill does not need it.
+An MCP client can use the same operations as tools through `npx -y atropyle@0.2.0 mcp`. This skill does not need it.

@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.duongnq2798/atropyle",
   "description": "Inheritance and recovery vaults on X Layer: read, simulate, verify and prepare. Never signs.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "websiteUrl": "https://atropyle.xyz/",
   "repository": {
     "url": "https://github.com/duongnq2798/atropyle",
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@atropyle/mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "runtimeHint": "npx",
       "transport": { "type": "stdio" },
       "environmentVariables": [

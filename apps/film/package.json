@@ -13,7 +13,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@atropyle/circuits": "0.1.0",
+    "@atropyle/circuits": "0.2.0",
     "@remotion/bundler": "4.0.545",
     "@remotion/cli": "4.0.545",
     "@remotion/renderer": "4.0.545",

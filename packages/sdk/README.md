@@ -164,7 +164,7 @@ asset.nft.owner; // the holder of the circuit NFT
 asset.container; // the ERC-6551 address, its owner() and whether token() names this circuit
 ```
 
-The result also holds the site's files from the DeWEB SiteRegistry (size, SHA-256, chunk count), the name's binding (live, paid until) and the container's native and ERC-20 balances. Every read is pinned to one block. File paths, content types and token names are chain text, typed `Untrusted`. It reads on X Layer only. This entry is newer than 0.1.0 on npm.
+The result also holds the site's files from the DeWEB SiteRegistry (size, SHA-256, chunk count), the name's binding (live, paid until) and the container's native and ERC-20 balances. Every read is pinned to one block. File paths, content types and token names are chain text, typed `Untrusted`. It reads on X Layer only. This entry is new in 0.2.0.
 
 ## Run a keeper
 

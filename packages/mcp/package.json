@@ -1,6 +1,6 @@
 {
   "name": "@atropyle/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for Atropyle inheritance vaults on X Layer: read, simulate, verify and prepare. Never signs.",
   "license": "MIT",
   "homepage": "https://atropyle.xyz/",
@@ -58,7 +58,7 @@
     "server-json:check": "tsx scripts/validate-server-json.ts"
   },
   "dependencies": {
-    "@atropyle/sdk": "0.1.0",
+    "@atropyle/sdk": "0.2.0",
     "@modelcontextprotocol/server": "2.4.0",
     "viem": "^2.45.0",
     "zod": "4.6.7"

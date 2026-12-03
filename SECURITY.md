@@ -13,7 +13,7 @@ A good report names the component and where the problem is: a commit, an npm pac
 - **SDK**: [`packages/sdk`](packages/sdk), the verify code included.
 - **CLI**: [`packages/cli`](packages/cli).
 - **MCP server**: [`packages/mcp`](packages/mcp).
-- **npm packages**: `@atropyle/circuits`, `@atropyle/sdk`, `@atropyle/mcp` and `atropyle` (version 0.1.0), built from this repository.
+- **npm packages**: `@atropyle/circuits`, `@atropyle/sdk`, `@atropyle/mcp` and `atropyle` (version 0.2.0), built from this repository.
 - **Web app**: [`apps/web`](apps/web), which serves https://atropyle.xyz/ and the DeWEB copy.
 - **Keeper**: [`apps/backend`](apps/backend), the keeper and the rest of the backend.
 

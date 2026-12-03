@@ -31,7 +31,7 @@ node examples/agent-mcp-client/index.mjs --local --deployment deployments/local.
 
 ## Run it against X Layer mainnet
 
-Without `--local` the example starts the published server, `npx -y @atropyle/mcp@0.1.0`. With no `--deployment` that server reads X Layer mainnet, where the contracts are deployed. Add `--local` to run the server built in this repository instead; it reads X Layer mainnet too.
+Without `--local` the example starts the published server, `npx -y @atropyle/mcp@0.2.0`. With no `--deployment` that server reads X Layer mainnet, where the contracts are deployed. Add `--local` to run the server built in this repository instead; it reads X Layer mainnet too.
 
 ```bash
 node examples/agent-mcp-client/index.mjs --owner 0xYourWallet --heir 0xHeirOne:70 --heir 0xHeirTwo:30
@@ -41,11 +41,11 @@ node examples/agent-mcp-client/index.mjs --owner 0xYourWallet --heir 0xHeirOne:7
 
 | Client         | File                                                       | Where it goes                                                                                           |
 | -------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Claude Code    | [config/claude-code.mcp.json](config/claude-code.mcp.json) | `.mcp.json` at the root of your project, or run `claude mcp add atropyle -- npx -y @atropyle/mcp@0.1.0` |
+| Claude Code    | [config/claude-code.mcp.json](config/claude-code.mcp.json) | `.mcp.json` at the root of your project, or run `claude mcp add atropyle -- npx -y @atropyle/mcp@0.2.0` |
 | Claude Desktop | [config/claude-desktop.json](config/claude-desktop.json)   | merge into `claude_desktop_config.json`                                                                 |
 | Cursor         | [config/cursor.mcp.json](config/cursor.mcp.json)           | `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json`                                             |
 
-Each config pins `@atropyle/mcp@0.1.0` and sets no environment, so the server reads X Layer mainnet. To run the server from a checkout instead, set `command` to `node` and `args` to `["<absolute path to packages/mcp/dist/bin.js>"]`. To read another deployment, such as a local devnet, add `"--deployment", "<file>"` to `args`.
+Each config pins `@atropyle/mcp@0.2.0` and sets no environment, so the server reads X Layer mainnet. To run the server from a checkout instead, set `command` to `node` and `args` to `["<absolute path to packages/mcp/dist/bin.js>"]`. To read another deployment, such as a local devnet, add `"--deployment", "<file>"` to `args`.
 
 The Claude Code plugin of this repository bundles the same server with two Agent Skills:
 

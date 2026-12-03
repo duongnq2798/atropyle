@@ -15,11 +15,11 @@ describe('server.json', () => {
     const mutations: [string, (s: ReturnType<typeof server>) => void, string][] = [
       ['name', (s) => (s.name = 'io.github.DuongNQ2798/atropyle'), 'differs from mcpName'],
       ['namespace', (s) => (s.name = 'io.github.DuongNQ2798/atropyle'), 'name must be in the namespace'],
-      ['top-level version', (s) => (s.version = '0.2.0'), 'version 0.2.0 differs from package.json 0.1.0'],
+      ['top-level version', (s) => (s.version = '0.3.0'), 'version 0.3.0 differs from package.json 0.2.0'],
       ['repository.url', (s) => (s.repository.url = 'https://github.com/duongnq2798/atropyle.git'), 'repository.url'],
       ['identifier', (s) => (s.packages[0].identifier = 'atropyle'), 'identifier must be @atropyle/mcp'],
       ['latest', (s) => (s.packages[0].version = 'latest'), 'must not be latest'],
-      ['package version', (s) => (s.packages[0].version = '0.2.0'), 'packages[0].version 0.2.0 differs from 0.1.0'],
+      ['package version', (s) => (s.packages[0].version = '0.3.0'), 'packages[0].version 0.3.0 differs from 0.2.0'],
     ];
     for (const [label, mutate, message] of mutations) {
       const s = server();
@@ -28,8 +28,8 @@ describe('server.json', () => {
     }
     // A version regression alone is reported on its own, so it cannot hide behind another failure.
     const s = server();
-    s.version = '0.2.0';
-    expect(checkServerJson(s, pkg)).toEqual(['version 0.2.0 differs from package.json 0.1.0']);
+    s.version = '0.3.0';
+    expect(checkServerJson(s, pkg)).toEqual(['version 0.3.0 differs from package.json 0.2.0']);
   });
 
   it('limits the description to 100 characters', () => {
