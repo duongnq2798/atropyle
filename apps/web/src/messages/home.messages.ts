@@ -14,8 +14,9 @@ export const messages = defineMessages(
   {
     title: 'Atropyle',
     heroTitle: 'What happens to your crypto when you can no longer sign?',
+    // Three lines at most on a 1440 × 800 laptop, so the Drill offer stays in the first screen (e2e home.spec.ts).
     heroLead: glue(
-      'Nothing, unless you plan for it. With Atropyle you make a vault: your inheritance plan, kept on X~Layer. Now and then you check in, to say you are still here. If you go quiet, the people you chose receive what you left them.',
+      'Nothing, unless you plan for it. Make a vault: your inheritance plan, kept on X~Layer. Check in now and then. If you go quiet, the people you chose receive what you left them.',
     ),
     heroDrill: 'Rehearse it in about 6 minutes',
     // {fee}: DRILL_OWNER_FEE_WEI of src/config/facts.ts, in OKB (src/home/fee.ts): never typed here.
@@ -44,7 +45,7 @@ export const messages = defineMessages(
     title: 'Atropyle',
     heroTitle: glue('Chuyện gì xảy~ra với tài~sản crypto của bạn khi bạn không~còn ký được~nữa?'),
     heroLead: glue(
-      'Không có gì cả, trừ khi bạn chuẩn~bị trước. Với Atropyle, bạn lập một vault: kế~hoạch thừa~kế của bạn, lưu trên X~Layer. Thỉnh~thoảng bạn điểm~danh, để báo rằng bạn vẫn còn~đây. Nếu bạn im~lặng, những người bạn đã chọn sẽ nhận phần bạn để~lại.',
+      'Không có gì cả, trừ khi bạn chuẩn~bị trước. Hãy lập một vault: kế~hoạch thừa~kế của bạn, lưu trên X~Layer. Thỉnh~thoảng bạn điểm~danh. Nếu bạn im~lặng, những người bạn đã chọn sẽ nhận phần bạn để~lại.',
     ),
     heroDrill: glue('Diễn~tập trong khoảng 6~phút'),
     heroDrillNote: glue(

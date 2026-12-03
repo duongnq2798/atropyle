@@ -248,9 +248,9 @@ describe('pages', () => {
     // True for a vault without guardians too (spec §18.4.1 item 4).
     expect(lead.textContent).toContain('the people you chose receive');
     expect(lead.textContent).not.toContain('guardians confirm');
-    // The vault and the check-in, named in plain words on first mention.
+    // The vault, named in plain words on first mention (the quiet passage under the stage says why Atropyle asks).
     expect(spoken(lead.textContent)).toContain('a vault: your inheritance plan, kept on X Layer');
-    expect(spoken(lead.textContent)).toContain('you check in, to say you are still here');
+    expect(spoken(lead.textContent)).toContain('Check in now and then.');
     const door = within(screen.getByTestId('hero-door')).getByRole('link', {
       name: 'Named as an heir or a guardian? Start here',
     });

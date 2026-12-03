@@ -874,6 +874,8 @@ const TOOLS = ['atropyle_check_plan', 'atropyle_simulate', 'atropyle_prepare_cre
 function storyLanguage(page: Page) {
   return page.locator('.story').evaluate((story) => {
     const lang = document.documentElement.lang;
+    // A closed disclosure ("For engineers") hides both languages: open it, so its text is checked too.
+    for (const d of story.querySelectorAll('details')) d.open = true;
     const spans = [...story.querySelectorAll<HTMLElement>('.say-en, .say-vi')];
     return {
       lang,
