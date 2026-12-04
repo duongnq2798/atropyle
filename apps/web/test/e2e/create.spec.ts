@@ -475,11 +475,11 @@ test('screens of the wizard', async ({ page, state, wallet }, info) => {
   });
 });
 
-/** The preview's shots (7B-T7f): Vellum in English and Vietnamese, Night in English, at 390, 768 and 1440 px. */
+/** The preview's shots (7B-T7f): Vellum in English and Chinese, Night in English, at 390, 768 and 1440 px. */
 const PREVIEW_SHOTS: readonly Shot[] = (
   [
     ['light', 'en'],
-    ['light', 'vi'],
+    ['light', 'zh'],
     ['dark', 'en'],
   ] as const
 ).flatMap(([theme, lang]) => [390, 768, 1440].map((width): Shot => ({ theme, lang, width })));

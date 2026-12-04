@@ -239,8 +239,8 @@ test('wrong account, then the right one on the wrong network', async ({ page, at
  * top, so the sticky header is drawn where it belongs and not over the card a field scrolled into view.
  */
 async function atTop(page: Page, o: { wallet?: boolean } = {}): Promise<void> {
-  // "Wallet 0x…" in English, "Ví 0x…" in Vietnamese.
-  if (o.wallet !== false) await expect(page.getByRole('button', { name: /^(Wallet|Ví) 0x/ })).toBeVisible();
+  // "Wallet 0x…" in English.
+  if (o.wallet !== false) await expect(page.getByRole('button', { name: /^(Wallet|钱包) 0x/ })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 

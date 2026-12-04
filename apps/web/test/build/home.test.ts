@@ -52,7 +52,7 @@ const MERGE_GZIP = { vercel: 15_936, deweb: 15_465 } as const;
 const T6_GZIP = 7_000;
 /**
  * Task 7a's story after the stage, written by server components in both languages (src/i18n/say.tsx): its words are
- * in the HTML twice (the DOM and Next's payload, past gzip's window from each other), in English and in Vietnamese,
+ * in the HTML twice (the DOM and Next's payload, past gzip's window from each other), in English and in Chinese,
  * with the closing Thread and the spine (about 5 kB). Set before the first build, from the copy's own gzip (ruling
  * R-T7a-3): a build over it trims words or markup, never this number.
  */
@@ -179,7 +179,7 @@ for (const target of ['vercel', 'deweb'] as const) {
       const strip = facts();
       // \s matches the no-break spaces of glue(): both sides are read with every space as one.
       const text = textOf(strip).replace(/\s/g, ' ');
-      for (const lang of ['en', 'vi'] as const) {
+      for (const lang of ['en', 'zh'] as const) {
         const say = (k: keyof (typeof story)['en'], p = {}) => format(story[lang][k], p).replace(/\s/g, ' ');
         expect(text, lang).toContain(say('numKeysSay'));
         expect(text, lang).toContain(say('numKeysDoor', { date: formatDay(MAINNET_SINCE, lang) }));
@@ -213,7 +213,7 @@ for (const target of ['vercel', 'deweb'] as const) {
       expect(at).toBeLessThan(main.indexOf('class="story"'));
       const film = main.slice(main.lastIndexOf('<section', at), main.indexOf('</section>', at) + 10);
       const text = textOf(film).replace(/\s/g, ' ');
-      for (const lang of ['en', 'vi'] as const) {
+      for (const lang of ['en', 'zh'] as const) {
         expect(text, lang).toContain(story[lang].filmTitle.replace(/\s/g, ' '));
         expect(text, lang).toContain(story[lang].filmSay.replace(/\s/g, ' '));
       }
@@ -280,7 +280,7 @@ for (const target of ['vercel', 'deweb'] as const) {
       for (const at of order) expect(at).toBeGreaterThan(0);
       expect([...order].sort((a, b) => a - b)).toEqual(order);
       const text = textOf(main).replaceAll('\u00A0', ' ');
-      for (const lang of ['en', 'vi'] as const) {
+      for (const lang of ['en', 'zh'] as const) {
         for (const k of [
           'quiet1',
           'compareTitle',
@@ -295,8 +295,10 @@ for (const target of ['vercel', 'deweb'] as const) {
         ] as const) {
           expect(text, `${lang}.${k}`).toContain(story[lang][k].replaceAll('\u00A0', ' '));
         }
-        expect(main).toContain(`<span lang="${lang}" class="say-${lang}">${formatCount(CIRCUIT.cases, lang)}</span>`);
       }
+      // The count reads the same in English and Chinese, so it stands once, in no language span.
+      expect(formatCount(CIRCUIT.cases, 'zh')).toBe(formatCount(CIRCUIT.cases, 'en'));
+      expect(main).toContain(`</span>${formatCount(CIRCUIT.cases, 'en')}</span>`);
       for (const tool of AGENT_TOOLS) expect(main).toContain(`>${tool}</code>`);
       expect(main).toContain(AGENT_INSTALL);
       for (const href of ['/proof/#limits', '/status/', '/developers/', '/create/#drill']) {
@@ -324,13 +326,13 @@ for (const target of ['vercel', 'deweb'] as const) {
       const plain = (s: string) => s.replaceAll('\u00A0', ' ');
       // The hero's way in for a reader with no wallet, in both languages.
       const link = /<a href="#record" data-testid="hero-record"[^>]*>(.*?)<\/a>/.exec(hero(page))?.[1] ?? '';
-      for (const lang of ['en', 'vi'] as const) expect(plain(textOf(link))).toContain(plain(rec[lang].link));
+      for (const lang of ['en', 'zh'] as const) expect(plain(textOf(link))).toContain(plain(rec[lang].link));
       const at = main.indexOf('id="record"');
       const scene = main.slice(main.lastIndexOf('<section', at), main.indexOf('</section>', at));
       expect(scene).toContain(`data-vault="${witness.vault}"`);
       const text = plain(textOf(scene));
       for (const k of ['title', 'ownerTitle', 'alarmTitle', 'none'] as const) {
-        for (const lang of ['en', 'vi'] as const) expect(text, `${lang}.${k}`).toContain(plain(rec[lang][k]));
+        for (const lang of ['en', 'zh'] as const) expect(text, `${lang}.${k}`).toContain(plain(rec[lang][k]));
       }
       // The final frame: the payment's block and chain time, and every transaction of the story in full.
       expect(scene).toContain('>77,144,967<');

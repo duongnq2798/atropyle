@@ -15,10 +15,10 @@ const CSS = readFileSync(join(SRC, 'home/home.css'), 'utf8');
 /** `{}` is the "no record" value (src/home/witness.ts): test/unit/witness.test.ts then checks there is no scene. */
 const EMPTY = TEXT === '{}\n';
 const plain = (s: string | null | undefined) => (s ?? '').replaceAll(' ', ' ');
-/** What an English reader reads of `el`: its Vietnamese copies (Say, ByLang) removed. */
+/** What an English reader reads of `el`: its Chinese copies (Say, ByLang) removed. */
 function english(el: Element | null | undefined): string {
   const c = el?.cloneNode(true) as HTMLElement | undefined;
-  for (const other of c?.querySelectorAll('.say-vi, .say-zh') ?? []) other.remove();
+  for (const other of c?.querySelectorAll('.say-zh') ?? []) other.remove();
   return plain(c?.textContent);
 }
 
@@ -45,8 +45,10 @@ describe.skipIf(EMPTY)('RecordScene (spec §18.4.3 T7b)', () => {
     const { container } = renderWithProviders(<RecordScene view={view} />);
     const scene = container.querySelector('#record');
     expect(scene).not.toBeNull();
-    expect(container.querySelector('[data-testid="record-block"] .say-en')?.textContent).toBe('77,144,967');
-    expect(container.querySelector('[data-testid="record-block"] .say-vi')?.textContent).toBe('77.144.967');
+    // English and Chinese write the block the same way: one text, no span per language.
+    expect(container.querySelector('[data-testid="record-block"]')?.textContent).toContain('77,144,967');
+    expect(container.querySelector('[data-testid="record-block"] .say-en')).toBeNull();
+    expect(container.querySelector('.say-vi')).toBeNull();
     expect(container.querySelector('[data-testid="record-clock"]')?.textContent).toBe('01:00:03');
     const block = container.querySelector<HTMLElement>('[data-testid="record-block"]');
     expect([block?.style.getPropertyValue('--v0'), block?.style.getPropertyValue('--v1')]).toEqual([
@@ -70,7 +72,7 @@ describe.skipIf(EMPTY)('RecordScene (spec §18.4.3 T7b)', () => {
     const text = plain(drill.querySelector('#record')?.textContent);
     expect(english(drill.querySelector('#record'))).toContain(' · a Drill');
     expect(text).toContain(plain(rec.en.leadDrill.replace('{min}', '5').replace('{sec}', '31')));
-    expect(text).toContain(plain(rec.vi.leadDrill.replace('{min}', '5').replace('{sec}', '31')));
+    expect(text).toContain(plain(rec.zh.leadDrill.replace('{min}', '5').replace('{sec}', '31')));
     expect(text).not.toContain('a real vault ·');
     const vault = plain(sceneOf((w) => (w.drill = false)).querySelector('#record')?.textContent);
     expect(vault).toContain(plain(rec.en.lead.replace('{min}', '5').replace('{sec}', '31')));
@@ -131,7 +133,7 @@ describe.skipIf(EMPTY)('RecordScene (spec §18.4.3 T7b)', () => {
     const { container } = renderWithProviders(<RecordLink />);
     const a = container.querySelector('a[href="#record"]');
     expect(a?.querySelector('.say-en')?.textContent).toBe(rec.en.link);
-    expect(a?.querySelector('.say-vi')?.textContent).toBe(rec.vi.link);
+    expect(a?.querySelector('.say-zh')?.textContent).toBe(rec.zh.link);
   });
 
   it('replays by CSS alone, only as the :target and without a reduced-motion preference', () => {

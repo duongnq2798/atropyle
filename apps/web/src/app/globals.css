@@ -319,6 +319,13 @@
   --tw-tracking: 0;
   letter-spacing: 0;
 }
+/* A Chinese heading breaks between phrases, never inside a word ("加密 / 资产", not "加 / 密资产"): only at its
+   punctuation and at the U+200B its message marks between words (phrases() in src/i18n/core.ts). A run that still
+   cannot fit breaks anywhere rather than cross the screen. */
+:root:lang(zh) :is(h1, h2) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 
 /*
  * The voices (spec §18.2 rule 7, §18.4.2 Task 1).

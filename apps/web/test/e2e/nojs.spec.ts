@@ -55,14 +55,14 @@ async function expectHome(page: Page): Promise<void> {
   await expectSeen(main.locator('a[href="/create/#drill"]').first());
   await expectSeen(main.locator('a[href="/proof/"]').first());
   await expectSeen(main.getByTestId('hero-door').locator('a[href="/verify/"]'));
-  // The numbers under the hero, server text: English shown, Vietnamese hidden.
+  // The numbers under the hero, server text: English shown, Chinese hidden.
   const facts = main.getByTestId('home-numbers');
   await expectSeen(facts.getByText(/^Your tokens stay in your wallet/));
   // The e2e build is DeWEB: without JavaScript the live fact stays text (ExternalLink, Quyết định 16). A regex reads
   // the raw text, and story.messages.ts glues "X Layer" and "since {date}" with no-break spaces: \s matches them.
   await expectSeen(facts.getByText(/^Live on X\sLayer mainnet since\s\d{1,2} [A-Z][a-z]{2} \d{4}$/));
   await expectSeen(facts.locator('a[href="/proof/"]'));
-  await expect(facts.locator('.say-vi').first()).toBeHidden();
+  await expect(facts.locator('.say-zh').first()).toBeHidden();
   // Ask the circuit without JavaScript (spec §18.4.3 Task 5′): native radios, and :has() lights and answers.
   await expectSeen(main.locator('.ask-answer [data-for="a"]'));
   await expect(main.locator('.ask-answer [data-for="s"]')).toBeHidden();
@@ -82,10 +82,10 @@ async function expectHome(page: Page): Promise<void> {
   }
   await expect(stage.locator('input[value="recover"]')).toBeDisabled();
   await expect(stage.getByTestId('home-stage-beat-0')).toBeDisabled();
-  // The story after the stage (7C T7a): server HTML, English shown and Vietnamese hidden, every way on a link.
+  // The story after the stage (7C T7a): server HTML, English shown and Chinese hidden, every way on a link.
   await expectSeen(main.getByTestId('home-quiet1').locator('.say-en'));
-  await expect(main.getByTestId('home-quiet1').locator('.say-vi')).toBeHidden();
-  await expectSeen(main.locator('#trust .trust-cases .say-en'));
+  await expect(main.getByTestId('home-quiet1').locator('.say-zh')).toBeHidden();
+  await expectSeen(main.locator('#trust .trust-cases').getByText('67,108,864'));
   await expectSeen(main.locator('#trust a[href="/proof/#limits"]'));
   await expectSeen(main.getByTestId('home-agent-transcript').getByText('atropyle_prepare_create_vault'));
   await expectSeen(main.getByTestId('home-agent-install'));
@@ -192,7 +192,7 @@ test('the record reads without JavaScript: its final frame, and its replay by CS
   const scene = page.locator('#record');
   await expectSeen(scene.getByRole('heading', { level: 2, name: 'One life, on the record' }));
   // The final frame is the HTML: the payment's block and chain time, three beats, the closing line.
-  await expectSeen(scene.getByTestId('record-block').locator('.say-en').getByText('77,144,967'));
+  await expectSeen(scene.getByTestId('record-block').getByText('77,144,967'));
   await expectSeen(scene.getByTestId('record-clock').getByText('01:00:03'));
   for (const key of ['owner', 'alarm', 'paid']) await expectSeen(scene.getByTestId(`record-beat-${key}`));
   await expectSeen(scene.getByTestId('record-beat-paid').locator('[data-untrusted]'));
@@ -206,7 +206,7 @@ test('the record reads without JavaScript: its final frame, and its replay by CS
   // With a reduced-motion preference the final frame stays, at once.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(() => countAnimation(page)).toBe('none');
-  await expectSeen(scene.getByTestId('record-block').locator('.say-en').getByText('77,144,967'));
+  await expectSeen(scene.getByTestId('record-block').getByText('77,144,967'));
   await expectFrame(page);
 });
 

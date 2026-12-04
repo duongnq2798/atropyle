@@ -7,7 +7,8 @@ export const AXE_TAGS: readonly string[] = ['wcag2a', 'wcag2aa', 'wcag21a', 'wca
 
 /** The stored theme choices the tests use: `light` is vellum (the default), `dark` is night (spec §18.4.1). */
 export type E2ETheme = 'dark' | 'light';
-export type E2ELang = 'en' | 'zh' | 'vi';
+/** The languages of the site: Vietnamese came off it on 5 Dec 2026 (SITE_LANGS in src/i18n/core.ts). */
+export type E2ELang = 'en' | 'zh';
 
 /**
  * Waits until every animation that can end has ended. Loops (the thread pulse) never end, and an animation on a

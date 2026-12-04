@@ -105,7 +105,7 @@ test('stopping the alerts moves the focus to the title that says it worked', asy
 const REVIEW: readonly Shot[] = [
   { theme: 'light', lang: 'en', width: 1440 },
   { theme: 'light', lang: 'en', width: 768 },
-  { theme: 'light', lang: 'vi', width: 390 },
+  { theme: 'light', lang: 'zh', width: 390 },
   { theme: 'dark', lang: 'en', width: 390 },
 ];
 

@@ -7,11 +7,11 @@ export interface Shot {
   width: number;
 }
 
-/** Ruling R18.13: three shots per screen, all in night: English at 1440 and 390 px, Vietnamese at 390 px. */
+/** Ruling R18.13: three shots per screen, all in night: English at 1440 and 390 px, Chinese at 390 px. */
 export const SCREEN_MATRIX: readonly Shot[] = [
   { theme: 'dark', lang: 'en', width: 1440 },
   { theme: 'dark', lang: 'en', width: 390 },
-  { theme: 'dark', lang: 'vi', width: 390 },
+  { theme: 'dark', lang: 'zh', width: 390 },
 ];
 
 /** The same three in vellum, only for a vellum surface (the heir letter, a printed page). */
@@ -23,7 +23,7 @@ export const VELLUM_MATRIX: readonly Shot[] = SCREEN_MATRIX.map((s): Shot => ({ 
  * change as seldom as possible: every change is a reload.
  */
 export const FULL_MATRIX: readonly Shot[] = (['dark', 'light'] as const).flatMap((theme, t) =>
-  (t === 0 ? (['en', 'vi'] as const) : (['vi', 'en'] as const)).flatMap((lang) =>
+  (t === 0 ? (['en', 'zh'] as const) : (['zh', 'en'] as const)).flatMap((lang) =>
     [1440, 768, 390].map((width): Shot => ({ theme, lang, width })),
   ),
 );
