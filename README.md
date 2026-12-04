@@ -5,7 +5,7 @@
   <img src="docs/assets/hero-light.svg" alt="Atropyle. Not a promise. A circuit. The real policy circuit, 196 NAND gates and 3 latches in 39 layers, weaving in until its release pin opens." width="100%">
 </picture>
 
-[atropyle.xyz](https://atropyle.xyz/) · [Run the proof](https://atropyle.xyz/proof/) · [@atropyle on X](https://x.com/atropyle) · [简体中文](README.zh-CN.md)
+[atropyle.xyz](https://atropyle.xyz/) · [Watch the film (2:45)](https://youtu.be/Yw0WbsHNSS4) · [Run the proof](https://atropyle.xyz/proof/) · [@atropyle on X](https://x.com/atropyle) · [简体中文](README.zh-CN.md)
 
 **The chain never finds out that you died.**
 
@@ -272,7 +272,7 @@ The deployer, the treasury, the keeper and the Drill owner are team wallets, lis
 - **A Drill expires after 7 days.** After that, every transaction to it reverts; reads still work.
 - **The OKX Agentic Wallet path is not tested end to end** ([`packages/cli/README.md`](packages/cli/README.md)).
 - **The keeper is a convenience.** `poke()` and `distribute()` are permissionless: anyone can call them, from any wallet ([`SECURITY.md`](SECURITY.md#if-atropyle-disappears)). The keeper in [`apps/backend`](apps/backend) only pays the gas for them.
-- **Still to do.** The source verification on OKLink, a builder code (`builderCode` is `null` in [`deployments/xlayer.json`](deployments/xlayer.json)), the DeWEB copy of the site, and the listing of the MCP server in the MCP registry ([`server.json`](server.json)).
+- **Still to do.** The source verification on OKLink, a builder code (`builderCode` is `null` in [`deployments/xlayer.json`](deployments/xlayer.json)), and the listing of the MCP server in the MCP registry ([`server.json`](server.json)).
 
 ## Repository layout
 
