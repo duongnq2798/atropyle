@@ -162,14 +162,19 @@
    family in src/fonts/files (Fontsource 5.3.0) against Times New Roman and Arial (next's own fallback fonts), and
    against Courier New for the mono face (0.6 em advance, from next's bundled capsize metrics). Each face then names
    metric-compatible aliases for Linux and Chrome OS. test/unit/font-fallback.test.ts recomputes every value from the
-   files and fails on any drift. */
+   files and fails on any drift.
+   Fraunces is variable, and next/font measures its default instance: weight 900 at optical size 9, its widest. The
+   headings render at weight 400 with the optical size of their font size, which is up to 19 % narrower: sized for the
+   default, the fallback set the home page's H1 on four lines at 1440 px where Fraunces sets three, and the swap moved
+   the hero up by one line (CLS 0.053). So this face is measured at weight 400, optical size 64: the H1 at its 4rem
+   cap. */
 @font-face {
   font-family: "Atropyle Fraunces Fallback";
   src: local("Times New Roman"), local("Liberation Serif"), local("Tinos");
-  ascent-override: 76.84%;
-  descent-override: 20.04%;
+  ascent-override: 91.46%;
+  descent-override: 23.85%;
   line-gap-override: 0%;
-  size-adjust: 127.27%;
+  size-adjust: 106.93%;
 }
 @font-face {
   font-family: "Atropyle Inter Fallback";
