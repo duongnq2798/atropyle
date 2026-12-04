@@ -45,6 +45,9 @@ function main(): void {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   cpSync(webOutOf(ROOT), out, { recursive: true });
+  // The film (apps/web/public/film/, 13 MB) plays from the vercel build only: DeWEB caps a file at 8.4 MB (site-files.ts
+  // LIMITS), so its build shows the poster and links the film on YouTube (apps/web/src/home/film.tsx).
+  if (args.target === 'deweb') rmSync(join(out, 'film'), { recursive: true, force: true });
   if (docs) {
     npm(['run', 'build', '-w', 'apps/docs'], docsEnv(args.target, process.env));
     cpSync(join(ROOT, 'apps', 'docs', 'dist'), join(out, 'docs'), { recursive: true });

@@ -6,6 +6,7 @@ import { GEOMETRY_FILE } from '../../scripts/lib/netlist-layout';
 import { XLAYER_EXPLORER } from '../../src/config/env';
 import { MAINNET_FACTORY, MAINNET_SINCE } from '../../src/config/facts';
 import witnessFile from '../../src/content/witness.json';
+import { FILM_CAPTIONS, FILM_POSTER, FILM_SRC, FILM_YOUTUBE } from '../../src/home/film-src';
 import { CIRCUIT } from '../../src/home/hero-circuit';
 import { ASK } from '../../src/home/impl/ask-calls';
 import { DEPTHS, NODES, THREAD, WIRE_V, WIRES } from '../../src/home/netlist-geometry';
@@ -72,6 +73,14 @@ const T7B_GZIP = 6_600;
  */
 const PLAIN_GZIP = 3_800;
 /**
+ * The film under the three numbers (src/home/film.tsx): its title and line in both languages, and the browser's own
+ * player on vercel or the poster and the pending YouTube link on DeWEB, in the DOM and in Next's payload. Measured on
+ * 4 Dec 2026 on the builds of feat/home-film: without the band's DOM, index.html drops 329 B gzip on vercel (39,523 to
+ * 39,194) and 388 B on deweb (38,730 to 38,342); its copy in the payload stays. A build over it trims words or markup,
+ * never this number.
+ */
+const FILM_GZIP = 700;
+/**
  * The committed witness, read as unknown: `{}` (src/home/witness.ts, "no record") builds too, and the page then has
  * no scene and no hero link. Both builds read X Layer mainnet, the witness's own chain.
  */
@@ -130,7 +139,7 @@ for (const target of ['vercel', 'deweb'] as const) {
           `T7a and T7b +${gz - MERGE_GZIP[target] - T6_GZIP}); ` +
           `the weave's two copies ${apart} B apart (gzip reaches 32 768 B back)`,
       );
-      expect(gz).toBeLessThanOrEqual(MERGE_GZIP[target] + T6_GZIP + T7A_GZIP + T7B_GZIP + PLAIN_GZIP);
+      expect(gz).toBeLessThanOrEqual(MERGE_GZIP[target] + T6_GZIP + T7A_GZIP + T7B_GZIP + PLAIN_GZIP + FILM_GZIP);
     });
 
     it('asks the circuit without JavaScript: three native radios, three answers, the wires split by value', () => {
@@ -184,6 +193,39 @@ for (const target of ['vercel', 'deweb'] as const) {
         // DeWEB: text until mount, no external href in the HTML (Quyết định 16, html-purity.test.ts).
         expect(strip).not.toContain(factory);
         expect(strip).toContain('data-external="pending"');
+      }
+    });
+
+    it('shows the film under the three numbers: played from the site on vercel, its poster and a YouTube link on DeWEB', () => {
+      const page = html();
+      const main = page.slice(page.indexOf('<main'));
+      const at = main.indexOf('data-testid="home-film"');
+      expect(at).toBeGreaterThan(main.indexOf('data-testid="home-numbers"'));
+      expect(at).toBeLessThan(main.indexOf('class="story"'));
+      const film = main.slice(main.lastIndexOf('<section', at), main.indexOf('</section>', at) + 10);
+      const text = textOf(film).replace(/\s/g, ' ');
+      for (const lang of ['en', 'vi'] as const) {
+        expect(text, lang).toContain(story[lang].filmTitle.replace(/\s/g, ' '));
+        expect(text, lang).toContain(story[lang].filmSay.replace(/\s/g, ' '));
+      }
+      if (target === 'vercel') {
+        const video = /<video[^>]*>/.exec(film)?.[0] ?? '';
+        // Nothing loads before the reader presses play: no autoplay, no preload, and the browser's own controls.
+        expect(video).toContain('preload="none"');
+        expect(video).toContain('controls=""');
+        expect(video).not.toContain('autoplay');
+        expect(video).toContain(`poster="${FILM_POSTER}"`);
+        expect(film).toContain(`<source src="${FILM_SRC}" type="video/mp4"/>`);
+        expect(film).toMatch(
+          new RegExp(`<track kind="captions" src="${FILM_CAPTIONS}" srcLang="en" label="English" default=""/>`, 'i'),
+        );
+        expect(film).not.toContain(FILM_YOUTUBE);
+      } else {
+        expect(film).not.toContain('<video');
+        expect(film).not.toContain(FILM_SRC);
+        expect(film).not.toContain(FILM_YOUTUBE);
+        expect(film).toContain(`src="${FILM_POSTER}"`);
+        expect(film).toContain('data-external="pending"');
       }
     });
 

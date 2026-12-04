@@ -1188,3 +1188,23 @@ test('screens of the story after the stage, for the design review', async ({ pag
   }
   await setStoredTheme(page, 'dark');
 });
+
+test('the film sits under the three numbers: on DeWEB its poster, and the link to YouTube once the page runs', async ({
+  page,
+  state,
+}) => {
+  await page.goto(state.siteUrl);
+  const film = page.getByTestId('home-film');
+  await expect(film.getByRole('heading', { level: 2 })).toBeVisible();
+  // DeWEB prints the link as text until the page mounts (ExternalLink), then links the film on YouTube.
+  await expect(film.locator('a[target="_blank"]')).toHaveAttribute('href', 'https://youtu.be/Yw0WbsHNSS4');
+  await expect(film.locator('video')).toHaveCount(0);
+  const poster = film.locator('img');
+  await poster.scrollIntoViewIfNeeded();
+  await expect.poll(() => poster.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(1280);
+  const numbers = await page.getByTestId('home-numbers').boundingBox();
+  const box = await film.boundingBox();
+  if (numbers === null || box === null) throw new Error('the numbers or the film are not laid out');
+  expect(box.y).toBeGreaterThanOrEqual(numbers.y + numbers.height - 1);
+  await expectAccessible(page);
+});
