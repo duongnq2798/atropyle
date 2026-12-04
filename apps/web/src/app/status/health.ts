@@ -1,5 +1,5 @@
 import type { HealthResponse } from '@/api/types';
-import type { Lang } from '@/i18n/core';
+import { intlLocale, type Lang } from '@/i18n/core';
 
 export const INDEXER_STALE_SEC = 300;
 export const INDEXER_LAG_BLOCKS = 100;
@@ -63,9 +63,7 @@ export function formatAge(sec: number, lang: Lang): string {
         : sec < 86_400
           ? [Math.floor(sec / 3600), 'hour']
           : [Math.floor(sec / 86_400), 'day'];
-  return new Intl.NumberFormat(lang === 'vi' ? 'vi-VN' : 'en-US', { style: 'unit', unit, unitDisplay: 'long' }).format(
-    value,
-  );
+  return new Intl.NumberFormat(intlLocale(lang), { style: 'unit', unit, unitDisplay: 'long' }).format(value);
 }
 
 const none = (id: HealthId): HealthRow => ({

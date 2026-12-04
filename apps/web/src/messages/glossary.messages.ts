@@ -40,4 +40,20 @@ export const messages = defineMessages(
     xlayer: 'X Layer',
     xlayerDef: 'Mạng công khai nơi kế hoạch được lưu. Ai cũng tra được những gì xảy ra trên đó.',
   },
+  {
+    title: '这封信里的词',
+    open: '“{term}”是什么意思',
+    vault: '金库',
+    vaultDef:
+      '一份继承计划，保存在 X Layer 上。它本身不存放任何东西：资产一直留在所有者的钱包里，直到规则把它们交出去。',
+    checkIn: '签到',
+    checkInDef: '所有者告诉它“我还在”。每签到一次，时钟就重新开始。',
+    alarm: '警报',
+    alarmDef: '所有者没有按时签到时拉响：在计划交给继承人之前，这是最后一段可以回应的时间。',
+    guardian: '守护人',
+    guardianDef:
+      '所有者信任、可以替他确认的人。足够多的守护人一起，可以确认所有者已经离世；如果所有者丢了钱包，也可以把他的资产转到新钱包。',
+    xlayer: 'X Layer',
+    xlayerDef: '保存这份计划的公共网络。那里发生的一切，任何人都可以查到。',
+  },
 );

@@ -20,4 +20,10 @@ export const messages = defineMessages(
     openVault: 'Mở vault',
     verifyVault: glue('Kiểm~chứng vault'),
   },
+  {
+    didYouMean: '你要找的是这个页面吗？',
+    looksLikeVault: '这个地址看起来是一个金库。要改为打开它吗？',
+    openVault: '打开金库',
+    verifyVault: '验证金库',
+  },
 );

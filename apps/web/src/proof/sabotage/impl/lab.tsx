@@ -10,7 +10,7 @@ import { formatCount } from '@/lib/count';
 import { cssVar, parseHexColor, type Rgb } from '@/lib/css-color';
 import { messages as labels, STATE_KEY } from '@/messages/labels.messages';
 import { messages as proof } from '@/messages/proof.messages';
-import { messages, VI_STORIES } from '@/messages/sabotage.messages';
+import { messages, VI_STORIES, ZH_STORIES } from '@/messages/sabotage.messages';
 import { messages as shellMessages } from '@/messages/sabotage-shell.messages';
 import { messages as xray } from '@/messages/xray.messages';
 import { SabotageFigure } from '@/netlist/sabotage-figure';
@@ -368,7 +368,8 @@ const CODE_STATE = ['active', 'grace', null, 'recovery', null, 'releasedInherit'
  * package's own sentence, which the worker sent (storyOf).
  */
 export function storyText(lang: Lang, cx: Counterexample, english: string): string {
-  return lang === 'en' ? english : VI_STORIES[cx.story];
+  if (lang === 'en') return english;
+  return (lang === 'zh' ? ZH_STORIES : VI_STORIES)[cx.story];
 }
 
 function StateChip({ code }: { code: number }) {

@@ -37,11 +37,18 @@ function visibleText(html: string): string {
  */
 const LEDGER_UNTRUSTED = /<bdi data-untrusted=""[^>]*class="voice-ledger"[^>]*>([^<]*)<\/bdi>/g;
 
+/**
+ * Text in Simplified Chinese: the hidden Chinese copy a server component writes (src/i18n/say.tsx) and the name 中文
+ * on the language switch. No Chinese face is self-hosted: the system's own draws it (src/app/globals.css,
+ * :root:lang(zh)), so the self-hosted faces need not.
+ */
+const CHINESE = /<(\w+)\b[^>]*\blang="zh-CN"[^>]*>[^<]*<\/\1>/g;
+
 /** The page's own text, and the chain's text set in the Ledger voice, each with the faces it can be drawn in. */
 function missingIn(html: string): string[] {
   const ledger = [...html.matchAll(LEDGER_UNTRUSTED)].map((m) => m[1]).join(' ');
   return [
-    ...missingGlyphs(visibleText(html.replace(LEDGER_UNTRUSTED, ' '))),
+    ...missingGlyphs(visibleText(html.replace(LEDGER_UNTRUSTED, ' ').replace(CHINESE, ' '))),
     ...missingGlyphs(visibleText(ledger), 'jetbrains-mono'),
   ];
 }

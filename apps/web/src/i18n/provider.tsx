@@ -3,7 +3,7 @@
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useState } from 'react';
 import { useKV } from '@/lib/kv';
 import { KEYS } from '@/lib/store';
-import { detectLang, type Lang, type Messages, type Params, translate } from './core';
+import { detectLang, type Lang, langTag, type Messages, type Params, translate } from './core';
 
 export interface LangValue {
   lang: Lang;
@@ -24,7 +24,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   }, [kv]);
 
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = langTag(lang);
   }, [lang]);
 
   const setLang = useCallback(

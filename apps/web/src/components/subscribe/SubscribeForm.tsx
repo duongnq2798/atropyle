@@ -6,10 +6,9 @@ import { type FormEvent, type JSX, type ReactNode, useEffect, useId, useRef, use
 import { flushSync } from 'react-dom';
 import { apiErrorCode } from '@/api/errors';
 import { useSubscribe } from '@/api/hooks';
-import type { OkResponse, SubscribeRequest } from '@/api/types';
+import type { Lang as MailLang, OkResponse, SubscribeRequest } from '@/api/types';
 import { useSdk } from '@/chain/use-sdk';
 import { IS_VERCEL } from '@/config/env';
-import type { Lang } from '@/i18n/core';
 import { useLang, useT } from '@/i18n/provider';
 import { cn } from '@/lib/cn';
 import { messages } from '@/messages/subscribe.messages';
@@ -62,7 +61,11 @@ type Mode = 'form' | 'done' | 'hosted-only';
 /** What each role is sent, as the backend's notices are (apps/backend/src/tick/notices.ts and the reminders). */
 const ROLE_LINE = { owner: 'roleOwner', guardian: 'roleGuardian', heir: 'roleHeir' } as const;
 
-const LANGS: readonly { value: Lang; label: 'langEn' | 'langVi' }[] = [
+/**
+ * The languages of the alert emails (apps/backend): English and Vietnamese. A reader of the Chinese site is offered
+ * English first.
+ */
+const LANGS: readonly { value: MailLang; label: 'langEn' | 'langVi' }[] = [
   { value: 'en', label: 'langEn' },
   { value: 'vi', label: 'langVi' },
 ];
@@ -194,11 +197,11 @@ export function HostedFormView({ vault, role, compact = false, sub }: HostedForm
   const sending = useRef(false);
   const [email, setEmail] = useState('');
   // null follows the page's language, which LangProvider sets only after mount (the static HTML is English).
-  const [chosen, setChosen] = useState<Lang | null>(null);
+  const [chosen, setChosen] = useState<MailLang | null>(null);
   const [invalid, setInvalid] = useState(false);
   // `n` keys the spoken node, so the same words said twice are heard twice.
   const [said, setSaid] = useState({ n: 0, text: '' });
-  const mailLang = chosen ?? lang;
+  const mailLang: MailLang = chosen ?? (lang === 'vi' ? 'vi' : 'en');
   const done = sub.isSuccess;
   // The same sentence the live region says, with the address set apart, so a typo in it shows at a glance.
   const [helpBefore, helpAfter = ''] = t('checkInboxHelp', { email: SLOT }).split(SLOT);

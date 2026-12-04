@@ -23,4 +23,13 @@ export const messages = defineMessages(
       'Trace của một giao\u00a0dịch đến từ một node do bên vận\u00a0hành khác chạy, ngoài các node X\u00a0Layer mà bản site này được phát\u00a0hành cùng, nên chưa có gì được hỏi. Hãy bật kiểm\u00a0chéo ở trang Trạng\u00a0thái để hỏi node đó.',
     openCrossCheck: 'Mở phần kiểm\u00a0chéo',
   },
+  {
+    title: '电路做了什么决定',
+    loading: '正在从 X Layer 读取这笔交易及其执行轨迹…',
+    copyTx: '复制交易哈希',
+    failed: '决策透视未能加载。请检查网络连接，然后重试。',
+    needsCrossCheck:
+      '交易的执行轨迹来自另一家运营方运行的节点，不在本站这份副本发布时附带的 X Layer 节点之列，所以还没有向它查询。请在“状态”页面开启交叉核验，再向它查询。',
+    openCrossCheck: '打开交叉核验',
+  },
 );

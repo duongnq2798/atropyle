@@ -18,9 +18,15 @@ const mods = (import.meta as ImportMeta & { glob: EagerGlob }).glob<{ messages: 
   '../../src/**/*.messages.ts',
   { eager: true },
 );
-const strings = Object.entries(mods).flatMap(([file, mod]) =>
-  (['en', 'vi'] as const).flatMap((lang) => flatten(mod.messages[lang], `${file.replace(/^.*\//, '')} ${lang}`)),
-);
+/**
+ * English and Vietnamese only. Chinese is drawn by the system's own Simplified Chinese faces (src/app/globals.css,
+ * :root:lang(zh)), and so is the name 中文 on the language switch, in every language.
+ */
+const strings = Object.entries(mods)
+  .flatMap(([file, mod]) =>
+    (['en', 'vi'] as const).flatMap((lang) => flatten(mod.messages[lang], `${file.replace(/^.*\//, '')} ${lang}`)),
+  )
+  .filter(([path]) => !/^ui\.messages\.ts (en|vi)\.langZh$/.test(path));
 
 describe('the self-hosted fonts draw every message', () => {
   it('opens the three families', () => {

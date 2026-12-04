@@ -7,7 +7,7 @@ import { LangProvider, useLang, useT } from '../../src/i18n/provider';
 import { KVProvider } from '../../src/lib/kv';
 import { KEYS, type KV, memoryKV } from '../../src/lib/store';
 
-const m = defineMessages({ hi: 'Hello {name}' }, { hi: 'Xin chào {name}' });
+const m = defineMessages({ hi: 'Hello {name}' }, { hi: 'Xin chào {name}' }, { hi: '你好，{name}' });
 
 function wrap(kv: KV) {
   return ({ children }: { children: ReactNode }) => (
@@ -40,6 +40,14 @@ describe('LangProvider', () => {
     render(<Greeting />, { wrapper: wrap(kv) });
     await waitFor(() => expect(screen.getByText('Xin chào An')).toBeTruthy());
     expect(document.documentElement.lang).toBe('vi');
+  });
+
+  it('marks Chinese as zh-CN on <html>, so the browser picks a Simplified Chinese face', async () => {
+    const kv = memoryKV();
+    kv.set(KEYS.lang, 'zh');
+    render(<Greeting />, { wrapper: wrap(kv) });
+    await waitFor(() => expect(screen.getByText('你好，An')).toBeTruthy());
+    expect(document.documentElement.lang).toBe('zh-CN');
   });
 
   it('prerenders English even when another language is stored (the static HTML)', () => {

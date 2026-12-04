@@ -1,4 +1,4 @@
-import type { Lang } from '@/i18n/core';
+import { intlLocale, type Lang } from '@/i18n/core';
 
 /** Units of a rough duration, largest first; a month is 30 days and a year 365, as people count ahead. */
 const ROUGH = [
@@ -18,7 +18,7 @@ const ROUGH = [
 export function roughDuration(seconds: number | bigint, lang: Lang): string {
   const s = Math.max(0, Number(seconds));
   const [unit, n] = ROUGH.find(([, n]) => s >= 2 * n) ?? ROUGH[ROUGH.length - 1];
-  return new Intl.NumberFormat(lang === 'vi' ? 'vi-VN' : 'en', { style: 'unit', unit, unitDisplay: 'long' }).format(
+  return new Intl.NumberFormat(intlLocale(lang, 'en'), { style: 'unit', unit, unitDisplay: 'long' }).format(
     Math.round(s / n),
   );
 }
@@ -30,7 +30,7 @@ export function roughDuration(seconds: number | bigint, lang: Lang): string {
  */
 export function chainDate(ts: bigint, lang: Lang, withTime: boolean): string {
   const d = new Date(Number(ts) * 1000);
-  const locale = lang === 'vi' ? 'vi-VN' : 'en-GB';
+  const locale = intlLocale(lang, 'en-GB');
   const date = new Intl.DateTimeFormat(locale, {
     timeZone: 'UTC',
     day: 'numeric',

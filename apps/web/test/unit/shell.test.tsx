@@ -136,7 +136,7 @@ describe('settings', () => {
       </>,
     );
     const radios = screen.getAllByRole('radio');
-    expect(radios.length).toBe(5);
+    expect(radios.length).toBe(6);
     for (const r of radios) {
       expect(r.closest('label')?.className, r.getAttribute('value') ?? '').toContain(
         'has-checked:ring-1 has-checked:ring-line-strong',
@@ -262,7 +262,7 @@ describe('pages', () => {
     const { container } = renderWithProviders(<NumbersBand span={331} />);
     const english = (el: Element) => {
       const c = el.cloneNode(true) as HTMLElement;
-      for (const vi of c.querySelectorAll('.say-vi')) vi.remove();
+      for (const other of c.querySelectorAll('.say-vi, .say-zh')) other.remove();
       return spoken(c.textContent);
     };
     const items = [...container.querySelectorAll('[data-testid="home-numbers"] li')];

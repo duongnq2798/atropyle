@@ -94,6 +94,36 @@ export const messages = defineMessages(
       'Ngày {date} vault đã được trao cho ví\u00a0khôi\u00a0phục do các người\u00a0giám\u00a0hộ chọn. Vault không phủ tài\u00a0sản nào, nên không có gì để chuyển.',
     guestExpired: 'Drill này đã hết\u00a0hạn vào {date}. Không còn gì xảy\u00a0ra được nữa.',
   },
+  {
+    ownerActive: '一切安好。你上次签到是在 {date}。在 {until} 之前再签到一次，一切照旧。',
+    ownerLate: '你自 {since} 起就没有签到。从 {date} 起，任何人都可以拉响警报；现在签到，一切照旧。',
+    ownerGrace: '警报已于 {date} 拉响。在 {until} 之前签到即可取消，否则你的继承人就可以收到这些资产。',
+    ownerDue: '取消警报的期限已于 {date} 结束。',
+    ownerRecovery: '你的守护人已于 {date} 发起恢复。如果你还在，请在 {until} 之前签到，阻止这次恢复。',
+    ownerRecoveryDue: '阻止恢复的期限已于 {date} 结束。',
+    ownerReleasedInherit: '金库已于 {date} 释放给你的继承人。现在任何人都可以把资产交到他们手中。',
+    ownerReleasedRecover: '金库已于 {date} 释放给你的守护人选定的恢复钱包。现在任何人都可以把资产送到那里。',
+    ownerReleasedInheritDone: '金库已于 {date} 释放给你的继承人，资产也已经交到他们手中。',
+    ownerReleasedRecoverDone: '金库已于 {date} 释放给你的守护人选定的恢复钱包，资产也已经送到那里。',
+    ownerReleasedInheritEmpty: '金库已于 {date} 释放给你的继承人。它没有覆盖任何资产，所以没有需要交付的东西。',
+    ownerReleasedRecoverEmpty:
+      '金库已于 {date} 释放给你的守护人选定的恢复钱包。它没有覆盖任何资产，所以没有需要交付的东西。',
+    ownerExpired: '这次演练已于 {date} 过期，之后不会再发生任何事。',
+    guestActive: '一切安好。所有者上次签到是在 {date}。在 {until} 之前，没有人能拉响警报，继承人也拿不到任何东西。',
+    guestLate: '所有者自 {since} 起就没有签到。从 {date} 起，任何人都可以拉响警报。',
+    guestGrace: '警报已于 {date} 拉响。如果所有者在 {until} 之前没有签到，继承人就可以收到这些资产。',
+    guestDue: '取消警报的期限已于 {date} 结束。',
+    guestRecovery: '守护人已于 {date} 发起恢复。所有者只要在 {until} 之前签到，就能阻止这次恢复。',
+    guestRecoveryDue: '阻止恢复的期限已于 {date} 结束。',
+    guestReleasedInherit: '金库已于 {date} 释放给继承人。现在任何人都可以把资产交到他们手中。',
+    guestReleasedRecover: '金库已于 {date} 释放给守护人选定的恢复钱包。现在任何人都可以把资产送到那里。',
+    guestReleasedInheritDone: '金库已于 {date} 释放给继承人，资产也已经交到他们手中。',
+    guestReleasedRecoverDone: '金库已于 {date} 释放给守护人选定的恢复钱包，资产也已经送到那里。',
+    guestReleasedInheritEmpty: '金库已于 {date} 释放给继承人。它没有覆盖任何资产，所以没有需要交付的东西。',
+    guestReleasedRecoverEmpty:
+      '金库已于 {date} 释放给守护人选定的恢复钱包。它没有覆盖任何资产，所以没有需要交付的东西。',
+    guestExpired: '这次演练已于 {date} 过期，之后不会再发生任何事。',
+  },
 );
 
 export type StandingKey = keyof typeof messages.en;

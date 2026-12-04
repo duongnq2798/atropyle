@@ -7,7 +7,7 @@ export const AXE_TAGS: readonly string[] = ['wcag2a', 'wcag2aa', 'wcag21a', 'wca
 
 /** The stored theme choices the tests use: `light` is vellum (the default), `dark` is night (spec §18.4.1). */
 export type E2ETheme = 'dark' | 'light';
-export type E2ELang = 'en' | 'vi';
+export type E2ELang = 'en' | 'zh' | 'vi';
 
 /**
  * Waits until every animation that can end has ended. Loops (the thread pulse) never end, and an animation on a
@@ -74,7 +74,7 @@ export async function setStoredTheme(page: Page, theme: E2ETheme): Promise<void>
 export async function setStoredLang(page: Page, lang: E2ELang): Promise<void> {
   await page.evaluate(([key, value]) => window.localStorage.setItem(key, value), [KEYS.lang, lang] as const);
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('lang', lang);
+  await expect(page.locator('html')).toHaveAttribute('lang', lang === 'zh' ? 'zh-CN' : lang);
 }
 
 /**

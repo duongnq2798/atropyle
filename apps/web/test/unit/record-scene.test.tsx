@@ -18,7 +18,7 @@ const plain = (s: string | null | undefined) => (s ?? '').replaceAll(' ', ' ');
 /** What an English reader reads of `el`: its Vietnamese copies (Say, ByLang) removed. */
 function english(el: Element | null | undefined): string {
   const c = el?.cloneNode(true) as HTMLElement | undefined;
-  for (const vi of c?.querySelectorAll('.say-vi') ?? []) vi.remove();
+  for (const other of c?.querySelectorAll('.say-vi, .say-zh') ?? []) other.remove();
   return plain(c?.textContent);
 }
 

@@ -81,6 +81,13 @@ const PLAIN_GZIP = 3_800;
  */
 const FILM_GZIP = 700;
 /**
+ * Simplified Chinese, the third language: every Say of the home page writes a Chinese span too (src/i18n/say.tsx), in
+ * the DOM and in Next's payload, and the settings carry a third language. Measured on 4 Dec 2026 on the builds of
+ * feat/web-zh: 46,432 B gzip on vercel and 45,726 B on deweb, from about 39,500 and 38,700 B on main with the film.
+ * A build over it trims words or markup, never this number.
+ */
+const ZH_GZIP = 7_000;
+/**
  * The committed witness, read as unknown: `{}` (src/home/witness.ts, "no record") builds too, and the page then has
  * no scene and no hero link. Both builds read X Layer mainnet, the witness's own chain.
  */
@@ -139,7 +146,9 @@ for (const target of ['vercel', 'deweb'] as const) {
           `T7a and T7b +${gz - MERGE_GZIP[target] - T6_GZIP}); ` +
           `the weave's two copies ${apart} B apart (gzip reaches 32 768 B back)`,
       );
-      expect(gz).toBeLessThanOrEqual(MERGE_GZIP[target] + T6_GZIP + T7A_GZIP + T7B_GZIP + PLAIN_GZIP + FILM_GZIP);
+      expect(gz).toBeLessThanOrEqual(
+        MERGE_GZIP[target] + T6_GZIP + T7A_GZIP + T7B_GZIP + PLAIN_GZIP + FILM_GZIP + ZH_GZIP,
+      );
     });
 
     it('asks the circuit without JavaScript: three native radios, three answers, the wires split by value', () => {

@@ -4,8 +4,11 @@ import { fileURLToPath } from 'node:url';
 
 // Global Constraints of Plan 7A and spec §11: first-load JS of `/` and of every other route, and all JS of the site.
 // Ruling R23 set `/` to 200 kB and other routes to 240 kB: Next 16 + React 19 alone measure about 136 kB.
+// Simplified Chinese, the third language (src/i18n/core.ts), raised other routes to 247 kB: every message a route's
+// client code reads now carries a Chinese copy too, and /vault/, the route with the most words, measured 244.82 kB on
+// the vercel build of feat/web-zh (4 Dec 2026). `/` stays at 200 kB (198.11 kB): its story is in the HTML, not in JS.
 const HOME_LIMIT = '200 kB';
-const ROUTE_LIMIT = '240 kB';
+const ROUTE_LIMIT = '247 kB';
 // WOW Pick 2 raised the total from 900 to 920 kB: the Decision X-ray (/verify/#tx=) is a lazy chunk of about 11 kB
 // (its report, both languages, the policy program and the drawing's nodes) that no first load carries, and its
 // shared modules add a few copies (next.config.mjs, minChunkSize). The site measured 890.9 kB before it.
@@ -24,7 +27,11 @@ const ROUTE_LIMIT = '240 kB';
 // asset in sentences (a circuit NFT named for what it is) and the Drill and keeper explained, in both languages, in
 // src/messages/vault-plain.messages.ts, which only /vault/ loads. It adds about 1.35 kB (931.36 to 932.71 kB on
 // cb6418b); with the plain-words pages of #50, #51 and #52 the site measured 932.85 kB on 3 Dec 2026.
-const TOTAL_LIMIT = '933.5 kB';
+// Simplified Chinese raised it to 1012 kB: a Chinese copy of every message of the site (46 files, about 1,700
+// strings), in every chunk that carries the English and the Vietnamese. Ideographs are three bytes each in UTF-8 and
+// gzip shrinks them less than Latin text. The vercel build of feat/web-zh measured 1,010.25 kB on 4 Dec 2026, from
+// 932.85 kB on main.
+const TOTAL_LIMIT = '1012 kB';
 
 /**
  * The build to measure, relative to apps/web: out/ by default. CI also measures the vercel build of
