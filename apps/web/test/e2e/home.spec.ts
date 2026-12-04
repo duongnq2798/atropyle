@@ -204,11 +204,13 @@ test('only the checked chip wears the thread, as a filled ring and a tint; a hov
     const gold = await computed(page, 'var(--atro-thread)');
     const tint = await computed(page, 'color-mix(in oklab, var(--atro-thread) 12%, transparent)');
     const muted = await computed(page, 'var(--atro-ink-muted)');
-    // The ring costs width: in English the three chips must still share one row of the 644 px text column.
-    const tops = await page
+    // From 64rem the circuit panel is narrower than the three chips: one chip a row, all on one left edge, so the
+    // font swap never rewraps them (CLS 0).
+    const boxes = await page
       .locator('label.ask-chip > span')
-      .evaluateAll((s) => s.map((e) => e.getBoundingClientRect().top));
-    expect(new Set(tops).size, theme).toBe(1);
+      .evaluateAll((s) => s.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+    expect(new Set(boxes.map((b) => b.left)).size, theme).toBe(1);
+    expect(new Set(boxes.map((b) => b.top)).size, theme).toBe(3);
     // "If I keep checking in" is checked at load; the mouse rests on "If I go silent".
     await chip(page, 's').hover();
     await settle(page);
