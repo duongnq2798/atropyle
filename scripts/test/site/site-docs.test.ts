@@ -6,9 +6,11 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { DOCS_BASE_URL, ERROR_INFO, errorDocsUrl } from '../../../packages/sdk/src/index';
 import {
   DOCS_ORIGIN,
+  ERROR_GROUPS,
   errorAnchors,
   errorsPage,
   referencedDocsPaths,
+  SCHEMA_NOTES,
   SCHEMAS_DIR,
   writeSiteDocs,
 } from '../../lib/site-docs';
@@ -69,6 +71,30 @@ describe('the docs of the production site', () => {
     expect(paths.slice(2)).toEqual(schemas.map((f) => `docs/schemas/${f}`));
     for (const p of paths) expect(written, p).toContain(p);
     expect(errorAnchors()).toEqual(Object.keys(ERROR_INFO).map((code) => code.toLowerCase()));
+  });
+
+  it('says what every schema prints, and puts every error code but UNKNOWN in a named group, once', () => {
+    const schemas = readdirSync(SCHEMAS_DIR).filter((f) => f.endsWith('.json'));
+    expect(Object.keys(SCHEMA_NOTES).sort()).toEqual([...schemas].sort());
+    const home = readFileSync(join(out, 'docs', 'index.html'), 'utf8');
+    for (const f of schemas) expect(home, f).toContain(`<a href="schemas/${f}">${f}</a>`);
+    const grouped = ERROR_GROUPS.flatMap((g) => g.codes);
+    expect(new Set(grouped).size).toBe(grouped.length);
+    expect(Object.keys(ERROR_INFO).filter((c) => !grouped.includes(c))).toEqual(['UNKNOWN']);
+    for (const c of grouped) expect(Object.keys(ERROR_INFO), c).toContain(c);
+  });
+
+  it('serves its own fonts, so the pages load nothing from another origin', () => {
+    for (const f of ['fraunces', 'inter', 'mono']) {
+      expect(written).toContain(`docs/assets/fonts/${f}.woff2`);
+      expect(
+        readFileSync(join(out, 'docs', 'assets', 'fonts', `${f}.woff2`))
+          .subarray(0, 4)
+          .toString(),
+      ).toBe('wOF2');
+      expect(html).toContain(`url(/docs/assets/fonts/${f}.woff2)`);
+    }
+    expect(html).toContain("font-src 'self'");
   });
 
   it('refuses a schema whose $id is not under DOCS_BASE_URL', () => {
