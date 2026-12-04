@@ -1,6 +1,6 @@
 # Atropyle
 
-[atropyle.xyz](https://atropyle.xyz/) · [运行证明](https://atropyle.xyz/proof/) · [X 上的 @atropyle](https://x.com/atropyle) · [English](README.md)
+[atropyle.xyz](https://atropyle.xyz/) · [观看短片 (2:45)](https://youtu.be/Yw0WbsHNSS4) · [运行证明](https://atropyle.xyz/proof/) · [X 上的 @atropyle](https://x.com/atropyle) · [English](README.md)
 
 本文是英文 [README](README.md) 的简体中文摘要。两者如有出入，以英文版为准。
 
