@@ -36,4 +36,17 @@ export const messages = defineMessages(
     closing:
       'Atropyle truyền lại token, và cả circuit TapeOut, các container chúng sở hữu và các site bên trong chúng.',
   },
+  {
+    selfLine: '本站就是 ATRO 上的 {id} 号电路。',
+    copyLine: '它的链上副本是 ATRO 上的 {id} 号电路。',
+    vaultLine:
+      '如果维护者陷入沉默，Atropyle 金库 {vault} 会把这个电路的 NFT 交给一位继承人；谁持有这个电路 NFT，谁就掌控容器 {erc}。',
+    verify: '验证',
+    title: '本站自己的继承安排',
+    custody: '在那之前，NFT 一直留在维护者的钱包里：金库持有的只是它的授权，而不是 NFT 本身。',
+    factName: '名称',
+    factContainer: '容器',
+    factVault: '金库',
+    closing: 'Atropyle 传承的不只是代币，还有 TapeOut 电路、电路拥有的容器，以及容器里的网站。',
+  },
 );

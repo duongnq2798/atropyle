@@ -67,4 +67,28 @@ export const messages = defineMessages(
     askHint: glue('Trình~duyệt của bạn hỏi processor trên X~Layer đúng câu này. Bạn không cần ký gì.'),
     askUnreachable: glue('Không kết~nối được tới X~Layer từ thiết~bị này.'),
   },
+  {
+    title: 'Atropyle',
+    heroTitle: '当你再也无法签名，你的加密资产会怎样？',
+    heroLead:
+      '什么都不会发生，除非你提前安排。建一个金库：你的继承计划，保存在 X Layer 上。时不时签到一下。如果你沉默了，你选定的人会收到你留给他们的东西。',
+    heroDrill: '用大约 6 分钟演练一遍',
+    heroDrillNote:
+      'Atropyle 不收费：你只需用 OKB 支付 X Layer 网络手续费。我们自己在主网上的演练，总共只花了大约 {fee} OKB。',
+    heroProof: '查看证明',
+    heroHeirDoor: '被指定为继承人或守护人？从这里开始',
+    askLegend: '问问电路',
+    askAlive: '如果我一直签到',
+    askSilent: '如果我沉默了',
+    askLiar: '如果我还在签到，守护人却撒了谎',
+    answerAlive: '门保持关闭。你的钱包仍然属于你。',
+    answerSilent: '门打开了。你的继承人可以领取。',
+    answerLiar: '门保持关闭。你的签到比他们的话更有分量。',
+    askCaption: '答案来自真实的规则：一个很小的逻辑电路，存放在 X Layer 上，谁也改不了。',
+    askRunAll: '亲自运行全部 {cases} 种情况',
+    askButton: '问 X Layer',
+    askBusy: '正在询问 X Layer…',
+    askHint: '你的浏览器会向 X Layer 上的处理器提出同一个问题，不需要签名。',
+    askUnreachable: '这台设备连不上 X Layer。',
+  },
 );

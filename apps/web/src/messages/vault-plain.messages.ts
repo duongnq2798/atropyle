@@ -64,4 +64,32 @@ export const messages = defineMessages(
       'Đã bật khôi phục ví: {k} trên {n} người giám hộ cùng hành động thì có thể chuyển 100% tài sản vault đang phủ sang bất kỳ ví nào họ chọn. Chủ vault chỉ có thể ngăn lại bằng cách điểm danh trước khi hết thời gian báo động {window}.',
     coverageLow: 'Vault chỉ chuyển được một phần của vài tài sản. Người thừa kế sẽ nhận ít hơn số chủ đang giữ.',
   },
+  {
+    drillNote: '一次演练：真实的金库，只是时钟以分钟计，而不是以月计。',
+    guardiansHelp: '所有者信任、可以替他确认的人。',
+    heirN: '继承人 {n}',
+    guardianN: '守护人 {n}',
+    getsShare: '获得下面每种代币的 {share}。',
+    getsShareItems: '获得下面每种代币的 {share}，以及标明给 {heir} 的物品。',
+    getsItems: '获得下面标明给 {heir} 的物品。',
+    lead: '计划释放之前，这些资产一直留在所有者的钱包里。',
+    circuit: '一个 TapeOut 电路（#{id}）',
+    circuitHelp: '谁持有它，谁就拥有为一个网站提供服务的容器。',
+    holdsIt: '所有者仍持有它。',
+    holds: '所有者仍持有',
+    notHeld: '目前不在所有者的钱包里。',
+    toHeir: '如果计划释放，它将交给 {heir}。',
+    toHeirs: '如果计划释放，继承人按上面的份额分配。',
+    wait: '计划已释放：现在任何人都可以把它交付出去。',
+    partly: '金库只能转移其中的 {percent}%。',
+    engineers: '面向工程师',
+    timingLine:
+      '每 {period} 签到一次，告诉它“我还在”。错过 {threshold} 次签到后，任何人都可以拉响警报，之后所有者还有 {window} 可以取消。',
+    untrustedNote: '打字机字体的名称来自代币本身：任何人都能在那里写任何内容。请相信地址，不要相信名称。',
+    recoveryPowerOwner:
+      '钱包恢复已开启：{n} 位守护人中有 {k} 位共同行动，就能把金库覆盖的资产 100% 转到他们选定的任何钱包。只有在 {window} 的警报窗口期结束前签到，你才能阻止。',
+    recoveryPowerOther:
+      '钱包恢复已开启：{n} 位守护人中有 {k} 位共同行动，就能把金库覆盖的资产 100% 转到他们选定的任何钱包。只有在 {window} 的警报窗口期结束前签到，所有者才能阻止。',
+    coverageLow: '对某些资产，金库只能转移其中一部分。继承人收到的会比所有者持有的少。',
+  },
 );

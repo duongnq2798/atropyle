@@ -28,6 +28,19 @@ export const messages = defineMessages(
     roleRecoveryTarget: 'Đích khôi\u00a0phục',
     drill: 'Drill',
   },
+  {
+    stateActive: '生效中',
+    stateGrace: '警报窗口期',
+    stateRecovery: '等待恢复',
+    stateReleasedInherit: '已交给继承人',
+    stateReleasedRecover: '已转到恢复钱包',
+    stateExpired: '演练已过期',
+    roleOwner: '所有者',
+    roleHeir: '继承人',
+    roleGuardian: '守护人',
+    roleRecoveryTarget: '恢复目标',
+    drill: '演练',
+  },
 );
 
 export type LabelKey = keyof typeof messages.en;

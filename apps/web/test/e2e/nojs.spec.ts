@@ -192,7 +192,7 @@ test('the record reads without JavaScript: its final frame, and its replay by CS
   const scene = page.locator('#record');
   await expectSeen(scene.getByRole('heading', { level: 2, name: 'One life, on the record' }));
   // The final frame is the HTML: the payment's block and chain time, three beats, the closing line.
-  await expectSeen(scene.getByTestId('record-block').getByText('77,144,967'));
+  await expectSeen(scene.getByTestId('record-block').locator('.say-en').getByText('77,144,967'));
   await expectSeen(scene.getByTestId('record-clock').getByText('01:00:03'));
   for (const key of ['owner', 'alarm', 'paid']) await expectSeen(scene.getByTestId(`record-beat-${key}`));
   await expectSeen(scene.getByTestId('record-beat-paid').locator('[data-untrusted]'));
@@ -206,7 +206,7 @@ test('the record reads without JavaScript: its final frame, and its replay by CS
   // With a reduced-motion preference the final frame stays, at once.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(() => countAnimation(page)).toBe('none');
-  await expectSeen(scene.getByTestId('record-block').getByText('77,144,967'));
+  await expectSeen(scene.getByTestId('record-block').locator('.say-en').getByText('77,144,967'));
   await expectFrame(page);
 });
 

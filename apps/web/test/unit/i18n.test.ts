@@ -15,9 +15,10 @@ describe('i18n', () => {
   });
 
   it('translates with the chosen language', () => {
-    const m = defineMessages({ hi: 'Hello {name}' }, { hi: 'Xin chào {name}' });
+    const m = defineMessages({ hi: 'Hello {name}' }, { hi: 'Xin chào {name}' }, { hi: '你好，{name}' });
     expect(translate(m, 'en', 'hi', { name: 'An' })).toBe('Hello An');
     expect(translate(m, 'vi', 'hi', { name: 'An' })).toBe('Xin chào An');
+    expect(translate(m, 'zh', 'hi', { name: 'An' })).toBe('你好，An');
   });
 
   it('lists placeholders once, sorted', () => {
@@ -30,9 +31,13 @@ describe('i18n', () => {
     expect(detectLang(null, ['vi-VN', 'en'])).toBe('vi');
     expect(detectLang(null, ['en-US', 'vi'])).toBe('en');
     expect(detectLang('fr', [])).toBe('en');
+    expect(detectLang('zh', ['vi-VN'])).toBe('zh');
+    expect(detectLang(null, ['zh-CN', 'en'])).toBe('zh');
+    expect(detectLang(null, ['zh-TW'])).toBe('zh');
+    expect(detectLang(null, ['en-US', 'zh-CN'])).toBe('en');
   });
 
-  it('every messages file has the same keys and placeholders in en and vi', () => {
+  it('every messages file has the same keys and placeholders in en, vi and zh', () => {
     const mods = (import.meta as ImportMeta & { glob: EagerGlob }).glob<{ messages: Messages<string> }>(
       '../../src/**/*.messages.ts',
       { eager: true },
@@ -40,12 +45,15 @@ describe('i18n', () => {
     const files = Object.keys(mods);
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
-      const { en, vi } = mods[file].messages;
+      const { en, vi, zh } = mods[file].messages;
       expect(Object.keys(vi).sort(), file).toEqual(Object.keys(en).sort());
+      expect(Object.keys(zh).sort(), file).toEqual(Object.keys(en).sort());
       for (const key of Object.keys(en)) {
         expect(en[key].trim().length, `${file} en.${key}`).toBeGreaterThan(0);
         expect(vi[key].trim().length, `${file} vi.${key}`).toBeGreaterThan(0);
+        expect(zh[key].trim().length, `${file} zh.${key}`).toBeGreaterThan(0);
         expect(placeholders(vi[key]), `${file} ${key}`).toEqual(placeholders(en[key]));
+        expect(placeholders(zh[key]), `${file} zh ${key}`).toEqual(placeholders(en[key]));
       }
     }
   });
@@ -59,7 +67,7 @@ describe('i18n', () => {
     );
     const broken: string[] = [];
     for (const [file, mod] of Object.entries(mods)) {
-      for (const lang of ['en', 'vi'] as const) {
+      for (const lang of ['en', 'vi', 'zh'] as const) {
         for (const [key, value] of Object.entries(mod.messages[lang])) {
           if (/00a0/i.test(value)) broken.push(`${file} ${lang}.${key}: ${value}`);
         }

@@ -21,4 +21,12 @@ export const messages = defineMessages(
     accountButton: 'Ví {account}',
     accountButtonWrong: 'Ví {account}, sai mạng',
   },
+  {
+    connect: '连接钱包',
+    connectShort: '连接',
+    connecting: '连接中…',
+    restoring: '正在重新连接你的钱包…',
+    accountButton: '钱包 {account}',
+    accountButtonWrong: '钱包 {account}，网络不对',
+  },
 );

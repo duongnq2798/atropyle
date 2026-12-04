@@ -152,9 +152,16 @@
   --color-branch-4: var(--atro-branch-4);
   --color-branch-5: var(--atro-branch-5);
 
-  --font-display: "Atropyle Fraunces", "Atropyle Fraunces Fallback", ui-serif, Georgia, serif;
-  --font-sans: "Atropyle Inter", "Atropyle Inter Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Atropyle Mono", "Atropyle Mono Fallback", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Each stack ends in the system's Simplified Chinese faces, before the generic family: see :root:lang(zh) below. */
+  --font-display:
+    "Atropyle Fraunces", "Atropyle Fraunces Fallback", ui-serif, Georgia, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", serif;
+  --font-sans:
+    "Atropyle Inter", "Atropyle Inter Fallback", ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --font-mono:
+    "Atropyle Mono", "Atropyle Mono Fallback", ui-monospace, "SF Mono", Menlo, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", monospace;
 }
 
 /* Metric-adjusted fallback faces, so the swap to the self-hosted fonts does not shift layout. Generator: the formula of
@@ -292,6 +299,25 @@
   --text-h1--line-height: 1.15;
   --text-h2--line-height: 1.18;
   --text-title--line-height: 1.3;
+}
+
+/* Simplified Chinese (<html lang="zh-CN">, src/i18n/core.ts langTag). No Chinese face is self-hosted (a subset would
+   outweigh the site's fonts many times over), so every stack of the theme above names the system's own Simplified
+   Chinese faces before its generic family: Latin letters and digits keep the site's faces, ideographs come from
+   PingFang SC (Apple), Microsoft YaHei (Windows) or Noto Sans CJK SC (Android, Linux), never from a Japanese or
+   Traditional face, and in sans for the display voice too: a system serif for Chinese (SimSun on Windows) reads thin
+   and dated at heading sizes. The faces are named in the theme, not here, because @theme inline writes the stacks
+   into the utilities. The square ideographs need more room between lines than Latin, and no negative tracking. */
+:root:lang(zh) {
+  --text-monument--line-height: 1.15;
+  --text-display--line-height: 1.2;
+  --text-h1--line-height: 1.25;
+  --text-h2--line-height: 1.3;
+  --text-title--line-height: 1.4;
+}
+:root:lang(zh) :is(.font-display, .voice-proclaim, .voice-letter) {
+  --tw-tracking: 0;
+  letter-spacing: 0;
 }
 
 /*

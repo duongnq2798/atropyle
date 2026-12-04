@@ -51,7 +51,8 @@ export function chainNow(blockTimestamp: bigint, fetchedAtMs: number, nowMs: num
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
 /**
- * A calendar day, YYYY-MM-DD, as the site writes it: "22 Nov 2026" in English, "22/11/2026" in Vietnamese. No Intl:
+ * A calendar day, YYYY-MM-DD, as the site writes it: "22 Nov 2026" in English, "22/11/2026" in Vietnamese,
+ * "2026年11月22日" in Chinese. No Intl:
  * the prerendered HTML and the browser must print the same text, whatever ICU data either has.
  */
 export function formatDay(iso: string, lang: Lang): string {
@@ -59,5 +60,7 @@ export function formatDay(iso: string, lang: Lang): string {
   const month = m === null ? 0 : Number(m[2]);
   const day = m === null ? 0 : Number(m[3]);
   if (m === null || month < 1 || month > 12 || day < 1 || day > 31) throw new Error(`not a calendar day: ${iso}`);
-  return lang === 'vi' ? `${m[3]}/${m[2]}/${m[1]}` : `${day} ${MONTHS[month - 1]} ${m[1]}`;
+  if (lang === 'vi') return `${m[3]}/${m[2]}/${m[1]}`;
+  if (lang === 'zh') return `${m[1]}年${month}月${day}日`;
+  return `${day} ${MONTHS[month - 1]} ${m[1]}`;
 }

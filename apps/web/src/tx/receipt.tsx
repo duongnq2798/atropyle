@@ -2,6 +2,7 @@
 
 import { ArrowRight, Check } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { intlLocale, type Lang } from '@/i18n/core';
 import { useLang, useT } from '@/i18n/provider';
 import { cn } from '@/lib/cn';
 import { formatCount } from '@/lib/count';
@@ -19,8 +20,8 @@ const FIELDS =
   'grid grid-cols-1 gap-y-0.5 @sm:grid-cols-[auto_minmax(0,1fr)] @sm:items-baseline @sm:gap-x-4 @sm:gap-y-1';
 const LABEL = 'mt-2 text-ink-muted first:mt-0 @sm:mt-0';
 
-function localTime(ts: bigint, lang: string): string {
-  return new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(
+function localTime(ts: bigint, lang: Lang): string {
+  return new Intl.DateTimeFormat(intlLocale(lang, 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' }).format(
     new Date(Number(ts) * 1000),
   );
 }

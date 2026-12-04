@@ -876,7 +876,7 @@ function storyLanguage(page: Page) {
     const lang = document.documentElement.lang;
     // A closed disclosure ("For engineers") hides both languages: open it, so its text is checked too.
     for (const d of story.querySelectorAll('details')) d.open = true;
-    const spans = [...story.querySelectorAll<HTMLElement>('.say-en, .say-vi')];
+    const spans = [...story.querySelectorAll<HTMLElement>('.say-en, .say-zh, .say-vi')];
     return {
       lang,
       count: spans.length,
@@ -900,14 +900,14 @@ test('after the stage the story reads in order, in the language of the page, and
         .map((e) => (e.getAttribute('data-testid')?.startsWith('home-quiet') ? e.getAttribute('data-testid') : e.id)),
     );
   expect(ids).toEqual(STORY);
-  for (const lang of ['en', 'vi'] as const) {
+  for (const lang of ['en', 'zh', 'vi'] as const) {
     await setStoredLang(page, lang);
     const read = await storyLanguage(page);
-    expect(read.lang).toBe(lang);
+    expect(read.lang).toBe(lang === 'zh' ? 'zh-CN' : lang);
     expect(read.count).toBeGreaterThan(30);
     expect(read.wrong).toEqual([]);
     await expect(page.locator('#trust .trust-cases')).toHaveText(
-      CASES.toLocaleString(lang === 'en' ? 'en-US' : 'vi-VN'),
+      CASES.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US'),
       { useInnerText: true },
     );
   }
@@ -983,13 +983,27 @@ test('switching to Vietnamese in the settings turns the whole story at once, wit
   expect((await storyLanguage(page)).wrong).toEqual([]);
 });
 
+test('the switch reads the story in Chinese, marked zh-CN, with no other language showing', async ({ page, state }) => {
+  await page.goto(state.siteUrl);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const settings = await openSettings(page);
+  await settings.getByText('中文', { exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  await page.keyboard.press('Escape');
+  await expect(settings).toBeHidden();
+  const read = await storyLanguage(page);
+  expect(read.count).toBeGreaterThan(30);
+  expect(read.wrong).toEqual([]);
+  await expect(page.getByTestId('home-quiet1')).toContainText('Atropyle');
+});
+
 // (b)
-test('the story fits every width from 320 px in both languages: no sideways scroll, the number on one line', async ({
+test('the story fits every width from 320 px in every language: no sideways scroll, the number on one line', async ({
   page,
   state,
 }) => {
   await page.goto(state.siteUrl);
-  for (const lang of ['en', 'vi'] as const) {
+  for (const lang of ['en', 'zh', 'vi'] as const) {
     await setStoredLang(page, lang);
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });

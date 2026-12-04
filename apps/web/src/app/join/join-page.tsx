@@ -244,7 +244,7 @@ type Shape = { title: Record<Lang, string>; lead: readonly { at: number; classNa
  */
 const ONE_LINE_AT_MD = 'min-h-[2lh] md:min-h-0 lg:min-h-[2lh] lg:max-w-[14ch]';
 const HEIR_SHAPE: Shape = {
-  title: { en: ONE_LINE_AT_MD, vi: ONE_LINE_AT_MD },
+  title: { en: ONE_LINE_AT_MD, zh: ONE_LINE_AT_MD, vi: ONE_LINE_AT_MD },
   lead: [
     { at: 0, className: 'w-full' },
     { at: 1, className: 'w-11/12' },
@@ -254,7 +254,7 @@ const HEIR_SHAPE: Shape = {
   ],
 };
 const GUARDIAN_SHAPE: Shape = {
-  title: { en: 'min-h-[2lh] md:max-w-[14ch]', vi: ONE_LINE_AT_MD },
+  title: { en: 'min-h-[2lh] md:max-w-[14ch]', zh: ONE_LINE_AT_MD, vi: ONE_LINE_AT_MD },
   lead: [
     { at: 0, className: 'w-full' },
     { at: 1, className: 'w-11/12 sm:w-1/2' },

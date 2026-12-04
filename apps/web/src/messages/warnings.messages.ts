@@ -15,4 +15,10 @@ export const messages = defineMessages(
     guardianOutOfBand:
       'Trước khi ký, hãy xác nhận yêu cầu qua một kênh bạn vốn đã tin, như một cuộc gọi hay gặp trực tiếp. Đừng bao giờ hành động chỉ vì một tin nhắn, kể cả tin có vẻ đến từ gia đình hay từ Atropyle.',
   },
+  {
+    recoveryPower:
+      '钱包恢复已开启：{n} 位守护人中只要有 {k} 位一起行动，就能把金库覆盖的资产 100% 转到他们选定的任何钱包。所有者唯一的阻止办法，是在为期 {window}的警报窗口期结束前签到。',
+    guardianOutOfBand:
+      '签名之前，请通过你本来就信任的渠道确认这个请求，比如打一通电话，或当面见一次。永远不要只凭一条消息就行动，哪怕它看起来来自家人，或来自 Atropyle。',
+  },
 );

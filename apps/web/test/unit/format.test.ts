@@ -58,6 +58,8 @@ describe('formatDay', () => {
     expect(formatDay(MAINNET_SINCE, 'vi')).toBe('22/11/2026');
     expect(formatDay('2027-01-05', 'en')).toBe('5 Jan 2027');
     expect(formatDay('2027-01-05', 'vi')).toBe('05/01/2027');
+    expect(formatDay(MAINNET_SINCE, 'zh')).toBe('2026年11月22日');
+    expect(formatDay('2027-01-05', 'zh')).toBe('2027年1月5日');
     for (const bad of ['2026-13-01', '2026-00-10', '2026-11-32', '22/11/2026', '2026-11-2', ''])
       expect(() => formatDay(bad, 'en'), bad).toThrow('not a calendar day');
   });
