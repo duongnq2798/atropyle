@@ -36,10 +36,19 @@ afterEach(() => {
 describe('LangProvider', () => {
   it('renders English first, then the stored language, and updates <html lang>', async () => {
     const kv = memoryKV();
-    kv.set(KEYS.lang, 'vi');
+    kv.set(KEYS.lang, 'zh');
     render(<Greeting />, { wrapper: wrap(kv) });
-    await waitFor(() => expect(screen.getByText('Xin chào An')).toBeTruthy());
-    expect(document.documentElement.lang).toBe('vi');
+    await waitFor(() => expect(screen.getByText('你好，An')).toBeTruthy());
+    expect(document.documentElement.lang).toBe('zh-CN');
+  });
+
+  it('reads English for a reader who chose Vietnamese before the site took it off (5 Dec 2026)', async () => {
+    stubLanguages(['vi-VN']);
+    const kv = memoryKV();
+    kv.set(KEYS.lang, 'vi');
+    const { result } = renderHook(() => useLang(), { wrapper: wrap(kv) });
+    await waitFor(() => expect(document.documentElement.lang).toBe('en'));
+    expect(result.current.lang).toBe('en');
   });
 
   it('marks Chinese as zh-CN on <html>, so the browser picks a Simplified Chinese face', async () => {
@@ -52,7 +61,7 @@ describe('LangProvider', () => {
 
   it('prerenders English even when another language is stored (the static HTML)', () => {
     const kv = memoryKV();
-    kv.set(KEYS.lang, 'vi');
+    kv.set(KEYS.lang, 'zh');
     const Wrapper = wrap(kv);
     const html = renderToString(
       <Wrapper>
@@ -60,13 +69,13 @@ describe('LangProvider', () => {
       </Wrapper>,
     );
     expect(html).toContain('Hello An');
-    expect(html).not.toContain('Xin chào');
+    expect(html).not.toContain('你好');
   });
 
   it('follows the browser language when nothing is stored', async () => {
-    stubLanguages(['vi-VN', 'en']);
+    stubLanguages(['zh-CN', 'en']);
     render(<Greeting />, { wrapper: wrap(memoryKV()) });
-    await waitFor(() => expect(screen.getByText('Xin chào An')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('你好，An')).toBeTruthy());
   });
 
   it('ignores a garbage stored language', async () => {
@@ -80,10 +89,10 @@ describe('LangProvider', () => {
   it('remembers a chosen language', async () => {
     const kv = memoryKV();
     const { result } = renderHook(() => useLang(), { wrapper: wrap(kv) });
-    act(() => result.current.setLang('vi'));
-    expect(result.current.lang).toBe('vi');
-    expect(kv.get(KEYS.lang)).toBe('vi');
-    await waitFor(() => expect(document.documentElement.lang).toBe('vi'));
+    act(() => result.current.setLang('zh'));
+    expect(result.current.lang).toBe('zh');
+    expect(kv.get(KEYS.lang)).toBe('zh');
+    await waitFor(() => expect(document.documentElement.lang).toBe('zh-CN'));
   });
 
   it('throws a clear error outside the provider', () => {

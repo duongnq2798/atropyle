@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { expectAccessible, runningAnimations, setStoredLang } from './helpers.ts';
+import { expectAccessible, runningAnimations } from './helpers.ts';
 
 /**
  * Sabotage (WOW Pick 3) on /proof/: break one gate of a local copy of the policy circuit, in the proof worker, and
@@ -215,15 +215,4 @@ test('without reduced motion the ring of the case shown snaps in, so the test ab
   await page.goto(proofUrl(state.siteUrl, '#sabotage=122,stuck1'));
   await expect(page.getByTestId('sabotage-ring')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('sabotage-ring')).toHaveCSS('animation-name', 'sb-ring');
-});
-
-test('the copy speaks Vietnamese', async ({ page, state }) => {
-  await page.goto(proofUrl(state.siteUrl));
-  await setStoredLang(page, 'vi');
-  await page.goto(proofUrl(state.siteUrl, '#sabotage=122,stuck1'));
-  await expect(page.getByTestId('sabotage-verdict')).toHaveAttribute('data-phase', 'caught', { timeout: 60_000 });
-  expect(words(await page.getByTestId('sabotage-story').textContent())).toBe(
-    'Khi cổng này hỏng, người thừa kế có thể nhận tài sản ngay lúc bạn vẫn đang điểm danh.',
-  );
-  expect(words(await page.getByTestId('sabotage-local').textContent())).toContain('beacon đã đóng băng');
 });

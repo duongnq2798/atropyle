@@ -103,13 +103,14 @@ describe('Wordmark', () => {
 });
 
 describe('settings', () => {
-  it('switches language with native radios and remembers it', async () => {
+  it('switches language with native radios and remembers it: English and Chinese, no Vietnamese', async () => {
     const { kv } = renderWithProviders(<LangSwitch />);
     expect(screen.getByRole('group', { name: 'Language' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: 'Tiếng\u00A0Việt' }));
-    await waitFor(() => expect(document.documentElement.lang).toBe('vi'));
-    expect(kv.get(KEYS.lang)).toBe('vi');
-    expect((screen.getByRole('radio', { name: 'Tiếng\u00A0Việt' }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getAllByRole('radio').map((r) => r.getAttribute('value'))).toEqual(['en', 'zh']);
+    fireEvent.click(screen.getByRole('radio', { name: '中文' }));
+    await waitFor(() => expect(document.documentElement.lang).toBe('zh-CN'));
+    expect(kv.get(KEYS.lang)).toBe('zh');
+    expect((screen.getByRole('radio', { name: '中文' }) as HTMLInputElement).checked).toBe(true);
   });
 
   it('opens in vellum, then switches to night, to match device and back to vellum', async () => {
@@ -136,7 +137,7 @@ describe('settings', () => {
       </>,
     );
     const radios = screen.getAllByRole('radio');
-    expect(radios.length).toBe(6);
+    expect(radios.length).toBe(5);
     for (const r of radios) {
       expect(r.closest('label')?.className, r.getAttribute('value') ?? '').toContain(
         'has-checked:ring-1 has-checked:ring-line-strong',

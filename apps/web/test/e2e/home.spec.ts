@@ -358,7 +358,7 @@ test('screens of a hovered chip beside the checked one, for the design review', 
 // ---- 7C T6: the stage (spec §18.4.3 Task 6) ----
 
 const stage = (page: Page) => page.getByTestId('home-stage');
-/** A chip's label on the stage, by its radio's value: language-free, for the Vietnamese screens too. */
+/** A chip's label on the stage, by its radio's value: language-free, for the Chinese screens too. */
 const storyChip = (page: Page, value: 'inherit' | 'recover') =>
   stage(page).locator('label.stage-chip', { has: page.locator(`input[value="${value}"]`) });
 /**
@@ -686,13 +686,13 @@ test('every frame of every story fits its panel and names its gate under the arc
   const found: string[] = [];
   // 320 and 390: a phone's panel, the header on two lines; 482: the narrowest panel that puts it on one (26rem, its
   // padding, border and gutter); 1440.
-  for (const lang of ['en', 'vi'] as const) {
+  for (const lang of ['en', 'zh'] as const) {
     await page.goto(state.siteUrl);
     await setStoredLang(page, lang);
     for (const width of [320, 390, 482, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.reload();
-      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang === 'zh' ? 'zh-CN' : lang);
       await loadStage(page);
       // The default story's thumb mid-track (day 116 of 233), where the wave and the pill ride highest, far from any
       // moment: a press there moves it.
@@ -879,7 +879,7 @@ function storyLanguage(page: Page) {
     const lang = document.documentElement.lang;
     // A closed disclosure ("For engineers") hides both languages: open it, so its text is checked too.
     for (const d of story.querySelectorAll('details')) d.open = true;
-    const spans = [...story.querySelectorAll<HTMLElement>('.say-en, .say-zh, .say-vi')];
+    const spans = [...story.querySelectorAll<HTMLElement>('.say-en, .say-zh')];
     return {
       lang,
       count: spans.length,
@@ -903,16 +903,15 @@ test('after the stage the story reads in order, in the language of the page, and
         .map((e) => (e.getAttribute('data-testid')?.startsWith('home-quiet') ? e.getAttribute('data-testid') : e.id)),
     );
   expect(ids).toEqual(STORY);
-  for (const lang of ['en', 'zh', 'vi'] as const) {
+  for (const lang of ['en', 'zh'] as const) {
     await setStoredLang(page, lang);
     const read = await storyLanguage(page);
     expect(read.lang).toBe(lang === 'zh' ? 'zh-CN' : lang);
     expect(read.count).toBeGreaterThan(30);
     expect(read.wrong).toEqual([]);
-    await expect(page.locator('#trust .trust-cases')).toHaveText(
-      CASES.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US'),
-      { useInnerText: true },
-    );
+    await expect(page.locator('#trust .trust-cases')).toHaveText(CASES.toLocaleString('en-US'), {
+      useInnerText: true,
+    });
   }
   await setStoredLang(page, 'en');
   await expect(page.getByTestId('home-agent-transcript').locator('code')).toHaveText(TOOLS);
@@ -933,54 +932,40 @@ test('after the stage the story reads in order, in the language of the page, and
   await expectAccessibleInBothThemes(page);
 });
 
-/** The names of the story's headings, one language each: the hidden language is display: none, so out of the name. */
+/** The names of the story's headings in English: the hidden language is display: none, so out of the name. */
 const TITLES = {
-  en: {
-    '#trust-title': /^67,108,864\s+cases$/,
-    '#agent-title': /^Plan in plain words\. Sign in your own wallet\.$/,
-    '#rehearse-title': /^Rehearse it before it is real\.$/,
-  },
-  // \s: the Vietnamese copy glues words of two syllables with a no-break space.
-  vi: {
-    '#trust-title': /^67\.108\.864\s+trường\shợp$/,
-    '#agent-title': /^Lập\skế\shoạch\sbằng\slời\sthường\.\sKý\sbằng\sví\scủa\schính\sbạn\.$/,
-    '#rehearse-title': /^Diễn\stập\strước\skhi\slà\sthật\.$/,
-  },
+  '#trust-title': /^67,108,864\s+cases$/,
+  '#agent-title': /^Plan in plain words\. Sign in your own wallet\.$/,
+  '#rehearse-title': /^Rehearse it before it is real\.$/,
 } as const;
 
 // (a2)
-test('switching to Vietnamese in the settings turns the whole story at once, with no reload, one language per name', async ({
+test('switching to Chinese in the settings turns the whole story at once, with no reload, one language per name', async ({
   page,
   state,
 }) => {
   await page.goto(state.siteUrl);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  for (const [selector, name] of Object.entries(TITLES.en))
+  for (const [selector, name] of Object.entries(TITLES))
     await expect(page.locator(selector)).toHaveAccessibleName(name);
   // A mark on the window: a reload would drop it, so it proves the switch happens in place.
   await page.evaluate(() => {
     (window as Window & { __noReload?: boolean }).__noReload = true;
   });
   const settings = await openSettings(page);
-  await settings.getByText('Tiếng Việt', { exact: true }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await settings.getByText('中文', { exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   // Close the popover or the sheet, so no modal hides the page from the accessibility tree.
   await page.keyboard.press('Escape');
   await expect(settings).toBeHidden();
   expect(await page.evaluate(() => (window as Window & { __noReload?: boolean }).__noReload)).toBe(true);
-  const read = await storyLanguage(page);
-  expect(read.lang).toBe('vi');
-  expect(read.count).toBeGreaterThan(30);
-  expect(read.wrong).toEqual([]);
-  for (const [selector, name] of Object.entries(TITLES.vi))
-    await expect(page.locator(selector)).toHaveAccessibleName(name);
-  // Back to English the same way, so the next test starts from the default. The header speaks Vietnamese now, and
-  // openSettings looks for the English "Settings": on a wide screen the button and its popover are "Cài đặt" (the
-  // phone's "Menu" is the same word in both languages).
-  const wide = page.getByRole('button', { name: 'Cài đặt' });
+  expect((await storyLanguage(page)).wrong).toEqual([]);
+  // Back to English the same way, so the next test starts from the default. The header speaks Chinese now: the
+  // button and its popover are "设置" on a wide screen and "菜单" on a phone.
+  const wide = page.getByRole('button', { name: '设置' });
   if (await wide.isVisible()) await wide.click();
-  else await page.getByRole('button', { name: 'Menu' }).click();
-  const again = page.getByRole('dialog', { name: /^(?:Cài đặt|Menu)$/ });
+  else await page.getByRole('button', { name: '菜单' }).click();
+  const again = page.getByRole('dialog', { name: /^(?:设置|菜单)$/ });
   await again.getByText('English', { exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   expect((await storyLanguage(page)).wrong).toEqual([]);
@@ -1006,7 +991,7 @@ test('the story fits every width from 320 px in every language: no sideways scro
   state,
 }) => {
   await page.goto(state.siteUrl);
-  for (const lang of ['en', 'zh', 'vi'] as const) {
+  for (const lang of ['en', 'zh'] as const) {
     await setStoredLang(page, lang);
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -1191,7 +1176,7 @@ test('screens of the story after the stage, for the design review', async ({ pag
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(state.siteUrl);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  // The spec's whole gate (§11): 390, 768 and 1440 px, night and vellum, English and Vietnamese. Vellum is the brand
+  // The spec's whole gate (§11): 390, 768 and 1440 px, night and vellum, English and Chinese. Vellum is the brand
   // since 26 Nov; the app boots night until 7C T12, so both must hold.
   await captureScreens(page, 'home-story', { shots: FULL_MATRIX });
   // The spine mid-read. A full-page shot does not scroll, so its scroll timelines show the top of the page: these are

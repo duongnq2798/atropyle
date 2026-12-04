@@ -64,3 +64,10 @@ reader. The English is the source; the Vietnamese shows where the site chose pla
 
 State names: Active 生效中, Alarm window 警报窗口期, Recovery pending 等待恢复, Released to heirs 已交给继承人,
 Released to the recovery wallet 已转到恢复钱包, Drill expired 演练已过期.
+
+## Line breaks in headings
+
+Chinese has no spaces, so a browser may break a heading inside a word (加 / 密资产). `h1` and `h2` under `:lang(zh)` use
+`word-break: keep-all` (globals.css), so a line breaks only where the text allows it. In a long heading, mark those
+places with `|` and wrap the string in `phrases()` (src/i18n/core.ts), which turns each `|` into a zero-width space:
+`phrases('当你|再也|无法|签名，你的|加密资产|会|怎样？')`. Keep words such as 加密资产 and 继承人 inside one phrase.

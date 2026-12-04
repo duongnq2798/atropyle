@@ -45,9 +45,10 @@ describe('the story after the hero (7C-T7a, R18.4)', () => {
     }
   });
 
-  it('shows the language that <html lang> names and hides the others', () => {
-    expect(CSS).toMatch(/\n\.say-vi,\n\.say-zh \{\n {2}display: none;\n\}/);
-    expect(CSS).toMatch(/\n:root:lang\(vi\) \.say-en,\n:root:lang\(zh\) \.say-en \{\n {2}display: none;\n\}/);
-    expect(CSS).toMatch(/\n:root:lang\(vi\) \.say-vi,\n:root:lang\(zh\) \.say-zh \{\n {2}display: inline;\n\}/);
+  it('shows the language that <html lang> names and hides the other', () => {
+    expect(CSS).toMatch(/\n\.say-zh \{\n {2}display: none;\n\}/);
+    expect(CSS).toMatch(/\n:root:lang\(zh\) \.say-en \{\n {2}display: none;\n\}/);
+    expect(CSS).toMatch(/\n:root:lang\(zh\) \.say-zh \{\n {2}display: inline;\n\}/);
+    expect(CSS).not.toContain('say-vi');
   });
 });

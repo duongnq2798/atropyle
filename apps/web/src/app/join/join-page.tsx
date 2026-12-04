@@ -188,7 +188,7 @@ function Loading({ role }: { role: InviteRole }) {
           {t('loadingTitle')}
         </h1>
         <div data-testid="join-lead-skeleton" aria-hidden="true" className="flex max-w-[60ch] flex-col text-lead">
-          {shape.lead.map((row) => (
+          {shape.lead[lang === 'zh' ? 'zh' : 'en'].map((row) => (
             <Skeleton key={row.at} className={cn('my-[0.2lh] h-[0.6lh]', row.className)} />
           ))}
         </div>
@@ -217,7 +217,13 @@ function Loading({ role }: { role: InviteRole }) {
           <Skeleton className="my-0.5 h-[13px] w-80 max-w-full" />
           <Skeleton className="my-0.5 h-[13px] w-24 sm:hidden" />
         </div>
-        <div className="h-[141px] rounded-2xl border border-line-strong/45 border-dashed sm:h-[76px]" />
+        {/* The offer to check a wallet: its sentence takes more lines in English than in Chinese. */}
+        <div
+          className={cn(
+            'rounded-2xl border border-line-strong/45 border-dashed',
+            lang === 'zh' ? 'h-[120px] sm:h-[76px] md:h-[66px]' : 'h-[141px] sm:h-[97px] md:h-[76px]',
+          )}
+        />
         <Skeleton className="h-10 w-44 rounded-full" />
       </div>
       <div aria-hidden="true" className="flex flex-col gap-5">
@@ -233,34 +239,53 @@ function Loading({ role }: { role: InviteRole }) {
   );
 }
 
-type Shape = { title: Record<Lang, string>; lead: readonly { at: number; className: string }[] };
+type Rows = readonly { at: number; className: string }[];
+type Shape = { title: Record<Lang, string>; lead: { en: Rows; zh: Rows } };
 
 /**
  * The lines of the ready title and lead, measured at 390, 768 and 1440 px (e2e "the first paint is the final layout",
- * which fails when a copy change moves them): the titles take two lines on a phone and from lg, one at md except the
- * English guardian title; the heir lead takes five lines on a phone and three from sm, the guardian lead four and two.
- * Where the ready title takes two lines, a narrower measure gives the loading title two lines too, so the reserved
- * height is filled with words rather than left as a gap.
+ * which fails when a copy change moves them).
+ * - English: the titles take two lines on a phone and from lg, one at md except the guardian title. The heir lead
+ *   takes five lines on a phone and three from sm, the guardian lead four and two. Where the ready title takes two
+ *   lines, a narrower measure gives the loading title two lines too, so the reserved height is filled with words
+ *   rather than left as a gap.
+ * - Chinese: every title takes one line. The heir lead takes four lines on a phone, three at sm and two from md; the
+ *   guardian lead three and two.
  */
 const ONE_LINE_AT_MD = 'min-h-[2lh] md:min-h-0 lg:min-h-[2lh] lg:max-w-[14ch]';
 const HEIR_SHAPE: Shape = {
-  title: { en: ONE_LINE_AT_MD, zh: ONE_LINE_AT_MD, vi: ONE_LINE_AT_MD },
-  lead: [
-    { at: 0, className: 'w-full' },
-    { at: 1, className: 'w-11/12' },
-    { at: 2, className: 'w-full sm:w-2/3' },
-    { at: 3, className: 'w-full sm:hidden' },
-    { at: 4, className: 'w-1/3 sm:hidden' },
-  ],
+  title: { en: ONE_LINE_AT_MD, zh: '', vi: ONE_LINE_AT_MD },
+  lead: {
+    en: [
+      { at: 0, className: 'w-full' },
+      { at: 1, className: 'w-11/12' },
+      { at: 2, className: 'w-full sm:w-2/3' },
+      { at: 3, className: 'w-full sm:hidden' },
+      { at: 4, className: 'w-1/3 sm:hidden' },
+    ],
+    zh: [
+      { at: 0, className: 'w-full' },
+      { at: 1, className: 'w-full md:w-2/3' },
+      { at: 2, className: 'w-full sm:w-1/2 md:hidden' },
+      { at: 3, className: 'w-1/3 sm:hidden' },
+    ],
+  },
 };
 const GUARDIAN_SHAPE: Shape = {
-  title: { en: 'min-h-[2lh] md:max-w-[14ch]', zh: ONE_LINE_AT_MD, vi: ONE_LINE_AT_MD },
-  lead: [
-    { at: 0, className: 'w-full' },
-    { at: 1, className: 'w-11/12 sm:w-1/2' },
-    { at: 2, className: 'w-full sm:hidden' },
-    { at: 3, className: 'w-1/2 sm:hidden' },
-  ],
+  title: { en: 'min-h-[2lh] md:max-w-[14ch]', zh: '', vi: ONE_LINE_AT_MD },
+  lead: {
+    en: [
+      { at: 0, className: 'w-full' },
+      { at: 1, className: 'w-11/12 sm:w-1/2' },
+      { at: 2, className: 'w-full sm:hidden' },
+      { at: 3, className: 'w-1/2 sm:hidden' },
+    ],
+    zh: [
+      { at: 0, className: 'w-full' },
+      { at: 1, className: 'w-full sm:w-1/2' },
+      { at: 2, className: 'w-1/3 sm:hidden' },
+    ],
+  },
 };
 
 function Problem({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {

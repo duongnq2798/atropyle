@@ -268,7 +268,7 @@ const HEADER_WIDTHS = [640, 700, 768, 800, 820, 834, 900, 1000, 1023, 1024, 1280
  * one row. With a wallet connected, the account pill and "My vaults" wrapped onto two lines between 768 and about
  * 830 px. Every width from sm to past lg, in both languages, without a wallet and with one.
  */
-test('the header keeps one row from sm to lg, without a wallet and with one, in English and Vietnamese', async ({
+test('the header keeps one row from sm to lg, without a wallet and with one, in English and Chinese', async ({
   page,
   state,
   wallet,
@@ -276,7 +276,7 @@ test('the header keeps one row from sm to lg, without a wallet and with one, in 
   test.skip(info.project.name !== 'desktop', 'the widths are set here; the phone project adds nothing');
   await wallet({ account: ANVIL[1] });
   await page.goto(state.siteUrl);
-  const account = page.getByRole('button', { name: /^(Wallet|Ví) 0x7099 7970 … 17dc 79C8$/ });
+  const account = page.getByRole('button', { name: /^(Wallet|钱包) 0x7099 7970 … 17dc 79C8$/ });
   const check = async (label: string, connected: boolean) => {
     for (const width of HEADER_WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
@@ -291,14 +291,14 @@ test('the header keeps one row from sm to lg, without a wallet and with one, in 
     }
   };
   await check('en, no wallet', false);
-  await setStoredLang(page, 'vi');
-  await check('vi, no wallet', false);
+  await setStoredLang(page, 'zh');
+  await check('zh, no wallet', false);
   await setStoredLang(page, 'en');
   await connectWallet(page);
   await check('en, wallet', true);
   // The remembered wallet comes back after the reload through eth_accounts, without a prompt.
-  await setStoredLang(page, 'vi');
-  await check('vi, wallet', true);
+  await setStoredLang(page, 'zh');
+  await check('zh, wallet', true);
 });
 
 /**
@@ -391,7 +391,7 @@ test('screens of the wallet menu: the full address in the Ledger voice', async (
   await page.goto(state.siteUrl);
   await captureScreens(page, 'header-no-wallet', { shots: FULL_MATRIX.filter((s) => s.width === 768) });
   await connectWallet(page);
-  const account = page.getByRole('button', { name: /^(Wallet|Ví) 0x7099 7970 … 17dc 79C8$/ });
+  const account = page.getByRole('button', { name: /^(Wallet|钱包) 0x7099 7970 … 17dc 79C8$/ });
   const menu = page.getByRole('dialog').filter({ has: page.locator(`[data-address="${ANVIL[1]}"]`) });
   await captureScreens(page, 'wallet-menu', {
     shots: FULL_MATRIX,

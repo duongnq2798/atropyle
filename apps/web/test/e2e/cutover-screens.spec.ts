@@ -5,11 +5,11 @@ import { captureScreens, type Shot, shouldCapture } from './screens.ts';
 import type { E2EState } from './state.ts';
 
 /**
- * Spec §18.5 C10 for the cutover (7C-T12): every route in vellum and night, English and Vietnamese, at 1440 and 390 px.
+ * Spec §18.5 C10 for the cutover (7C-T12): every route in vellum and night, English and Chinese, at 1440 and 390 px.
  * Ordered so the theme and the language each change as seldom as possible: every change is a reload.
  */
 const T12_MATRIX: readonly Shot[] = (['light', 'dark'] as const).flatMap((theme, t) =>
-  (t === 0 ? (['en', 'vi'] as const) : (['vi', 'en'] as const)).flatMap((lang, l) =>
+  (t === 0 ? (['en', 'zh'] as const) : (['zh', 'en'] as const)).flatMap((lang, l) =>
     ((t + l) % 2 === 0 ? [1440, 390] : [390, 1440]).map((width): Shot => ({ theme, lang, width })),
   ),
 );

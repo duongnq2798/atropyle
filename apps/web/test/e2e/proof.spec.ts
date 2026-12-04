@@ -142,9 +142,9 @@ test('from lg the sticky map keeps its key on screen, and a short screen lets it
 }, info) => {
   test.skip(info.project.name !== 'desktop', 'the sticky map is a desktop layout');
   const map = page.getByTestId('proof-map');
-  // A MacBook's browser window, a 1280 x 720 one, the smallest lg width, the shot height; English and Vietnamese.
-  for (const lang of ['en', 'vi'] as const) {
-    if (lang === 'vi') await setStoredLang(page, 'vi');
+  // A MacBook's browser window, a 1280 x 720 one, the smallest lg width, the shot height; English and Chinese.
+  for (const lang of ['en', 'zh'] as const) {
+    if (lang === 'zh') await setStoredLang(page, 'zh');
     for (const size of [
       { width: 1440, height: 789 },
       { width: 1280, height: 720 },
@@ -265,7 +265,7 @@ test('a partial run with one operator and no P9 says so, and certifies nothing',
   await expect(page.getByTestId('proof-certificate')).toHaveCount(0);
 });
 
-test('a finished run passes axe in both themes, and in Vietnamese at 390 px nothing scrolls sideways', async ({
+test('a finished run passes axe in both themes, and in Chinese at 390 px nothing scrolls sideways', async ({
   page,
   state,
 }) => {
@@ -282,11 +282,10 @@ test('a finished run passes axe in both themes, and in Vietnamese at 390 px noth
     await expectAccessible(page);
   }
   await page.setViewportSize(PHONE);
-  await setStoredLang(page, 'vi');
+  await setStoredLang(page, 'zh');
   await expect(verdict).toBeVisible({ timeout: 60_000 });
   await readRows(page);
   await expect(p9).toHaveAttribute('data-state', 'holds');
-  // The longest words of the page are Vietnamese: the Run again row, the seal, the code hashes, the verdict.
   expect(await scrollsSideways(page)).toBe(false);
   await setStoredLang(page, 'en');
 });

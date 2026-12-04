@@ -485,15 +485,12 @@
    (src/i18n/say.tsx), and the one <html lang> names shows: the others are display: none, so no screen reader, no
    find-in-page and no font subset ever meets it. LangProvider sets <html lang> after mount, as it does for every other
    text, so the static HTML reads English (Quyết định 15). */
-.say-vi,
 .say-zh {
   display: none;
 }
-:root:lang(vi) .say-en,
 :root:lang(zh) .say-en {
   display: none;
 }
-:root:lang(vi) .say-vi,
 :root:lang(zh) .say-zh {
   display: inline;
 }

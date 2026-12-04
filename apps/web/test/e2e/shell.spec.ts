@@ -3,7 +3,8 @@ import { expectAccessibleInBothThemes, openSettings, setStoredTheme } from './he
 import { captureScreens, SCREEN_MATRIX, shouldCapture } from './screens.ts';
 
 const HERO = 'What happens to your crypto when you can no longer sign?';
-const HERO_VI = 'Chuyện gì xảy ra với tài sản crypto của bạn khi bạn không còn ký được nữa?';
+// The Chinese title carries zero-width spaces between its phrases (phrases() in src/i18n/core.ts).
+const HERO_ZH = /^当你.*怎样？$/;
 /** --atro-bg of globals.css (Task 3): night #0b0d12, vellum #f6f1e7. */
 const NIGHT_BG = 'rgb(11, 13, 18)';
 const VELLUM_BG = 'rgb(246, 241, 231)';
@@ -45,13 +46,13 @@ test.describe('from empty storage', () => {
     const settings = await openSettings(page);
     await settings.getByText('Night', { exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await settings.getByText('Tiếng Việt', { exact: true }).click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+    await settings.getByText('中文', { exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
     await page.reload();
     // The boot script sets the theme before the first paint; the language follows after hydration.
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByRole('heading', { level: 1, name: HERO_VI })).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+    await expect(page.getByRole('heading', { level: 1, name: HERO_ZH })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   });
 });
 
@@ -112,7 +113,7 @@ test('screens of the home page and the 404 page, for the design review', async (
   await captureScreens(page, 'home', { shots: [...SCREEN_MATRIX, { theme: 'light', lang: 'en', width: 1440 }] });
   // 7C-T5′: the silent question after its sweep: lit wires, the violet pin (1440), the woven title in EN and VI.
   await captureScreens(page, 'home-ask', {
-    shots: [SCREEN_MATRIX[0], SCREEN_MATRIX[1], { theme: 'dark', lang: 'vi', width: 1440 }],
+    shots: [SCREEN_MATRIX[0], SCREEN_MATRIX[1], { theme: 'dark', lang: 'zh', width: 1440 }],
     ready: (p) => p.locator('label.ask-chip', { has: p.locator('input[value="s"]') }).click(),
   });
   await page.goto(new URL('no-such-page/', state.siteUrl).href);

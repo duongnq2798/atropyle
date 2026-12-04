@@ -5,10 +5,9 @@ import { type Lang, langTag } from '@/i18n/core';
 import { useLang, useT } from '@/i18n/provider';
 import { messages as ui } from '@/messages/ui.messages';
 
-const OPTIONS: readonly { value: Lang; label: 'langEn' | 'langZh' | 'langVi' }[] = [
+const OPTIONS: readonly { value: Lang; label: 'langEn' | 'langZh' }[] = [
   { value: 'en', label: 'langEn' },
   { value: 'zh', label: 'langZh' },
-  { value: 'vi', label: 'langVi' },
 ];
 
 /** Native radios in a fieldset (spec §6): arrow keys move between them and screen readers announce a group. */
@@ -19,7 +18,7 @@ export function LangSwitch() {
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-caption text-ink-muted">{t('language')}</legend>
-      <div className="grid grid-cols-3 gap-1 rounded-full border border-line bg-surface-2 p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-full border border-line bg-surface-2 p-1">
         {OPTIONS.map((o) => (
           <label
             key={o.value}

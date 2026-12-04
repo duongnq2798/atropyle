@@ -133,11 +133,11 @@ test('on a phone the answer and the next step wrap without a stranded word', asy
   // Spec §18.1: no line of a heading on its own with one short word. Shortest line ≥ 40% of the longest, at most
   // `max` lines at 390 px; at 320 px the rag rule holds and the narrower measure may take one line more.
   const cases = [
-    { hash: 'fail', id: 'verify-verdict-title', max: { en: 4, vi: 5 } },
-    { hash: 'pass', id: 'verify-verdict-title', max: { en: 2, vi: 3 } },
-    { hash: 'pass', id: 'verify-next-label', max: { en: 2, vi: 2 } },
+    { hash: 'fail', id: 'verify-verdict-title', max: { en: 4, zh: 5 } },
+    { hash: 'pass', id: 'verify-verdict-title', max: { en: 2, zh: 3 } },
+    { hash: 'pass', id: 'verify-next-label', max: { en: 2, zh: 2 } },
   ] as const;
-  for (const lang of ['en', 'vi'] as const) {
+  for (const lang of ['en', 'zh'] as const) {
     await page.goto(new URL('e2e/verify/#pass', state.siteUrl).href);
     await setStoredLang(page, lang);
     for (const width of [390, 320]) {
@@ -185,7 +185,7 @@ test('at 320 px a line keeps its chip with the title and its arrow by "OKLink" (
       if (!chip || !title || !box) return null;
       return { over: chip.right - box.right, above: title.top - chip.bottom, left: chip.left - title.left };
     }, `[data-testid="verify-line-${id}"]`);
-  for (const lang of ['en', 'vi'] as const) {
+  for (const lang of ['en', 'zh'] as const) {
     await page.goto(new URL('e2e/verify/#running', state.siteUrl).href);
     await setStoredLang(page, lang);
     // At 390 px the chip follows the title's last word.
@@ -242,7 +242,7 @@ test('screens: verify', async ({ page, state }, info) => {
   await page.goto(new URL('e2e/verify/#pass', state.siteUrl).href);
   // The answer judges see on X Layer: the whole design matrix (both themes, both languages, 390, 768 and 1440 px),
   // and the narrowest phone, where a link's label wraps (7B-P1).
-  const narrowest = (['en', 'vi'] as const).map((lang) => ({ theme: 'light', lang, width: 320 }) as const);
+  const narrowest = (['en', 'zh'] as const).map((lang) => ({ theme: 'light', lang, width: 320 }) as const);
   await captureScreens(page, 'verify-pass', { shots: [...FULL_MATRIX, ...narrowest], ready: at('pass') });
   await captureScreens(page, 'verify-pass-details', {
     shots: phones.filter((s) => s.lang === 'en'),
@@ -258,7 +258,7 @@ test('screens: verify', async ({ page, state }, info) => {
   });
   await page.goto(new URL('e2e/verify/#fail', state.siteUrl).href);
   // The narrowest phone too (320 px), where the failed answer has the least room.
-  const narrow = (['en', 'vi'] as const).map((lang) => ({ theme: 'light', lang, width: 320 }) as const);
+  const narrow = (['en', 'zh'] as const).map((lang) => ({ theme: 'light', lang, width: 320 }) as const);
   await captureScreens(page, 'verify-fail', {
     shots: [...VELLUM_MATRIX, SCREEN_MATRIX[0], ...narrow],
     ready: at('fail'),

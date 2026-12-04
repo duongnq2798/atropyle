@@ -25,10 +25,11 @@ describe('i18n', () => {
     expect(placeholders('{b} {a} {b}')).toEqual(['a', 'b']);
   });
 
-  it('detects the language', () => {
-    expect(detectLang('vi', ['en-US'])).toBe('vi');
+  it('detects the language among those the site offers: English and Chinese, never Vietnamese any more', () => {
+    expect(detectLang('vi', ['en-US'])).toBe('en');
+    expect(detectLang('vi', ['zh-CN'])).toBe('zh');
     expect(detectLang('en', ['vi-VN'])).toBe('en');
-    expect(detectLang(null, ['vi-VN', 'en'])).toBe('vi');
+    expect(detectLang(null, ['vi-VN', 'en'])).toBe('en');
     expect(detectLang(null, ['en-US', 'vi'])).toBe('en');
     expect(detectLang('fr', [])).toBe('en');
     expect(detectLang('zh', ['vi-VN'])).toBe('zh');

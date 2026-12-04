@@ -116,11 +116,11 @@ test('a missing page suggests the nearest page, or the vault for an address', as
   );
 });
 
-test('nothing scrolls sideways at 390 px on the four pages, in English and in Vietnamese', async ({ page, state }) => {
+test('nothing scrolls sideways at 390 px on the four pages, in English and in Chinese', async ({ page, state }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 900 });
   const wide = () => page.evaluate(() => document.documentElement.scrollWidth);
-  for (const lang of ['en', 'vi'] as const) {
+  for (const lang of ['en', 'zh'] as const) {
     await page.goto(at(state.siteUrl, 'privacy/'));
     await setStoredLang(page, lang);
     // Checks, node URLs, addresses and keccaks must wrap (Review Focus 11), so /status/ is measured once it is full.
@@ -131,7 +131,7 @@ test('nothing scrolls sideways at 390 px on the four pages, in English and in Vi
     expect(await wide(), `status/ ${lang}`).toBeLessThanOrEqual(390);
     for (const path of ['developers/', 'privacy/']) {
       await page.goto(at(state.siteUrl, path));
-      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang === 'zh' ? 'zh-CN' : lang);
       expect(await wide(), `${path} ${lang}`).toBeLessThanOrEqual(390);
     }
     await page.goto(at(state.siteUrl, state.seeded.guarded));
@@ -143,7 +143,7 @@ test('nothing scrolls sideways at 390 px on the four pages, in English and in Vi
 test('screens', async ({ page, state }, info) => {
   test.skip(!shouldCapture(info.project.name), 'screens are taken only with SCREENS=1 on desktop');
   test.setTimeout(900_000);
-  // The design gate's full matrix (390, 768 and 1440 px, vellum and night, English and Vietnamese), vellum first.
+  // The design gate's full matrix (390, 768 and 1440 px, vellum and night, English and Chinese), vellum first.
   const full = [...FULL_MATRIX].sort((a, b) => (a.theme === b.theme ? 0 : a.theme === 'light' ? -1 : 1));
   const statusReady = async (p: Page) => {
     await expect(p.getByTestId('counter-vaults')).toBeVisible();

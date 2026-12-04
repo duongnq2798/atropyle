@@ -165,7 +165,7 @@ test('the first paint is the final layout: the vault card does not move when the
   test.setTimeout(300_000);
   const g = state.seeded.guarded;
   const hang = () => undefined;
-  for (const lang of ['en', 'vi'] as const) {
+  for (const lang of ['en', 'zh'] as const) {
     await page.goto(at(state.siteUrl, `join/#${g}.heir`));
     await expect(inState(page, 'ready')).toBeVisible();
     await setStoredLang(page, lang);
@@ -177,7 +177,7 @@ test('the first paint is the final layout: the vault card does not move when the
         await page.route(rpc, hang);
         await page.goto('about:blank');
         await page.goto(at(state.siteUrl, `join/#${g}.${role}`));
-        await expect(page.locator('html')).toHaveAttribute('lang', lang);
+        await expect(page.locator('html')).toHaveAttribute('lang', lang === 'zh' ? 'zh-CN' : lang);
         await expect(inState(page, 'loading')).toBeVisible();
         const loading = await boxOf(page, 'join-vault-skeleton');
         // The footer starts below the fold, as it does on the ready page.
@@ -208,7 +208,7 @@ test('the first paint is the final layout: the vault card does not move when the
 const REVIEW: readonly Shot[] = [
   { theme: 'light', lang: 'en', width: 1440 },
   { theme: 'light', lang: 'en', width: 768 },
-  { theme: 'light', lang: 'vi', width: 390 },
+  { theme: 'light', lang: 'zh', width: 390 },
   { theme: 'dark', lang: 'en', width: 390 },
 ];
 

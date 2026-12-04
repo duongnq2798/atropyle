@@ -1,7 +1,19 @@
 export type Lang = 'en' | 'zh' | 'vi';
 
-/** English first: the static HTML reads English until LangProvider sets <html lang> (Quyết định 15). */
+/** Every language of the message files. English first: the static HTML reads English until LangProvider sets <html lang> (Quyết định 15). */
 export const LANGS: readonly Lang[] = ['en', 'zh', 'vi'];
+
+/**
+ * The languages the site offers: English and Simplified Chinese. Vietnamese was offered until 5 Dec 2026, when the
+ * maintainer took it off the site. Its strings stay in the message files, and the code still renders them for a
+ * caller that asks, but no switch, no browser language and no stored choice leads to it, and no page prints it.
+ */
+export const SITE_LANGS: readonly Lang[] = ['en', 'zh'];
+
+/** A language the site offers (SITE_LANGS). */
+export function isSiteLang(s: string | null | undefined): s is Lang {
+  return s === 'en' || s === 'zh';
+}
 
 export interface Messages<K extends string> {
   readonly en: Readonly<Record<K, string>>;
@@ -40,11 +52,19 @@ export function isLang(s: string | null | undefined): s is Lang {
 }
 
 export function detectLang(stored: string | null, languages: readonly string[]): Lang {
-  if (isLang(stored)) return stored;
+  if (isSiteLang(stored)) return stored;
   const first = (languages[0] ?? '').toLowerCase();
-  if (first.startsWith('vi')) return 'vi';
   if (first.startsWith('zh')) return 'zh';
   return 'en';
+}
+
+/**
+ * A Chinese heading with its word breaks marked: `|` between two words becomes U+200B, a break that shows nothing.
+ * Chinese writes no space between words, and :root:lang(zh) h1 and h2 break only at punctuation and at these marks
+ * (globals.css), so a phone never splits a word such as 加密 across two lines.
+ */
+export function phrases(s: string): string {
+  return s.replaceAll('|', '​');
 }
 
 /**

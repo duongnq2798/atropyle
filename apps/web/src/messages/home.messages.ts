@@ -1,4 +1,4 @@
-import { defineMessages } from '@/i18n/core';
+import { defineMessages, phrases } from '@/i18n/core';
 
 /**
  * `~` is a space where a line must not break; glue() turns it into U+00A0, as in proof.messages.ts. Vietnamese writes
@@ -72,7 +72,7 @@ export const messages = defineMessages(
   },
   {
     title: 'Atropyle',
-    heroTitle: '当你再也无法签名，你的加密资产会怎样？',
+    heroTitle: phrases('当你|再也|无法|签名，你的|加密资产|会|怎样？'),
     heroLead:
       '什么都不会发生，除非你提前安排。建一个金库：你的继承计划，保存在 X Layer 上。时不时签到一下。如果你沉默了，你选定的人会收到你留给他们的东西。',
     heroDrill: '用大约 6 分钟演练一遍',
