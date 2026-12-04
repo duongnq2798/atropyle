@@ -128,6 +128,7 @@ export const TEXT_ONLY_HOSTS: Readonly<Record<string, string>> = {
   'www.npmjs.com': 'package links on /developers/; navigation, not a request',
   'web3.okx.com': 'the X Layer link (XLAYER_URL in src/lib/links.ts); navigation, not a request',
   'x.com': "the project's X account link in the footer (X_URL in src/lib/links.ts); navigation, not a request",
+  'youtu.be': 'the film link of the DeWEB home (FILM_YOUTUBE in src/home/film-src.ts); navigation, not a request',
   '*.tapekit.org':
     'the DeWEB gateway host of the on-chain copy (deployments/deweb.json gatewayUrl); navigation, not a request',
   'viem.sh': 'viem error messages link to the viem docs; text only',

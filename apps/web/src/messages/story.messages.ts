@@ -23,6 +23,11 @@ export const messages = defineMessages(
     numKeysSay:
       'Your tokens stay in your wallet until the day they go to your heirs. Atropyle never holds them, or your keys.',
     numKeysDoor: glue('Live on X~Layer mainnet since~{date}'),
+    filmTitle: 'See it happen, in under three minutes.',
+    filmSay: glue(
+      'The problem, the vault, the proof, and a real heir paid on X~Layer mainnet. English voice, with captions.',
+    ),
+    filmWatch: 'Watch the film on YouTube',
     quiet1: glue('X~Layer cannot tell when you are gone. So Atropyle asks, now and then.'),
     compareTitle: 'The same wallet, two endings.',
     compareNo: 'Without a plan',
@@ -80,6 +85,11 @@ export const messages = defineMessages(
       'Token của bạn nằm~yên trong ví cho~tới ngày được trao cho người~thừa~kế. Atropyle không bao~giờ giữ token, hay khoá của bạn.',
     ),
     numKeysDoor: glue('Đang chạy trên mainnet X~Layer từ~{date}'),
+    filmTitle: glue('Xem tận~mắt, chưa tới ba~phút.'),
+    filmSay: glue(
+      'Vấn~đề, chiếc vault, phần chứng~minh, và một người~thừa~kế thật nhận~tiền trên mainnet X~Layer. Giọng đọc tiếng~Anh, có phụ~đề.',
+    ),
+    filmWatch: glue('Xem phim trên YouTube'),
     quiet1: glue('X~Layer không tự biết khi nào bạn không~còn ở~đây. Vì~vậy, thỉnh~thoảng Atropyle hỏi bạn.'),
     compareTitle: glue('Cùng một ví, hai cái~kết.'),
     compareNo: glue('Không có kế~hoạch'),
