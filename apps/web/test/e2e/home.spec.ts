@@ -245,7 +245,7 @@ test('only the checked chip wears the thread, as a filled ring and a tint; a hov
 /**
  * The first screen of a laptop and of a phone holds the question, its answer and the Drill offer (fix round 1 of
  * 7C-T5′: with the chips above the lead, the offer started at 843 px on a 1440 × 800 screen). On a 1440 × 800 laptop
- * the chips and the checked answer fit as well, over the weave they light.
+ * the circuit panel beside the words fits as well: the chips and the checked answer, under the weave they light.
  */
 for (const [width, height, chipsToo] of [
   [1440, 800, true],
@@ -264,40 +264,41 @@ for (const [width, height, chipsToo] of [
     expect(answer.y).toBeGreaterThanOrEqual(question.y + question.height);
     expect(drill.y + drill.height).toBeLessThanOrEqual(height);
     if (chipsToo) {
-      expect(chips.y).toBeGreaterThan(drill.y + drill.height);
+      expect(chips.x).toBeGreaterThanOrEqual(question.x + question.width);
       expect(said.y + said.height).toBeLessThanOrEqual(height);
     }
   });
 }
 
 for (const width of [1440, 1024]) {
-  test(`from 64rem the weave fills the hero, behind its text, and fades under the text column (${width} px)`, async ({
+  test(`from 64rem the circuit panel stands beside the words, and the weave fills its width at full contrast (${width} px)`, async ({
     page,
     state,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(state.siteUrl);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const hero = await page.locator('main section').first().boundingBox();
+    const words = await page
+      .locator('h1')
+      .evaluate((h1) => (h1.parentElement as HTMLElement).getBoundingClientRect().toJSON());
+    const panel = await page.getByTestId('hero-panel').boundingBox();
     const weave = await page.locator('.weave').boundingBox();
-    if (hero === null || weave === null) throw new Error('the hero is not laid out');
-    for (const k of ['x', 'y', 'width', 'height'] as const) expect(weave[k], k).toBeCloseTo(hero[k], 0);
-    expect(await page.locator('.weave').evaluate((el) => getComputedStyle(el).zIndex)).toBe('-1');
+    if (panel === null || weave === null) throw new Error('the hero is not laid out');
+    // Beside the words, never under them.
+    expect(panel.x).toBeGreaterThanOrEqual(words.right);
+    expect(panel.y).toBeLessThan(words.bottom);
+    // Edge to edge in the panel's frame (1 px border), in the flow, at full strength: no 12 % veil any more.
+    expect(weave.x).toBeCloseTo(panel.x + 1, 0);
+    expect(weave.width).toBeCloseTo(panel.width - 2, 0);
+    expect(await page.locator('.weave').evaluate((el) => getComputedStyle(el).position)).toBe('relative');
+    const mask = await page.locator('[data-weave="warp"]').evaluate((el) => getComputedStyle(el).maskImage);
+    expect(mask).not.toContain('0.12');
+    // The release pin shows where the thread ends, inside the panel.
+    const pin = await page.locator('.weave-pin').boundingBox();
+    if (pin === null) throw new Error('the pin is not laid out');
+    expect(pin.x).toBeGreaterThan(weave.x);
+    expect(pin.x + pin.width).toBeLessThan(weave.x + weave.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    // The mask holds 12 % up to --wv-text (src/home/home.css), which must end where the text column ends. A probe inside the
-    // layer inherits the custom property, and its 100 % resolves against the layer as the gradient's does.
-    const { edge, column } = await page.evaluate(() => {
-      const layer = document.querySelector('[data-weave="warp"]') as HTMLElement;
-      const probe = document.createElement('div');
-      probe.style.cssText = 'position:absolute;left:0;top:0;height:1px;width:var(--wv-text)';
-      layer.append(probe);
-      const right = probe.getBoundingClientRect().right;
-      probe.remove();
-      // The H1's parent is the text column (src/home/hero.tsx).
-      const column = (document.querySelector('h1') as HTMLElement).parentElement as HTMLElement;
-      return { edge: right, column: column.getBoundingClientRect().right };
-    });
-    expect(edge).toBeCloseTo(column, 0);
   });
 }
 
