@@ -45,7 +45,7 @@ export function AskCircuit({
     <div className={cn('flex flex-col gap-4', className)}>
       <fieldset ref={group} className="flex flex-col">
         <legend className="mb-3 text-caption text-ink-muted">{t('askLegend')}</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="ask-chips flex flex-wrap gap-2">
           {HERO_CASES.map((c) => (
             <label key={c} className="ask-chip relative">
               <input

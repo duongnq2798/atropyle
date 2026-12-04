@@ -6,15 +6,15 @@
  * loads a single stylesheet (test/build/home.test.ts). Unlayered, after globals.css, as they stood at its end.
  */
 
-/* The hero's weave (7C-T4, src/home/weave-svg.tsx): the real policy circuit behind the question. On a phone it is a
-   strip above the chips that shows the middle columns: the plate is wider than the strip and starts left of it, by the
-   numbers of src/home/netlist-geometry.ts (CROP). From 64rem it fills the hero and fades to 12 % behind the text
-   column. Only the two boxes of each sweep move, by transform, and only without a reduced-motion preference (R18.4):
+/* The hero's weave (7C-T4, src/home/weave-svg.tsx): the real policy circuit, in the circuit panel of the hero
+   (src/home/hero.tsx). On a phone it is a strip above the chips that shows the middle columns: the plate is wider than
+   the strip and starts left of it, by the numbers of src/home/netlist-geometry.ts (CROP). From 64rem the panel is a
+   framed instrument beside the words, and the weave shows the whole circuit in it, at full contrast, edge to edge. Only the two boxes of each sweep move, by transform, and only without a reduced-motion preference (R18.4):
    no path animates. Paths keep a 1 px stroke and round dots however far the view stretches. */
 .weave {
   position: relative;
-  /* Last in the hero column's markup (src/home/hero.tsx, R-T5p-1). On a phone it shows after the ways in and before the
-     chips (order-2) and the facts (order-3); from 64rem it is out of the flow and `order` changes nothing. */
+  /* Last in the panel's markup (src/home/hero.tsx, R-T5p-1): it shows after the panel's head and before the chips
+     (order-2). */
   order: 1;
   height: 9rem;
   margin-inline: -1rem;
@@ -55,19 +55,60 @@
     margin-inline: -1.5rem;
   }
 }
+/* The hero's grid (src/home/hero.tsx): one column on a phone (the words, the circuit panel, the quiet ways in); from
+   64rem the words on the left (7 parts) and the panel on the right (5 parts), the quiet ways in under the words. Here
+   rather than in utilities: globals.css must stay under Turbopack's 100 kB cap on merging a CSS chunk. */
+.hero-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+/* The circuit panel from 64rem: a frame on the raised surface, its head over a rule, the weave edge to edge, then the
+   questions. Below 64rem it draws no frame, and the strip runs the width of the screen. */
 @media (min-width: 64rem) {
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 2.5rem;
+    row-gap: 2rem;
+    padding-top: 5rem;
+    padding-bottom: 6rem;
+  }
+  .hero-words {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+  .hero-quiet {
+    grid-area: 2 / 1;
+  }
+  .hero-panel {
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
+    gap: 0;
+    overflow: clip;
+    border: 1px solid var(--atro-line);
+    border-radius: 1rem;
+    background-color: var(--atro-surface-1);
+  }
+  .hero-panel-head {
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--atro-line);
+  }
+  .hero-panel-ask {
+    padding: 1.25rem;
+    border-top: 1px solid var(--atro-line);
+  }
+  /* One chip a row: the panel is narrower than the three, and a row each wraps the same way in both fonts (CLS 0). */
+  .hero-panel-ask .ask-chips {
+    flex-direction: column;
+    align-items: flex-start;
+  }
   .weave {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    height: auto;
+    height: 16rem;
     margin: 0;
   }
-  /* The text column of the hero: its box is max-w-6xl with px-6, and the column is the left 7/12 of it. */
   .weave-layer {
-    --wv-box: min(100%, 72rem);
-    --wv-text: calc((100% - var(--wv-box)) / 2 + 1.5rem + (var(--wv-box) - 3rem) * 7 / 12);
-    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.12) var(--wv-text), #000 calc(var(--wv-text) + 10rem));
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
   }
   .weave-plate {
     left: 0;
@@ -334,6 +375,68 @@
    styled (src/theme/theme.ts), so they change at once and the sweep stays the chip's alone (R18.20). */
 :root[data-theme-swap] .weave :is(.weave-col path, .weave-pin) {
   transition: none;
+}
+
+/* The film's face (src/home/film-player.tsx): a light veil over the poster, and the disc grows a little under a pointer.
+   Only transform moves, and only without a reduced-motion preference. */
+.film-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.28), transparent 45%);
+}
+.film-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 9999px;
+  background-color: var(--atro-thread);
+  color: var(--atro-on-thread);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+}
+.film-glyph {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: 0.25rem;
+  fill: currentColor;
+}
+.film-length {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+  background-color: color-mix(in oklab, var(--atro-bg) 88%, transparent);
+  color: var(--atro-ink);
+}
+@media (min-width: 40rem) {
+  .film-disc {
+    width: 6rem;
+    height: 6rem;
+  }
+  .film-glyph {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+.film-face:focus-visible {
+  outline: 2px solid var(--atro-thread);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .film-disc {
+    transition: transform 240ms var(--ease-out-expo);
+  }
+  .film-face:hover .film-disc,
+  .film-face:focus-visible .film-disc {
+    transform: scale(1.06);
+  }
 }
 
 /* The woven title (7C-T5′, src/home/title-weave.tsx), inside an H1 that isolates: a frame from the bottom of line 1

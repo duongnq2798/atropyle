@@ -196,11 +196,12 @@ describe('pages', () => {
       level: 1,
       name: 'What happens to your crypto when you can no longer sign?',
     });
-    // No eyebrow: the question opens the hero (spec §18.4.3 Task 4), its answer follows, then the two ways in, the
-    // circuit asked and the door for heirs: the Drill offer stays on a laptop's first screen (ruling R-T5p-7). The
-    // custody and mainnet facts are the three numbers under the hero (NumbersBand, below). The weave, a
-    // decoration, comes last in the column's markup, so gzip finds its copy in Next's payload (ruling R-T5p-1);
-    // home.spec.ts checks the order a reader sees. Focus follows the markup: no tabindex reorders it.
+    // No eyebrow: the question opens the hero (spec §18.4.3 Task 4), its answer follows, then the two ways in: the
+    // Drill offer stays on a laptop's first screen (ruling R-T5p-7). Then the circuit panel (its head, the circuit
+    // asked, the weave), then the quiet ways in (the door for heirs). The custody and mainnet facts are the three
+    // numbers under the hero (NumbersBand, below). The weave, a decoration, comes last in the panel's markup, so gzip
+    // finds its copy in Next's payload (ruling R-T5p-1); home.spec.ts checks the order a reader sees. Focus follows
+    // the markup: no tabindex reorders it.
     expect(h1.previousElementSibling).toBeNull();
     const weave = container.querySelector('.weave');
     const part = (el: Element): string =>
@@ -208,24 +209,31 @@ describe('pages', () => {
         ? 'question'
         : el === weave
           ? 'weave'
-          : el.matches('[data-testid="hero-door"]')
-            ? 'door'
-            : el.querySelector('fieldset')
-              ? 'ask'
-              : el.querySelector('a[href="/create/#drill"]')
-                ? 'ways in'
-                : /^Nothing, unless you plan for it\./.test(el.textContent ?? '')
-                  ? 'answer'
-                  : el.tagName;
-    expect([...(h1.parentElement?.children ?? [])].map(part)).toEqual([
-      'question',
-      'answer',
-      'ways in',
-      'ask',
-      'door',
-      'weave',
+          : el.querySelector('[data-testid="hero-door"]')
+            ? 'quiet'
+            : el.matches('[data-testid="hero-panel"]')
+              ? 'panel'
+              : el.querySelector('fieldset')
+                ? 'ask'
+                : el.querySelector('a[href="/create/#drill"]')
+                  ? 'ways in'
+                  : /^Nothing, unless you plan for it\./.test(el.textContent ?? '')
+                    ? 'answer'
+                    : el.classList.contains('hero-panel-head')
+                      ? 'head'
+                      : el.tagName;
+    expect([...(h1.parentElement?.children ?? [])].map(part)).toEqual(['question', 'answer', 'ways in']);
+    const grid = h1.parentElement?.parentElement;
+    expect([...(grid?.children ?? [])].map((el) => (el === h1.parentElement ? 'words' : part(el)))).toEqual([
+      'words',
+      'panel',
+      'quiet',
     ]);
-    expect(h1.parentElement?.querySelector('[tabindex]')).toBeNull();
+    const panel = screen.getByTestId('hero-panel');
+    expect([...panel.children].map(part)).toEqual(['head', 'ask', 'weave']);
+    // The panel's head counts the circuit's gates from CIRCUIT (hero-circuit.ts), never a typed number.
+    expect(spoken(panel.children[0].textContent)).toBe('The real rules · 196 logic gates · on X Layer');
+    expect(grid?.querySelector('[tabindex]')).toBeNull();
     expect(weave?.getAttribute('aria-hidden')).toBe('true');
     expect(weave?.querySelectorAll('.weave-col')).toHaveLength(DEPTHS);
     // R18.4, the markup side (weave-css.test.ts holds the CSS side): in the weave only the thread's glow svg carries
