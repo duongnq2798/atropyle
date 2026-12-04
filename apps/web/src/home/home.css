@@ -393,8 +393,8 @@
 }
 
 /* The trust band's number, in the Proclaim voice at a size that keeps 67,108,864 on one line inside its column from
-   320 px, in the real face and in its wider fallback (about 5.7 em with the fallback's 127 % size-adjust: 1 007 px at
-   11rem, under the 1 104 px column at 1440). Not text-monument, which is for one or two words (spec §18.4.2 Task 1). */
+   320 px, in the real face and in its fallback (about 4.8 em with the fallback's 107 % size-adjust: 843 px at 11rem,
+   under the 1 104 px column at 1440). Not text-monument, which is for one or two words (spec §18.4.2 Task 1). */
 .trust-cases {
   font-size: clamp(3rem, 14vw, 11rem);
   line-height: 0.92;

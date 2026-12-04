@@ -17,6 +17,20 @@ interface FontkitFont {
   hasGlyphForCodePoint(codePoint: number): boolean;
 }
 
+/**
+ * The internals of a variable fontkit font that give an advance at an instance: the axis values (in fvar's order),
+ * the cmap, the hmtx advances and the HVAR deltas. fontkit's getVariation() cannot serve: it reopens a WOFF2 file as
+ * TTF, and a WOFF2 glyph decoded at non-default coordinates throws. The advance needs no outline, only HVAR.
+ */
+interface VariableFont extends FontkitFont {
+  fvar: { axis: { axisTag: string; defaultValue: number }[] };
+  variationCoords: number[] | null;
+  HVAR: unknown;
+  hmtx: { metrics: { get(id: number): { advance: number } } };
+  _cmapProcessor: { lookup(codePoint: number): number };
+  _variationProcessor: { getAdvanceAdjustment(id: number, hvar: unknown): number } | null;
+}
+
 interface Overrides {
   ascentOverride: string;
   descentOverride: string;
@@ -55,17 +69,34 @@ const COURIER_NEW: Fallback = {
   unitsPerEm: capsize.courierNew.unitsPerEm,
 };
 
+const SAMPLE = 'aaabcdeeeefghiijklmnnoopqrrssttuvwxyz      ';
+
 /** next/font's calcAverageWidth: the mean advance over a sample of Latin text, letter frequency and spaces included. */
 function averageWidth(font: FontkitFont): number | undefined {
-  const sample = 'aaabcdeeeefghiijklmnnoopqrrssttuvwxyz      ';
-  const glyphs = font.glyphsForString(sample);
+  const glyphs = font.glyphsForString(SAMPLE);
   if (!glyphs.flatMap((g) => g.codePoints).every((cp) => font.hasGlyphForCodePoint(cp))) return undefined;
   return glyphs.reduce((sum, g) => sum + g.advanceWidth, 0) / glyphs.length;
 }
 
-/** getFallbackMetricsFromFontFile of next 16.4.6, with the fallback font as a parameter. */
-function overrides(font: FontkitFont, fallback: Fallback): Overrides {
-  const avg = averageWidth(font);
+/** An axis value per tag, such as { opsz: 64, wght: 400 }. */
+type Instance = Readonly<Record<string, number>>;
+
+/** calcAverageWidth at one instance of a variable font, from a font opened for it (fontkit caches the deltas). */
+function averageWidthAt(file: string, instance: Instance): number {
+  const font = load(file) as VariableFont;
+  font.variationCoords = font.fvar.axis.map((a) => instance[a.axisTag.trim()] ?? a.defaultValue);
+  const deltas = font._variationProcessor;
+  if (deltas === null) throw new Error(`${file} is not variable`);
+  const ids = [...SAMPLE].map((c) => font._cmapProcessor.lookup(c.codePointAt(0) ?? 0));
+  const advance = (id: number) => font.hmtx.metrics.get(id).advance + deltas.getAdvanceAdjustment(id, font.HVAR);
+  return ids.reduce((sum, id) => sum + advance(id), 0) / ids.length;
+}
+
+/**
+ * getFallbackMetricsFromFontFile of next 16.4.6, with the fallback font as a parameter, and optionally the average
+ * width of an instance in place of the default one's.
+ */
+function overrides(font: FontkitFont, fallback: Fallback, avg = averageWidth(font)): Overrides {
   const sizeAdjust = avg ? avg / font.unitsPerEm / (fallback.azAvgWidth / fallback.unitsPerEm) : 1;
   const pct = (v: number) => `${Math.abs(v * 100).toFixed(2)}%`;
   return {
@@ -76,11 +107,20 @@ function overrides(font: FontkitFont, fallback: Fallback): Overrides {
   };
 }
 
-const FACES = [
-  { family: 'Atropyle Fraunces Fallback', file: 'fraunces-latin-standard-normal.woff2', fallback: TIMES_NEW_ROMAN },
+// Fraunces' default instance is weight 900 at optical size 9, its widest. The headings render at weight 400 with the
+// optical size of their font size, so its face is measured at the home page's H1 at its 4rem cap (globals.css).
+const HEADING: Instance = { opsz: 64, wght: 400 };
+
+const FACES: readonly { family: string; file: string; fallback: Fallback; instance?: Instance }[] = [
+  {
+    family: 'Atropyle Fraunces Fallback',
+    file: 'fraunces-latin-standard-normal.woff2',
+    fallback: TIMES_NEW_ROMAN,
+    instance: HEADING,
+  },
   { family: 'Atropyle Inter Fallback', file: 'inter-latin-wght-normal.woff2', fallback: ARIAL },
   { family: 'Atropyle Mono Fallback', file: 'jetbrains-mono-latin-wght-normal.woff2', fallback: COURIER_NEW },
-] as const;
+];
 
 /** Each fallback face, then its metric-compatible aliases (Liberation and the Chrome OS core fonts). */
 const SOURCES: Record<string, string[]> = {
@@ -123,12 +163,23 @@ describe('metric-adjusted fallback faces', () => {
     expect(capsize.courierNew.category).toBe('monospace');
   });
 
-  for (const { family, file, fallback } of FACES) {
+  it('measures an instance as next/font measures the default one, when the instance is the default', () => {
+    const file = 'fraunces-latin-standard-normal.woff2';
+    const axes = (load(file) as VariableFont).fvar.axis;
+    const defaults = Object.fromEntries(axes.map((a) => [a.axisTag.trim(), a.defaultValue]));
+    expect(defaults).toEqual({ opsz: 9, wght: 900 });
+    expect(averageWidthAt(file, defaults)).toBeCloseTo(averageWidth(load(file)) ?? 0, 6);
+    // The heading instance is narrower: sized for the default, the fallback ran 19 % wide on the H1.
+    expect(averageWidthAt(file, HEADING)).toBeLessThan((averageWidth(load(file)) ?? 0) * 0.85);
+  });
+
+  for (const { family, file, fallback, instance } of FACES) {
     it(`${family} carries the overrides of ${file} against ${fallback.name}`, () => {
       const face = declaredFaces().get(family);
       expect(face, family).toBeDefined();
       const { src, ...declared } = face ?? { src: [] };
-      expect({ font: src[0], ...declared }).toEqual({ font: fallback.name, ...overrides(load(file), fallback) });
+      const avg = instance ? averageWidthAt(file, instance) : undefined;
+      expect({ font: src[0], ...declared }).toEqual({ font: fallback.name, ...overrides(load(file), fallback, avg) });
     });
   }
 
