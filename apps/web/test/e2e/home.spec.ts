@@ -903,11 +903,11 @@ test('after the stage the story reads in order, in the language of the page, and
   for (const lang of ['en', 'zh', 'vi'] as const) {
     await setStoredLang(page, lang);
     const read = await storyLanguage(page);
-    expect(read.lang).toBe(lang);
+    expect(read.lang).toBe(lang === 'zh' ? 'zh-CN' : lang);
     expect(read.count).toBeGreaterThan(30);
     expect(read.wrong).toEqual([]);
     await expect(page.locator('#trust .trust-cases')).toHaveText(
-      CASES.toLocaleString(lang === 'en' ? 'en-US' : 'vi-VN'),
+      CASES.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US'),
       { useInnerText: true },
     );
   }
@@ -1003,7 +1003,7 @@ test('the story fits every width from 320 px in every language: no sideways scro
   state,
 }) => {
   await page.goto(state.siteUrl);
-  for (const lang of ['en', 'vi'] as const) {
+  for (const lang of ['en', 'zh', 'vi'] as const) {
     await setStoredLang(page, lang);
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
