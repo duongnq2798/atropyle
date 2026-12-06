@@ -232,6 +232,7 @@ Key milestones, with the dates of their commits in `git log` (UTC+7):
 - **28 Nov.** The web app v2 goes live at https://atropyle.xyz/, with the in-browser proof at [`/proof/`](https://atropyle.xyz/proof/) (PRs #31 and #32). The project's own account on X, [@atropyle](https://x.com/atropyle), links to the site.
 - **29 Nov.** The first heir paid on mainnet: a team Drill holding 1.1 USDT0, released by the keeper and paid to an heir outside the team 5 minutes 31 seconds after it was created, with no one pressing a button ([Traction](#traction)).
 - **3 Dec.** The second npm release, 0.2.0: `watch` and `atropyle_watch_vault` for heirs' agents, `explain-tx`, `inspect-tapeout`, the circuit's mutation tools and reads that wait out the public RPCs' rate limit.
+- **6 Dec.** The first vault outside the team: a Drill created from a terminal paid its heir 0.001 WOKB 6 minutes 3 seconds after it was created ([Traction](#traction)).
 
 ## Traction
 
@@ -257,7 +258,19 @@ Read with the SDK's `counters()` at block 77145246 (29 November 2026, 01:04:42 U
 | Paid vaults             | 0     | `paidCount()` of the factory                                               |
 | Vaults outside the team | 0     | Both are team Drills, counted as team vaults                               |
 
-Both vaults so far are the team's own Drills. The first, [`0x481F…f4b9`](https://www.oklink.com/xlayer/address/0x481F28748959036B48bc6779797228D74f15f4b9), was created by the deployer during the deployment (block 76567050), with no assets attached, and the keeper released it on 25 November 2026 (block 76851568, 15:30:04 UTC). The second is the Drill above, the first to pay an heir. No vault outside the team yet.
+The first two vaults are the team's own Drills. The first, [`0x481F…f4b9`](https://www.oklink.com/xlayer/address/0x481F28748959036B48bc6779797228D74f15f4b9), was created by the deployer during the deployment (block 76567050), with no assets attached, and the keeper released it on 25 November 2026 (block 76851568, 15:30:04 UTC). The second is the Drill above, the first to pay an heir.
+
+On 6 December 2026, the first vault outside the team paid its heir. An owner outside the team, [`0x4961…5B75`](https://www.oklink.com/xlayer/address/0x49616133B89E415BC3EFE5a375ae2c437E795B75), created the Drill vault [`0x8f30…f662`](https://www.oklink.com/xlayer/address/0x8f3012BD17E4FB46E41b08A04629232C2538f662) from a terminal, with the CLI and no web app: one heir at 100% and WOKB as its one asset. Then the owner went silent:
+
+| Time (UTC) | What happened                                                               | Transaction                                                                                                          |
+| ---------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 17:52:00   | The owner creates the Drill (block 77810484)                                | [`createVault`](https://www.oklink.com/xlayer/tx/0x536ac7443c5456e511bc9bf4aa9b725caf159feb9469ccea7586dbb16de0ae99) |
+| 17:55:04   | Two check-ins missed: the keeper raises the alarm (block 77810668)          | [`poke`](https://www.oklink.com/xlayer/tx/0xcb2ed9b0b032502d8414f89095ada7f3b54820311d798f83eb09852778b6a8a3)        |
+| 17:58:03   | The keeper releases the vault and pays the heir 0.001 WOKB (block 77810847) | [`distribute`](https://www.oklink.com/xlayer/tx/0x1af3e0df2aa33f9ee8c1bb13afa86fe7a0ad9e2b1eddccdfbea053849d5a8c73)  |
+
+From the vault's creation to the heir's payment: 6 minutes 3 seconds. Neither the owner nor the heir, [`0x45c5…1634`](https://www.oklink.com/xlayer/address/0x45c51c003f747cb283afaFfae37387995d431634), is in [`deployments/team.json`](deployments/team.json). Anyone can replay its checks at [`/verify/`](https://atropyle.xyz/verify/#0x8f3012BD17E4FB46E41b08A04629232C2538f662).
+
+`npm run daily:check` at block 77811620 (6 December 2026, 18:10 UTC): 4 vaults, 1 of them outside the team.
 
 The deployer, the treasury, the keeper and the Drill owner are team wallets, listed with a public source for each in [`deployments/team.json`](deployments/team.json). The keeper [`0x2b1b…2628`](https://www.oklink.com/xlayer/address/0x2b1b3E6b62E9798fF5aC6470A341edFb3d882628) is the wallet of the backend in [`apps/backend`](apps/backend), which runs every minute and pays the gas of `poke()` and `distribute()` for any vault whose time has come. The SDK's `counters()` and `npm run daily:check` count a vault as a team vault when its owner is in that file, so the team's own Drills never count as user vaults.
 
